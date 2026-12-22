@@ -27,6 +27,7 @@
 - Saving a task in the full editor keeps its reminder when it was opened from the list, and a reminder or repetition the editor cannot set itself ("30 minutes before", "every other week"). The editor shows such a repetition as "Custom rule".
 - Conflict dialog: "New" opened an empty editor, and a "Mine" chosen for another field was lost when it was cancelled. The choices are saved first now, then the editor opens with the task as it is.
 - After a conflict in which only "New" was chosen, a task no longer stays marked as saving, where it ignored later changes from outside.
+- "Completed" in the full editor ended a repeating task. It now moves on to its next date, as in the list.
 
 ### Deutsch
 
@@ -53,6 +54,7 @@
 - Der große Editor behält beim Speichern die Erinnerung, auch wenn die Aufgabe aus der Liste geöffnet wurde, und ebenso Erinnerungen und Wiederholungen, die er selbst nicht einstellen kann („30 Minuten vorher“, „alle zwei Wochen“). Eine solche Wiederholung zeigt er als „Eigene Regel“.
 - Konfliktdialog: „Neu“ öffnete einen leeren Editor, und ein für ein anderes Feld gewähltes „Meine“ ging beim Abbrechen verloren. Jetzt wird die Auswahl zuerst gespeichert, dann öffnet der Editor die Aufgabe, wie sie ist.
 - Nach einem Konflikt, in dem nur „Neu“ gewählt wurde, bleibt eine Aufgabe nicht mehr auf „wird gespeichert“ stehen; sie überging dann spätere Änderungen von außen.
+- „Erledigt“ im großen Editor beendete eine wiederkehrende Aufgabe. Sie rückt jetzt zum nächsten Termin weiter, wie in der Liste.
 
 ## [0.9.0] — 2026-11-19
 

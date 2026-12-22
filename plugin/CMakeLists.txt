@@ -28,6 +28,7 @@ add_library(kurrentcore STATIC
     quicksuggest.cpp
     quickdates.h
     taskcalendar.cpp
+    taskeditorfields.cpp
     taskcalendar.h
     tasklistmodel.cpp
     tasklistmodel.h

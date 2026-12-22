@@ -37,6 +37,7 @@ add_executable(kurrent-quickrepeat-test
     quickrepeat_test.cpp
     ${CMAKE_SOURCE_DIR}/plugin/tasklogic.cpp
     ${CMAKE_SOURCE_DIR}/plugin/taskcalendar.cpp
+    ${CMAKE_SOURCE_DIR}/plugin/taskeditorfields.cpp
     ${CMAKE_SOURCE_DIR}/plugin/quickadd.cpp
     ${CMAKE_SOURCE_DIR}/plugin/quickdates.cpp
     ${CMAKE_SOURCE_DIR}/plugin/quickmatch.cpp
@@ -53,6 +54,7 @@ add_executable(kurrent-boardlogic-test
     ${CMAKE_SOURCE_DIR}/plugin/boardlogic.h
     ${CMAKE_SOURCE_DIR}/plugin/tasklogic.cpp
     ${CMAKE_SOURCE_DIR}/plugin/taskcalendar.cpp
+    ${CMAKE_SOURCE_DIR}/plugin/taskeditorfields.cpp
     ${CMAKE_SOURCE_DIR}/plugin/quickadd.cpp
     ${CMAKE_SOURCE_DIR}/plugin/quickdates.cpp
     ${CMAKE_SOURCE_DIR}/plugin/quickmatch.cpp
@@ -144,6 +146,7 @@ add_test(NAME kurrent-models COMMAND kurrent-models-test)
 add_executable(kurrent-calendar-test
     calendar_test.cpp
     ${CMAKE_SOURCE_DIR}/plugin/taskcalendar.cpp
+    ${CMAKE_SOURCE_DIR}/plugin/taskeditorfields.cpp
     ${CMAKE_SOURCE_DIR}/plugin/taskcalendar.h
 )
 target_include_directories(kurrent-calendar-test PRIVATE ${CMAKE_SOURCE_DIR}/plugin)
@@ -168,6 +171,7 @@ add_executable(kurrent-sharedtasks-test
     ${CMAKE_SOURCE_DIR}/plugin/sharedtasks.cpp
     ${CMAKE_SOURCE_DIR}/plugin/tasklogic.cpp
     ${CMAKE_SOURCE_DIR}/plugin/taskcalendar.cpp
+    ${CMAKE_SOURCE_DIR}/plugin/taskeditorfields.cpp
 )
 target_include_directories(kurrent-sharedtasks-test PRIVATE ${CMAKE_SOURCE_DIR}/plugin)
 target_link_libraries(kurrent-sharedtasks-test PRIVATE
@@ -246,6 +250,7 @@ set(KURRENT_CONTROLLER_TEST_SOURCES
     ${CMAKE_SOURCE_DIR}/plugin/quickrepeat.cpp
     ${CMAKE_SOURCE_DIR}/plugin/quicksuggest.cpp
     ${CMAKE_SOURCE_DIR}/plugin/taskcalendar.cpp
+    ${CMAKE_SOURCE_DIR}/plugin/taskeditorfields.cpp
     ${CMAKE_SOURCE_DIR}/plugin/tasklistmodel.cpp
     ${CMAKE_SOURCE_DIR}/plugin/collectionlistmodel.cpp
     ${CMAKE_SOURCE_DIR}/plugin/sharedsettings.cpp
@@ -361,6 +366,7 @@ add_executable(kurrent-akonadiloader-test
     ${CMAKE_SOURCE_DIR}/plugin/sharedtasks.cpp
     ${CMAKE_SOURCE_DIR}/plugin/sharedsettings.cpp
     ${CMAKE_SOURCE_DIR}/plugin/taskcalendar.cpp
+    ${CMAKE_SOURCE_DIR}/plugin/taskeditorfields.cpp
     ${CMAKE_SOURCE_DIR}/plugin/tasklogic.cpp
 )
 target_compile_definitions(kurrent-akonadiloader-test PRIVATE
@@ -515,6 +521,7 @@ if(KURRENT_BUILD_BENCH)
         ${CMAKE_SOURCE_DIR}/plugin/quickrepeat.cpp
         ${CMAKE_SOURCE_DIR}/plugin/quicksuggest.cpp
         ${CMAKE_SOURCE_DIR}/plugin/taskcalendar.cpp
+        ${CMAKE_SOURCE_DIR}/plugin/taskeditorfields.cpp
         ${CMAKE_SOURCE_DIR}/plugin/tasklistmodel.cpp
         ${CMAKE_SOURCE_DIR}/plugin/collectionlistmodel.cpp
         ${CMAKE_SOURCE_DIR}/plugin/sharedsettings.cpp
