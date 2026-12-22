@@ -8,7 +8,7 @@ exclude	po/new_strings.py
 exclude	po/strings_*.py
 install-linux.sh	-	lines=1111
 krunner/kurrentrunner.cpp	KurrentRunner::match	ccn=19
-plasmoid/io.github.shrippen.Kurrent/contents/ui/FullView.qml	-	lines=2081
+plasmoid/io.github.shrippen.Kurrent/contents/ui/FullView.qml	-	lines=2067
 plasmoid/io.github.shrippen.Kurrent/contents/ui/FullView.qml	openNewTaskEditor	ccn=20
 plasmoid/io.github.shrippen.Kurrent/contents/ui/ScreenshotRunner.qml	buildQueue	nesting=5
 plasmoid/io.github.shrippen.Kurrent/contents/ui/ScreenshotRunner.qml	step	ccn=39 length=130
@@ -26,16 +26,16 @@ plasmoid/io.github.shrippen.Kurrent/contents/ui/views/AgendaDayView.qml	reasonsO
 plasmoid/io.github.shrippen.Kurrent/contents/ui/views/SidebarView.qml	-	lines=1131
 plasmoid/io.github.shrippen.Kurrent/contents/ui/views/TaskListView.qml	-	lines=858
 plugin/agendalogic.cpp	AgendaLogic::rankSuggestions	ccn=22
-plugin/quickadd.cpp	-	lines=878
+plugin/quickadd.cpp	-	lines=902
 plugin/quickadd.cpp	TaskLogic::datePhrasesFor	length=89
 plugin/quickadd.cpp	TaskLogic::parseQuickAdd	ccn=32 length=115
-plugin/quickadd.cpp	TaskLogic::suggestQuickAdd	ccn=19 length=105
+plugin/quickadd.cpp	TaskLogic::suggestQuickAdd	ccn=18 length=101
 plugin/sharedsettings.cpp	SharedSettings::specs	length=100
 plugin/taskagenda.cpp	TaskAgenda::agendaDays	ccn=20 length=127
 plugin/taskagenda.cpp	TaskAgenda::agendaTasksForRange	ccn=18
 plugin/taskcalendar.cpp	TaskCalendar::appendBusyIntervals	ccn=19
 plugin/taskcalendar.cpp	TaskCalendar::completeTodo	ccn=28 length=83
-plugin/taskcontroller.cpp	-	lines=4364
+plugin/taskcontroller.cpp	-	lines=4366
 plugin/taskcontroller.cpp	TaskController::createQuickTask	ccn=24 length=83 nesting=6
 plugin/taskcontroller.cpp	TaskController::kanbanColumnKeysForVisibleTasks	ccn=19
 plugin/taskcontroller.cpp	TaskController::listGroupLabelForKey	ccn=29

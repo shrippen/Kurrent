@@ -2690,8 +2690,10 @@ void TaskController::submitCreate(const Akonadi::Item &jobItem, const Akonadi::C
 
 QVariantMap TaskController::parseQuickAdd(const QString &text, const QString &uiLanguage, const QVariantList &projects) const
 {
-    return quickAddToVariant(TaskLogic::parseQuickAdd(text, QDate::currentDate(), QTime::currentTime(),
-                                                      quickAddContext(uiLanguage, projects)));
+    TaskLogic::QuickAdd parsed = TaskLogic::parseQuickAdd(text, QDate::currentDate(), QTime::currentTime(),
+                                                          quickAddContext(uiLanguage, projects));
+    TaskLogic::giveSeriesADay(parsed, m_defaultDueMode, QDate::currentDate());
+    return quickAddToVariant(parsed);
 }
 
 QVariantMap TaskController::suggestQuickAdd(const QString &text, int cursor, const QString &uiLanguage, const QVariantList &projects) const
@@ -2719,13 +2721,13 @@ TaskLogic::QuickAddContext TaskController::quickAddContext(const QString &uiLang
 {
     TaskLogic::QuickAddContext ctx;
     ctx.uiLanguage = uiLanguage.isEmpty() ? QLocale::system().name() : uiLanguage;
+    ctx.shortDate = QLocale::system().dateFormat(QLocale::ShortFormat);
     ctx.labels = m_availableLabels;
     if (!projects.isEmpty()) {
         for (const QVariant &v : projects) {
             const QVariantMap m = v.toMap();
-            TaskLogic::QuickAddProject p;
-            p.id = m.value(QStringLiteral("collectionId")).toLongLong();
-            p.name = m.value(QStringLiteral("name")).toString();
+            const TaskLogic::QuickAddProject p{m.value(QStringLiteral("collectionId")).toLongLong(),
+                                               m.value(QStringLiteral("name")).toString()};
             if (p.id > 0 && !p.name.isEmpty()) {
                 ctx.projects.append(p);
             }

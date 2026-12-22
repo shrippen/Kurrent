@@ -30,6 +30,7 @@ private Q_SLOTS:
     void editorCreateGoesThroughStore();
     void snapshotCarriesMeetingDetails();
     void quickEntryStartsASeries();
+    void editorGetsTheSeriesDay();
 
 private:
     Akonadi::Collection makeCollection(qint64 id, const QString &name) const;
@@ -167,6 +168,18 @@ void TaskControllerEditorTest::quickEntryStartsASeries()
     QCOMPARE(bins.value(QStringLiteral("summary")).toString(), QStringLiteral("Bins"));
     QCOMPARE(bins.value(QStringLiteral("recurrencePreset")).toString(), QStringLiteral("weekly"));
     QCOMPARE(bins.value(QStringLiteral("dueDate")).toDateTime().date().dayOfWeek(), int(Qt::Monday));
+}
+
+// "Open full editor" takes the same day as Enter: a series needs one.
+void TaskControllerEditorTest::editorGetsTheSeriesDay()
+{
+    const QVariantMap parsed = m_controller->parseQuickAdd(QStringLiteral("Review every week"), QStringLiteral("en_US"), {});
+    QCOMPARE(parsed.value(QStringLiteral("recurrence")).toString(), QStringLiteral("weekly"));
+    QCOMPARE(parsed.value(QStringLiteral("due")).toDateTime().date(), QDate::currentDate());
+    QVERIFY(parsed.value(QStringLiteral("allDay")).toBool());
+
+    const QVariantMap single = m_controller->parseQuickAdd(QStringLiteral("Review"), QStringLiteral("en_US"), {});
+    QVERIFY(!single.value(QStringLiteral("due")).toDateTime().isValid());
 }
 
 QTEST_MAIN(TaskControllerEditorTest)
