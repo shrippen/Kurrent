@@ -21,6 +21,9 @@ QQC2.Popup {
     /** The full view: inspectorActive, inspectTask(itemId), openFullEditor(task). */
     required property Item host
     property var controller: null
+    /** Target of a new task, see TaskQuickAdd. */
+    property var collectionId: -1
+    property bool followsSidebar: true
     property string hiddenProjects: ""
 
     readonly property int addRow: 0
@@ -221,6 +224,8 @@ QQC2.Popup {
             Layout.fillWidth: true
             controller: root.controller
             popupHost: root.host
+            collectionId: root.collectionId
+            followsSidebar: root.followsSidebar
             hiddenProjects: root.hiddenProjects
             placeholderText: i18n("Add or find a task…")
             ownsEnter: true

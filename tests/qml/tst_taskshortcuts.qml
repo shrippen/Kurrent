@@ -60,6 +60,12 @@ Item {
         taskList: fakeList
     }
 
+    SignalSpy {
+        id: leaving
+        target: shortcuts
+        signalName: "leaving"
+    }
+
     TestCase {
         name: "TaskShortcuts"
         when: windowShown
@@ -69,6 +75,18 @@ Item {
             fakeList.visible = true
             shortcuts.suspended = false
             outside.forceActiveFocus()
+        }
+
+        // A held key would go on to the row that moves up. The view learns which task leaves.
+        function test_heldKeyActsOnce() {
+            for (const child of shortcuts.resources) {
+                verify(!child.autoRepeat, child.sequence)
+            }
+            leaving.clear()
+            cardA.forceActiveFocus()
+            pressAll()
+            compare(leaving.count, 2)
+            compare(leaving.signalArguments[0][0], 1)
         }
 
         function pressAll() {
