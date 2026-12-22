@@ -22,6 +22,7 @@ ColumnLayout {
     property bool interactionsSuspended: false
 
     property var expandedItemId: -1
+    // The row E, X, T and Delete act on: clicked or reached with Tab last. Nothing else shows it.
     property var selectedItemId: -1
     property int expandedIndex: -1
     property bool deleteModeEnabled: false
@@ -306,6 +307,7 @@ ColumnLayout {
         implicitHeight: 0
         clip: true
         model: controller.taskModel
+        onRowFocused: itemId => root.selectedItemId = itemId
         visible: controller.emptyKind === "" || controller.emptyKind === "empty"
         reuseItems: true
         // True while Kirigami.WheelHandler is driving contentY (moving/flicking stay false).
