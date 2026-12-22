@@ -198,7 +198,8 @@ Item {
     clip: reveal < 1
     // Keep enabled until fully collapsed — disabling mid-animation makes QQC2
     // Labels pick up highlight/disabled palette (brief blue/washed text).
-    enabled: reveal > 0.02 && !waiting
+    // A row that waits is off, but not before a drag of it ends.
+    enabled: reveal > 0.02 && (!waiting || rowDrag.active)
     opacity: {
         var base = isDragSource ? 0.45 : (task.pendingDelete ? 0.4 : (task.syncing ? 0.7 : 1.0))
         return base * reveal
@@ -273,7 +274,7 @@ Item {
         enabled: !root.listMoving && root.reveal >= 1 && !root.treeHidden && !root.interactionsSuspended
     }
 
-    TaskRowDrag { row: root }
+    TaskRowDrag { id: rowDrag; row: root }
 
     DropArea {
         id: taskDrop
