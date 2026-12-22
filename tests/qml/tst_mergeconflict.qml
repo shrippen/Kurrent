@@ -71,6 +71,15 @@ Item {
                 tryVerify(() => button.width >= button.implicitWidth, 1000,
                           button.text + ": " + button.width + " of " + button.implicitWidth)
             }
+
+            // Lowest flyout: every choice stays inside the dialog.
+            scene.height = 360
+            waitForRendering(scene)
+            for (const button of buttons) {
+                const bottom = button.mapToItem(scene, 0, button.height).y
+                verify(bottom <= scene.height - 20, button.text + " ends at " + bottom + " of " + scene.height)
+            }
+            scene.height = 500
             scene.width = 600
             buttons.forEach((button, index) => button.text = texts[index])
             tryVerify(() => buttons[0].y === buttons[2].y, 1000, "side by side when there is room")

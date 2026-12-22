@@ -72,7 +72,7 @@ Item {
         id: card
         anchors.centerIn: parent
         width: Math.min(parent.width * 0.9, 550)
-        height: Math.min(parent.height * 0.9, cardCol.implicitHeight + 40)
+        height: Math.min(parent.height - 2 * Kirigami.Units.largeSpacing, cardCol.implicitHeight + 40)
         radius: KanteStyle.themed ? 0 : 12
         color: KanteStyle.themed ? "transparent" : Kirigami.Theme.backgroundColor
         border.color: Qt.alpha(Kirigami.Theme.textColor, 0.15)
@@ -160,135 +160,155 @@ Item {
             // Content (only when not waiting)
             ColumnLayout {
                 Layout.fillWidth: true
+                Layout.fillHeight: true
                 spacing: 0
                 visible: !root.waitingForEditor && root.currentField
 
-                // Original state
-                Rectangle {
+                // The values scroll when the window is low; the choices below stay in view.
+                Flickable {
+                    id: valuesView
                     Layout.fillWidth: true
-                    Layout.preferredHeight: origCol.implicitHeight + 20
-                    radius: KanteStyle.themed ? 0 : 8
-                    color: KanteStyle.themed ? KanteStyle.sunkenColor : Qt.alpha(Kirigami.Theme.textColor, 0.06)
-                    border.color: KanteStyle.themed ? KanteStyle.frameColor : Qt.alpha(Kirigami.Theme.textColor, 0.12)
-                    border.width: 1
+                    Layout.fillHeight: true
+                    Layout.preferredHeight: values.implicitHeight
+                    contentWidth: width
+                    contentHeight: values.implicitHeight
+                    boundsBehavior: Flickable.StopAtBounds
+                    clip: true
+                    PC3.ScrollBar.vertical: PC3.ScrollBar {}
 
                     ColumnLayout {
-                        id: origCol
-                        anchors.fill: parent
-                        anchors.margins: 12
-                        spacing: 4
-                        PC3.Label {
-                            text: root.currentField ? root.currentField.label : ""
-                            font.bold: true
-                            color: Kirigami.Theme.disabledTextColor
-                        }
-                        Loader {
+                        id: values
+                        width: valuesView.width
+                        spacing: 0
+
+                        // Original state
+                        Rectangle {
                             Layout.fillWidth: true
-                            active: root.currentField !== null
-                            sourceComponent: root.currentField ? valueDisplayComponent : null
-                            property var field: root.currentField
-                            property string mode: "original"
-                        }
-                    }
-                }
+                            Layout.preferredHeight: origCol.implicitHeight + 20
+                            radius: KanteStyle.themed ? 0 : 8
+                            color: KanteStyle.themed ? KanteStyle.sunkenColor : Qt.alpha(Kirigami.Theme.textColor, 0.06)
+                            border.color: KanteStyle.themed ? KanteStyle.frameColor : Qt.alpha(Kirigami.Theme.textColor, 0.12)
+                            border.width: 1
 
-                // Arrows
-                Item {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 36
-
-                    Canvas {
-                        anchors.fill: parent
-                        onPaint: {
-                            var ctx = getContext("2d")
-                            ctx.reset()
-                            var cx = width / 2
-                            var topY = 2
-                            var botY = height - 2
-                            var leftX = width * 0.28
-                            var rightX = width * 0.72
-                            ctx.strokeStyle = Qt.alpha(Kirigami.Theme.textColor, 0.3)
-                            ctx.lineWidth = 2
-                            ctx.setLineDash([4, 3])
-                            ctx.beginPath(); ctx.moveTo(cx, topY); ctx.lineTo(leftX, botY); ctx.stroke()
-                            ctx.beginPath(); ctx.moveTo(cx, topY); ctx.lineTo(rightX, botY); ctx.stroke()
-                            ctx.setLineDash([])
-                            ctx.fillStyle = Qt.alpha(Kirigami.Theme.textColor, 0.3)
-                            ctx.beginPath(); ctx.moveTo(leftX, botY); ctx.lineTo(leftX + 6, botY - 8); ctx.lineTo(leftX - 6, botY - 8); ctx.closePath(); ctx.fill()
-                            ctx.beginPath(); ctx.moveTo(rightX, botY); ctx.lineTo(rightX + 6, botY - 8); ctx.lineTo(rightX - 6, botY - 8); ctx.closePath(); ctx.fill()
-                        }
-                    }
-                }
-
-                // Two branches
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: 12
-
-                    // Kurrent (left)
-                    Rectangle {
-                        Layout.fillWidth: true
-                        Layout.preferredHeight: Math.max(60, leftCol.implicitHeight + 20)
-                        radius: KanteStyle.themed ? 0 : 8
-                        color: root.resolution[(root.currentField || {}).key || ""] === "user"
-                               ? (KanteStyle.themed ? KanteStyle.selectionColor : Qt.alpha(Kirigami.Theme.highlightColor, 0.12))
-                               : "transparent"
-                        border.color: root.resolution[(root.currentField || {}).key || ""] === "user"
-                                      ? Kirigami.Theme.highlightColor
-                                      : (KanteStyle.themed ? KanteStyle.frameColor : Qt.alpha(Kirigami.Theme.textColor, 0.15))
-                        border.width: 1
-
-                        ColumnLayout {
-                            id: leftCol
-                            anchors.fill: parent
-                            anchors.margins: 10
-                            spacing: 4
-                            PC3.Label {
-                                text: "Kurrent"
-                                font.bold: true
-                                font.pixelSize: Kirigami.Theme.defaultFont.pixelSize * 0.85
-                                color: KanteStyle.themed ? KanteStyle.accentTextColor : Kirigami.Theme.highlightColor
+                            ColumnLayout {
+                                id: origCol
+                                anchors.fill: parent
+                                anchors.margins: 12
+                                spacing: 4
+                                PC3.Label {
+                                    text: root.currentField ? root.currentField.label : ""
+                                    font.bold: true
+                                    color: Kirigami.Theme.disabledTextColor
+                                }
+                                Loader {
+                                    Layout.fillWidth: true
+                                    active: root.currentField !== null
+                                    sourceComponent: root.currentField ? valueDisplayComponent : null
+                                    property var field: root.currentField
+                                    property string mode: "original"
+                                }
                             }
-                            Loader {
+                        }
+
+                        // Arrows
+                        Item {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 36
+
+                            Canvas {
+                                anchors.fill: parent
+                                onPaint: {
+                                    var ctx = getContext("2d")
+                                    ctx.reset()
+                                    var cx = width / 2
+                                    var topY = 2
+                                    var botY = height - 2
+                                    var leftX = width * 0.28
+                                    var rightX = width * 0.72
+                                    ctx.strokeStyle = Qt.alpha(Kirigami.Theme.textColor, 0.3)
+                                    ctx.lineWidth = 2
+                                    ctx.setLineDash([4, 3])
+                                    ctx.beginPath(); ctx.moveTo(cx, topY); ctx.lineTo(leftX, botY); ctx.stroke()
+                                    ctx.beginPath(); ctx.moveTo(cx, topY); ctx.lineTo(rightX, botY); ctx.stroke()
+                                    ctx.setLineDash([])
+                                    ctx.fillStyle = Qt.alpha(Kirigami.Theme.textColor, 0.3)
+                                    ctx.beginPath(); ctx.moveTo(leftX, botY); ctx.lineTo(leftX + 6, botY - 8); ctx.lineTo(leftX - 6, botY - 8); ctx.closePath(); ctx.fill()
+                                    ctx.beginPath(); ctx.moveTo(rightX, botY); ctx.lineTo(rightX + 6, botY - 8); ctx.lineTo(rightX - 6, botY - 8); ctx.closePath(); ctx.fill()
+                                }
+                            }
+                        }
+
+                        // Two branches
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 12
+
+                            // Kurrent (left)
+                            Rectangle {
                                 Layout.fillWidth: true
-                                active: root.currentField !== null
-                                sourceComponent: root.currentField ? valueDisplayComponent : null
-                                property var field: root.currentField
-                                property string mode: "user"
-                            }
-                        }
-                    }
+                                Layout.preferredHeight: Math.max(60, leftCol.implicitHeight + 20)
+                                radius: KanteStyle.themed ? 0 : 8
+                                color: root.resolution[(root.currentField || {}).key || ""] === "user"
+                                       ? (KanteStyle.themed ? KanteStyle.selectionColor : Qt.alpha(Kirigami.Theme.highlightColor, 0.12))
+                                       : "transparent"
+                                border.color: root.resolution[(root.currentField || {}).key || ""] === "user"
+                                              ? Kirigami.Theme.highlightColor
+                                              : (KanteStyle.themed ? KanteStyle.frameColor : Qt.alpha(Kirigami.Theme.textColor, 0.15))
+                                border.width: 1
 
-                    // Akonadi (right)
-                    Rectangle {
-                        Layout.fillWidth: true
-                        Layout.preferredHeight: Math.max(60, rightCol.implicitHeight + 20)
-                        radius: KanteStyle.themed ? 0 : 8
-                        color: root.resolution[(root.currentField || {}).key || ""] === "server"
-                               ? (KanteStyle.themed ? KanteStyle.selectionColor : Qt.alpha(Kirigami.Theme.highlightColor, 0.12))
-                               : "transparent"
-                        border.color: root.resolution[(root.currentField || {}).key || ""] === "server"
-                                      ? Kirigami.Theme.highlightColor
-                                      : (KanteStyle.themed ? KanteStyle.frameColor : Qt.alpha(Kirigami.Theme.textColor, 0.15))
-                        border.width: 1
-
-                        ColumnLayout {
-                            id: rightCol
-                            anchors.fill: parent
-                            anchors.margins: 10
-                            spacing: 4
-                            PC3.Label {
-                                text: "Akonadi"
-                                font.bold: true
-                                font.pixelSize: Kirigami.Theme.defaultFont.pixelSize * 0.85
-                                color: KanteStyle.active ? KanteStyle.infoColor : Qt.rgba(0.6, 0.8, 1, 1)
+                                ColumnLayout {
+                                    id: leftCol
+                                    anchors.fill: parent
+                                    anchors.margins: 10
+                                    spacing: 4
+                                    PC3.Label {
+                                        text: "Kurrent"
+                                        font.bold: true
+                                        font.pixelSize: Kirigami.Theme.defaultFont.pixelSize * 0.85
+                                        color: KanteStyle.themed ? KanteStyle.accentTextColor : Kirigami.Theme.highlightColor
+                                    }
+                                    Loader {
+                                        Layout.fillWidth: true
+                                        active: root.currentField !== null
+                                        sourceComponent: root.currentField ? valueDisplayComponent : null
+                                        property var field: root.currentField
+                                        property string mode: "user"
+                                    }
+                                }
                             }
-                            Loader {
+
+                            // Akonadi (right)
+                            Rectangle {
                                 Layout.fillWidth: true
-                                active: root.currentField !== null
-                                sourceComponent: root.currentField ? valueDisplayComponent : null
-                                property var field: root.currentField
-                                property string mode: "server"
+                                Layout.preferredHeight: Math.max(60, rightCol.implicitHeight + 20)
+                                radius: KanteStyle.themed ? 0 : 8
+                                color: root.resolution[(root.currentField || {}).key || ""] === "server"
+                                       ? (KanteStyle.themed ? KanteStyle.selectionColor : Qt.alpha(Kirigami.Theme.highlightColor, 0.12))
+                                       : "transparent"
+                                border.color: root.resolution[(root.currentField || {}).key || ""] === "server"
+                                              ? Kirigami.Theme.highlightColor
+                                              : (KanteStyle.themed ? KanteStyle.frameColor : Qt.alpha(Kirigami.Theme.textColor, 0.15))
+                                border.width: 1
+
+                                ColumnLayout {
+                                    id: rightCol
+                                    anchors.fill: parent
+                                    anchors.margins: 10
+                                    spacing: 4
+                                    PC3.Label {
+                                        text: "Akonadi"
+                                        font.bold: true
+                                        font.pixelSize: Kirigami.Theme.defaultFont.pixelSize * 0.85
+                                        color: KanteStyle.active ? KanteStyle.infoColor : Qt.rgba(0.6, 0.8, 1, 1)
+                                    }
+                                    Loader {
+                                        Layout.fillWidth: true
+                                        active: root.currentField !== null
+                                        sourceComponent: root.currentField ? valueDisplayComponent : null
+                                        property var field: root.currentField
+                                        property string mode: "server"
+                                    }
+                                }
                             }
                         }
                     }
