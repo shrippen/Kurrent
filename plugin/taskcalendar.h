@@ -16,6 +16,8 @@ enum class CompleteAction { Unmark, Mark };
 
 QString recurrencePresetFromTodo(const KCalendarCore::Todo::Ptr &todo);
 void applyRecurrencePreset(const KCalendarCore::Todo::Ptr &todo, const QString &preset, const QDate &today);
+/** A new task as a series: `preset` as above, empty = not one. Without a due date it is due today. */
+void startSeries(const KCalendarCore::Todo::Ptr &todo, const QString &preset, const QDate &today);
 QString sectionFromTodo(const KCalendarCore::Todo::Ptr &todo);
 void setSection(const KCalendarCore::Todo::Ptr &todo, const QString &section);
 QString columnFromTodo(const KCalendarCore::Todo::Ptr &todo);

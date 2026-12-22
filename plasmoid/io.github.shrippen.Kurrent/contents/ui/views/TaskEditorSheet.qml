@@ -457,13 +457,7 @@ FocusScope {
                 id: recurrenceBox
                 KanteFieldSkin { control: parent }
                 Layout.fillWidth: true
-                model: [
-                    i18n("None"),
-                    i18n("Daily"),
-                    i18n("Weekly"),
-                    i18n("Monthly"),
-                    i18n("Yearly")
-                ]
+                model: Recurrence.labels()
             }
 
             FieldLabel { text: i18n("Reminder") }

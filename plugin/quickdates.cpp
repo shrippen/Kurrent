@@ -5,6 +5,7 @@
 
 namespace
 {
+constexpr int kNoon = 12;
 constexpr int kCentury = 2000;
 constexpr int kDaysPerWeek = 7;
 // 29 February comes back after at most 8 years (1896, 1904; 2096, 2104).
@@ -258,4 +259,33 @@ QuickDates::Hit QuickDates::dateAt(const QStringList &words, int index, const QS
         return {2, next};
     }
     return {};
+}
+
+QTime QuickDates::timeOf(const QString &word)
+{
+    static const QRegularExpression withH(QStringLiteral(R"(^(\d{1,2})h(\d{2})$)"),
+                                          QRegularExpression::CaseInsensitiveOption);
+    const QRegularExpressionMatch h = withH.match(word);
+    if (h.hasMatch()) {
+        return QTime(h.captured(1).toInt(), h.captured(2).toInt());
+    }
+
+    static const QRegularExpression clock(QStringLiteral(R"(^(\d{1,2})(?::(\d{2}))?(am|pm|uhr|h)?$)"),
+                                          QRegularExpression::CaseInsensitiveOption);
+    const QRegularExpressionMatch m = clock.match(word);
+    const QString suffix = m.captured(3).toLower();
+    if (!m.hasMatch() || (m.captured(2).isEmpty() && suffix.isEmpty())) {
+        return QTime();
+    }
+    // QTime is invalid for 25:00 and 12:60.
+    const int hour = m.captured(1).toInt();
+    const int minute = m.captured(2).toInt();
+    if (suffix != QLatin1String("am") && suffix != QLatin1String("pm")) {
+        return QTime(hour, minute);
+    }
+    if (hour < 1 || hour > kNoon) {
+        return QTime();
+    }
+    // 12am is midnight, 12pm noon.
+    return QTime(hour % kNoon + (suffix == QLatin1String("pm") ? kNoon : 0), minute);
 }

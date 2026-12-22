@@ -375,9 +375,8 @@ Item {
             if (parsedQuickAdd.due) {
                 taskObj.dueDate = parsedQuickAdd.due
             }
-            if (parsedQuickAdd.allDay !== undefined) {
-                taskObj.allDay = parsedQuickAdd.allDay
-            }
+            taskObj.allDay = parsedQuickAdd.allDay === true
+            taskObj.recurrencePreset = parsedQuickAdd.recurrence
         }
 
         taskFullEditor.task = taskObj

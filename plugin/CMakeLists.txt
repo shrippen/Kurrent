@@ -22,6 +22,7 @@ add_library(kurrentcore STATIC
     quickadd.cpp
     quickdates.cpp
     quickmatch.cpp
+    quickrepeat.cpp
     quickdates.h
     taskcalendar.cpp
     taskcalendar.h

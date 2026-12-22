@@ -4,6 +4,7 @@ import QtQuick.Layouts 1.15
 import org.kde.kirigami 2.20 as Kirigami
 import "../colors.js" as Colors
 import "../datetime.js" as DateTime
+import "../recurrence.js" as Recurrence
 import ".."
 import "../Kante"
 
@@ -36,13 +37,18 @@ Item {
     property int tokenEnd: 0
     property int selectedIndex: 0
 
-    /** The day the text names, spelled out: "12/11" may be November or December. */
-    readonly property string dueHint: {
-        if (!parsed || !parsed.hasDate) {
-            return ""
+    /** What Enter saves beside the title: the day spelled out ("12/11" may be November or
+     *  December) and how the task repeats. */
+    readonly property string whenHint: {
+        const parts = []
+        if (parsed && parsed.hasDate) {
+            const day = Qt.locale().toString(parsed.due, "ddd")
+            parts.push(i18n("Due %1", day + " " + DateTime.formatDueRowLabel(parsed.due, { allDay: parsed.allDay })))
         }
-        const day = Qt.locale().toString(parsed.due, "ddd")
-        return i18n("Due %1", day + " " + DateTime.formatDueRowLabel(parsed.due, { allDay: parsed.allDay }))
+        if (parsed && parsed.recurrence) {
+            parts.push(i18n("Repeat") + ": " + Recurrence.labels()[Recurrence.indexFor(parsed.recurrence)])
+        }
+        return parts.join(" · ")
     }
 
     function forceActiveFocus() {
@@ -273,8 +279,8 @@ Item {
         }
         Keys.priority: Keys.BeforeItem
 
-        QQC2.ToolTip.text: root.dueHint
-        QQC2.ToolTip.visible: activeFocus && root.dueHint.length > 0 && !suggestPopup.visible
+        QQC2.ToolTip.text: root.whenHint
+        QQC2.ToolTip.visible: activeFocus && root.whenHint.length > 0 && !suggestPopup.visible
 
         onTextChanged: root.refresh()
         onCursorPositionChanged: {

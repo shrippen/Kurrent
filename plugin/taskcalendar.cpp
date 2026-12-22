@@ -79,6 +79,18 @@ void applyRecurrencePreset(const KCalendarCore::Todo::Ptr &todo, const QString &
     }
 }
 
+void startSeries(const KCalendarCore::Todo::Ptr &todo, const QString &preset, const QDate &today)
+{
+    if (preset.isEmpty()) {
+        return;
+    }
+    if (!todo->hasDueDate()) {
+        todo->setDtDue(QDateTime(today, QTime(0, 0)));
+        todo->setAllDay(true);
+    }
+    applyRecurrencePreset(todo, preset, today);
+}
+
 QString sectionFromTodo(const KCalendarCore::Todo::Ptr &todo)
 {
     if (!todo) {

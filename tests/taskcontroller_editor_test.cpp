@@ -29,6 +29,7 @@ private Q_SLOTS:
 
     void editorCreateGoesThroughStore();
     void snapshotCarriesMeetingDetails();
+    void quickEntryStartsASeries();
 
 private:
     Akonadi::Collection makeCollection(qint64 id, const QString &name) const;
@@ -152,6 +153,20 @@ void TaskControllerEditorTest::snapshotCarriesMeetingDetails()
     QCOMPARE(snapshot.value(QStringLiteral("joinUrl")).toString(), QStringLiteral("https://meet.example.org/room"));
     QCOMPARE(snapshot.value(QStringLiteral("attendees")).toStringList(), QStringList{QStringLiteral("Ada")});
     QVERIFY(snapshot.value(QStringLiteral("geoUrl")).toString().startsWith(QStringLiteral("https://www.openstreetmap.org/")));
+}
+
+// "every monday" typed in the quick entry: one weekly task, and the editor's "Repeat" says so.
+void TaskControllerEditorTest::quickEntryStartsASeries()
+{
+    QSignalSpy spy(m_store, &AbstractTaskStore::finished);
+    m_controller->createTask(QStringLiteral("Bins every monday"), 10);
+    QTRY_COMPARE(spy.size(), 1);
+
+    const qint64 id = spy.first().first().value<AbstractTaskStore::Result>().item.id();
+    const QVariantMap bins = m_controller->taskSnapshotById(id);
+    QCOMPARE(bins.value(QStringLiteral("summary")).toString(), QStringLiteral("Bins"));
+    QCOMPARE(bins.value(QStringLiteral("recurrencePreset")).toString(), QStringLiteral("weekly"));
+    QCOMPARE(bins.value(QStringLiteral("dueDate")).toDateTime().date().dayOfWeek(), int(Qt::Monday));
 }
 
 QTEST_MAIN(TaskControllerEditorTest)

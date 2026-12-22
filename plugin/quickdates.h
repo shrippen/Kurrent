@@ -2,9 +2,10 @@
 
 #include <QDate>
 #include <QStringList>
+#include <QTime>
 
 /**
- * Written dates in a quick entry: "24.12.", "12/24", "2026-12-24", "in 3 days", "3日後".
+ * Written dates and times in a quick entry: "24.12.", "12/24", "2026-12-24", "in 3 days", "3日後".
  * Pure functions; the day names and words ("tomorrow", "next monday") stay in quickadd.cpp.
  *
  *   "12/11"  en_US ─► 11 December      en_GB ─► 12 November     de ─► no date
@@ -28,5 +29,8 @@ struct Hit {
  * order day and month are read.
  */
 Hit dateAt(const QStringList &words, int index, const QString &locale, const QDate &today);
+
+/** "18:00", "6pm", "18uhr", "18h30"; invalid for anything else, also for a bare number. */
+QTime timeOf(const QString &word);
 
 }

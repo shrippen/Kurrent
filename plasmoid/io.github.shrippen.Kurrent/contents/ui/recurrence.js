@@ -1,7 +1,10 @@
-.pragma library
-
 // The recurrence choice of the task editor: the position in its combo box and the
-// preset name the controller takes. Position 0 is "none".
+// preset name the controller takes. Position 0 is "none". Not a .pragma library: i18n()
+// comes from the importing component.
+
+function labels() {
+    return [i18n("None"), i18n("Daily"), i18n("Weekly"), i18n("Monthly"), i18n("Yearly")]
+}
 
 function indexFor(preset) {
     switch (String(preset)) {

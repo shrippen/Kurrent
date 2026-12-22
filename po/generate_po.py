@@ -113,7 +113,7 @@ LANG_NAMES = {
 
 def extract_qml_strings() -> list[str]:
     found: set[str] = set()
-    sources = sorted(QML_ROOT.rglob("*.qml"))
+    sources = sorted(QML_ROOT.rglob("*.qml")) + sorted(QML_ROOT.rglob("*.js"))
     for root in CPP_ROOTS:
         sources += sorted(root.glob("*.cpp"))
     for source in sources:

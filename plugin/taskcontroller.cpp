@@ -2651,15 +2651,12 @@ void TaskController::createQuickTask(const QString &summary, qint64 collectionId
             todo->setAllDay(true);
         }
     }
+    TaskCalendar::startSeries(todo, parsed.recurrence, QDate::currentDate());
     if (todo->hasDueDate() && m_reminders->defaultMinutes() >= 0) {
         TaskCalendar::setReminderMinutes(todo, m_reminders->defaultMinutes());
     }
-    if (parsed.priority > 0) {
-        todo->setPriority(parsed.priority);
-    }
-    if (!parsed.labels.isEmpty()) {
-        todo->setCategories(parsed.labels);
-    }
+    todo->setPriority(parsed.priority);
+    todo->setCategories(parsed.labels);
 
     Akonadi::Item jobItem;
     jobItem.setMimeType(QString::fromLatin1(KCalendarCore::Todo::todoMimeType()));
@@ -2755,6 +2752,7 @@ QVariantMap TaskController::quickAddToVariant(const TaskLogic::QuickAdd &parsed)
     out.insert(QStringLiteral("hasDate"), parsed.hasDate);
     out.insert(QStringLiteral("allDay"), parsed.allDay);
     out.insert(QStringLiteral("due"), parsed.due);
+    out.insert(QStringLiteral("recurrence"), parsed.recurrence);
     out.insert(QStringLiteral("priority"), parsed.priority);
     out.insert(QStringLiteral("labels"), parsed.labels);
     out.insert(QStringLiteral("collectionId"), parsed.collectionId);

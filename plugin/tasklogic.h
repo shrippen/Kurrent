@@ -151,6 +151,7 @@ struct QuickAdd {
     bool hasDue = false;
     bool hasDate = false; // the text named a day; a time alone takes today or tomorrow
     bool allDay = false;
+    QString recurrence; // "daily", "weekly", "monthly", "yearly"; empty = once
     int priority = 0;
     QStringList labels;
     qint64 collectionId = -1;
