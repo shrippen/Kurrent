@@ -22,6 +22,16 @@ constexpr int kFirstScanBackSecs = 45;
 constexpr int kLastHour = 23;
 const QString kDigestEnabled = QStringLiteral("digestEnabled");
 const QString kDigestTime = QStringLiteral("digestTime");
+
+#ifdef KURRENT_HAS_NOTIFICATIONS
+// Inside plasmashell the default component is not ours; kurrent.notifyrc holds the events.
+KNotification *notificationFor(const QString &event, QObject *parent)
+{
+    auto *notification = new KNotification(event, KNotification::CloseOnTimeout, parent);
+    notification->setComponentName(QStringLiteral("kurrent"));
+    return notification;
+}
+#endif
 }
 
 TaskReminders::TaskReminders(SharedTasks &shared, Host host, QObject *parent)
@@ -185,9 +195,7 @@ void TaskReminders::announceDigest(int today, int overdue)
         text = dueText;
     }
 
-    auto *notification = new KNotification(QStringLiteral("morningDigest"), KNotification::CloseOnTimeout, this);
-    // Inside plasmashell the default component is not ours; kurrent.notifyrc holds the event.
-    notification->setComponentName(QStringLiteral("kurrent"));
+    auto *notification = notificationFor(QStringLiteral("morningDigest"), this);
     notification->setTitle(i18n("Today"));
     notification->setText(text);
     KNotificationAction *open = notification->addDefaultAction(i18n("Show Kurrent"));
@@ -204,7 +212,7 @@ void TaskReminders::announceDigest(int today, int overdue)
 bool TaskReminders::sendTest(const QString &title, const QString &text)
 {
 #ifdef KURRENT_HAS_NOTIFICATIONS
-    auto *notification = new KNotification(QStringLiteral("taskReminder"), KNotification::CloseOnTimeout, this);
+    auto *notification = notificationFor(QStringLiteral("taskReminder"), this);
     notification->setTitle(title);
     notification->setText(text);
     notification->sendEvent();
@@ -219,7 +227,7 @@ bool TaskReminders::sendTest(const QString &title, const QString &text)
 void TaskReminders::notify(qint64 itemId, const QString &summary, const QDateTime &when)
 {
 #ifdef KURRENT_HAS_NOTIFICATIONS
-    auto *notification = new KNotification(QStringLiteral("taskReminder"), KNotification::CloseOnTimeout, this);
+    auto *notification = notificationFor(QStringLiteral("taskReminder"), this);
     notification->setTitle(summary.isEmpty() ? i18n("Task reminder") : summary);
     notification->setText(when.isValid() ? i18n("Due %1", QLocale().toString(when, QLocale::ShortFormat)) : i18n("A task is due."));
     KNotificationAction *snooze15 = notification->addAction(i18n("15 minutes"));

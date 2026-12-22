@@ -10,6 +10,10 @@
 #include <QStandardPaths>
 #include <QTest>
 
+#ifdef KURRENT_HAS_NOTIFICATIONS
+#include <KNotification>
+#endif
+
 namespace {
 
 constexpr qint64 kInbox = 10;
@@ -36,6 +40,7 @@ private Q_SLOTS:
     void notBeforeAkonadiLoaded();
     void offMeansNone();
     void nothingDueMarksTheDay();
+    void everyNotificationNamesKurrent();
     void onlyWidgetsSend();
 
 private:
@@ -75,6 +80,25 @@ void TaskDigestTest::cleanup()
     qDeleteAll(m_configs);
     m_controllers.clear();
     m_configs.clear();
+}
+
+// Inside plasmashell the default component is Plasma, whose notifyrc has none of our events.
+void TaskDigestTest::everyNotificationNamesKurrent()
+{
+#ifdef KURRENT_HAS_NOTIFICATIONS
+    TaskReminders *reminders = addWidget();
+    reminders->notify(1, QStringLiteral("Call the bank"), QDateTime(kToday, QTime(9, 0)));
+    reminders->announceDigest(1, 0);
+    QVERIFY(reminders->sendTest(QStringLiteral("Test"), QStringLiteral("text")));
+
+    const auto sent = reminders->findChildren<KNotification *>();
+    QCOMPARE(sent.size(), 3);
+    for (const KNotification *notification : sent) {
+        QCOMPARE(notification->componentName(), QStringLiteral("kurrent"));
+    }
+#else
+    QSKIP("built without KNotifications");
+#endif
 }
 
 // Clock and sender are the test's; who may send and what is available stay the controller's.

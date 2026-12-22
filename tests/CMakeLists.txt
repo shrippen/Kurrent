@@ -450,6 +450,11 @@ target_link_libraries(kurrent-taskcontroller-digest-test PRIVATE
     KF6::ConfigCore
     KPim6::AkonadiCore
 )
+find_package(KF6 QUIET COMPONENTS Notifications)
+if(TARGET KF6::Notifications)
+    target_link_libraries(kurrent-taskcontroller-digest-test PRIVATE KF6::Notifications)
+    target_compile_definitions(kurrent-taskcontroller-digest-test PRIVATE KURRENT_HAS_NOTIFICATIONS=1)
+endif()
 add_test(NAME kurrent-taskcontroller-digest COMMAND kurrent-taskcontroller-digest-test)
 set_tests_properties(kurrent-taskcontroller-digest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
