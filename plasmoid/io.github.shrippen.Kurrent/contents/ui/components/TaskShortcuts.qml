@@ -27,6 +27,18 @@ Item {
         const focused = CardAccess.cardOf(Window.activeFocusItem)
         return focused && focused.visible ? focused : null
     }
+    // T moves the row and X or Delete may remove it: the focus falls to the list, and the keys
+    // stay with that task until the user goes elsewhere.
+    property var lastFocused: -1
+    readonly property var focusItem: Window.activeFocusItem
+    onFocusItemChanged: {
+        const focused = CardAccess.cardOf(focusItem)
+        if (focused) {
+            lastFocused = focused.task.itemId
+        } else if (!(focusItem instanceof ListView)) {
+            lastFocused = -1
+        }
+    }
     readonly property var targetId: {
         if (suspended || focusElsewhere) {
             return -1
@@ -34,7 +46,10 @@ Item {
         if (card) {
             return card.task.itemId
         }
-        return taskList && taskList.visible ? taskList.selectedItemId : -1
+        if (!taskList || !taskList.visible) {
+            return -1
+        }
+        return lastFocused >= 0 ? lastFocused : taskList.selectedItemId
     }
 
     Shortcut {
@@ -42,7 +57,7 @@ Item {
         enabled: root.targetId >= 0
         onActivated: {
             if (!root.card) {
-                root.taskList.openSelectedFullEditor()
+                root.taskList.openRow(root.targetId)
                 return
             }
             root.host.openFullEditor(root.card.taskSnapshot ? root.card.taskSnapshot() : root.card.task)
