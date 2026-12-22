@@ -150,6 +150,7 @@ Item {
             suggestions.itemAtIndex(2).forceActiveFocus(Qt.TabFocusReason)
             press([Qt.Key_Delete, Qt.Key_Delete, Qt.Key_X])
             suggestions.visible = false
+            press([Qt.Key_Delete]) // the task list is back, and no row of it was chosen
             compare(scene.log, ["delete 3"])
         }
 
