@@ -2,6 +2,8 @@
 
 #include "quickmatch.h"
 
+#include <QRegularExpression>
+
 #include <algorithm>
 #include <optional>
 #include <tuple>
@@ -25,6 +27,13 @@ QString folded(const QString &text)
     return QuickMatch::fold(text.simplified());
 }
 
+/// fold() drops every mark, also those that make another kana ("ぎ" ─► "き").
+QString kanaOf(const QString &text)
+{
+    static const QRegularExpression kOther(QStringLiteral("[^\\x{3040}-\\x{30FF}]"));
+    return text.normalized(QString::NormalizationForm_D).remove(kOther);
+}
+
 bool startsWord(const QString &title, const QString &query)
 {
     for (int at = title.indexOf(query, 1); at > 0; at = title.indexOf(query, at + 1)) {
@@ -35,12 +44,12 @@ bool startsWord(const QString &title, const QString &query)
     return false;
 }
 
-std::optional<Rank> rankOf(const TaskEntry &task, const QString &query)
+std::optional<Rank> rankOf(const TaskEntry &task, const QString &query, const QString &kana)
 {
     const QString title = folded(task.summary);
     if (title == query) {
         // Done is done: typing the title again is a new task.
-        return task.completed ? Rank::Prefix : Rank::Same;
+        return task.completed || kanaOf(task.summary) != kana ? Rank::Prefix : Rank::Same;
     }
     if (title.startsWith(query)) {
         return Rank::Prefix;
@@ -75,9 +84,10 @@ Result search(const QList<TaskEntry> &tasks, const QString &title)
         return result;
     }
 
+    const QString kana = kanaOf(title);
     QList<Match> matches;
     for (const TaskEntry &task : tasks) {
-        const std::optional<Rank> rank = rankOf(task, query);
+        const std::optional<Rank> rank = rankOf(task, query, kana);
         if (rank) {
             matches.append({*rank, task});
         }

@@ -72,10 +72,12 @@ QQC2.Popup {
     }
 
     // The shown tasks as they are now; a completed one stays, so x can reopen it.
+    // The choice stays on its task, not on its row; without the task it goes to the add row.
     function resync() {
+        const chosen = current > addRow ? rows[current].itemId : -1
         found = found.map(task => controller.taskSnapshotById(task.itemId))
                      .filter(task => task.itemId !== undefined)
-        current = Math.min(current, Math.max(0, rows.length - 1))
+        current = 1 + found.findIndex(task => task.itemId === chosen)
     }
 
     function toResults() {
@@ -170,6 +172,10 @@ QQC2.Popup {
     // What Quick Add recognised beside the title.
     function recognised() {
         const parts = [quick.whenHint]
+        if (parsed.hasDue && !parsed.hasDate && !parsed.recurrence) {
+            // The field leaves a time alone unsaid, for in the Agenda the column gives its day.
+            parts.unshift(CardAccess.dueText(DateTime.formatDueRowLabel(parsed.due, { allDay: false })))
+        }
         if (parsed.priority > 0) {
             parts.push(CardAccess.priorityText(parsed.priority))
         }
