@@ -125,12 +125,6 @@ Item {
     Accessible.onPressAction: activate(1, Qt.NoModifier)
     Keys.onReturnPressed: function(event) { CardAccess.enter(root, event) }
     Keys.onEnterPressed: function(event) { CardAccess.enter(root, event) }
-    // The list's shortcuts (E, X, T, Del) then act on the focused row, not on the one last clicked.
-    onActiveFocusChanged: {
-        if (activeFocus && taskListRoot) {
-            taskListRoot.selectedItemId = task.itemId
-        }
-    }
     CardFocusFrame {}
 
     // ListView sizes the delegate from implicitHeight. Do not also bind height
@@ -388,7 +382,7 @@ Item {
 
                 TapHandler {
                     acceptedButtons: Qt.LeftButton
-                    onTapped: root.activate(tapCount, pointingDevice.modifiers)
+                    onTapped: root.activate(tapCount, point.modifiers)
                 }
 
                 TapHandler {

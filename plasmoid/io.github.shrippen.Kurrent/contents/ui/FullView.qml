@@ -202,25 +202,11 @@ Item {
     Shortcut {
         sequence: "5"; onActivated: controller.currentView = "scheduled"
     }
-    Shortcut {
-        sequence: "E"
-        enabled: taskList.selectedItemId >= 0
-        onActivated: taskList.openSelectedFullEditor()
-    }
-    Shortcut {
-        sequence: "X"
-        enabled: taskList.selectedItemId >= 0
-        onActivated: controller.setTaskCompleted(taskList.selectedItemId, true)
-    }
-    Shortcut {
-        sequence: "T"
-        enabled: taskList.selectedItemId >= 0
-        onActivated: controller.rescheduleTask(taskList.selectedItemId, "tomorrow")
-    }
-    Shortcut {
-        sequence: StandardKey.Delete
-        enabled: taskList.selectedItemId >= 0
-        onActivated: taskList.requestDelete(taskList.selectedItemId)
+    TaskShortcuts {
+        controller: fullRoot.controller
+        host: fullRoot
+        taskList: fullRoot.taskList
+        suspended: taskFullEditor.visible
     }
 
     function computeDragProxyGap(cursorSize, shape) {

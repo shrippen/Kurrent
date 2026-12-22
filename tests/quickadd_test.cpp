@@ -15,6 +15,9 @@ private Q_SLOTS:
     void noDates();
     void dateKeepsTheTime();
     void spanCoversTheWholeDate();
+    void systemDateFormatDecides_data();
+    void systemDateFormatDecides();
+    void noSuggestionInsideADate();
 
 private:
     static TaskLogic::QuickAdd parse(const QString &text, const QString &locale, const QDate &today)
@@ -124,7 +127,9 @@ void QuickAddTest::noDates_data()
     QTest::newRow("part of") << "Read part 5/12" << us;
     QTest::newRow("no such month") << "Ratio 13/14" << us;
     QTest::newRow("in without unit") << "Check in 3 rooms" << us;
-    QTest::newRow("zero days") << "Anruf in 0000 Tagen" << de;
+    QTest::newRow("four digits") << "Anruf in 0000 Tagen" << de;
+    QTest::newRow("de from day to day") << "Urlaub vom 24.12. bis 27.12." << de;
+    QTest::newRow("us from day to day") << "Leave from 12/24 to 12/27" << us;
     QTest::newRow("phone number") << "Anruf 030/1234567" << de;
 }
 
@@ -164,6 +169,46 @@ void QuickAddTest::spanCoversTheWholeDate()
     QCOMPARE(parsed.spans.first().length, 10);
     QCOMPARE(parsed.spans.first().kind, QStringLiteral("date"));
     QCOMPARE(parsed.spans.first().value, QStringLiteral("2026-12-25"));
+}
+
+// Plasma sets the date format apart from the language: "5/4" is read as the system writes dates.
+void QuickAddTest::systemDateFormatDecides_data()
+{
+    QTest::addColumn<QString>("text");
+    QTest::addColumn<QString>("locale");
+    QTest::addColumn<QString>("format");
+    QTest::addColumn<QDate>("due");
+
+    const QString us = QStringLiteral("en_US");
+    const QString de = QStringLiteral("de_DE");
+    QTest::newRow("us in English") << "Dentist 5/4" << us << "M/d/yy" << QDate(2027, 5, 4);
+    QTest::newRow("gb in English") << "Dentist 5/4" << us << "dd/MM/yyyy" << QDate(2027, 4, 5);
+    QTest::newRow("de in English") << "Dentist 24.12." << us << "dd.MM.yy" << QDate(2026, 12, 24);
+    QTest::newRow("ISO keeps the language, de") << "Zahnarzt 24.12." << de << "yyyy-MM-dd" << QDate(2026, 12, 24);
+    QTest::newRow("ISO keeps the language, us") << "Dentist 12/24" << us << "yyyy-MM-dd" << QDate(2026, 12, 24);
+}
+
+void QuickAddTest::systemDateFormatDecides()
+{
+    QFETCH(QString, text);
+    QFETCH(QString, locale);
+    QFETCH(QString, format);
+    TaskLogic::QuickAddContext context;
+    context.uiLanguage = locale;
+    context.shortDate = format;
+    QTEST(TaskLogic::parseQuickAdd(text, QDate(2026, 12, 22), QTime(9, 0), context).due.date(), "due");
+}
+
+// A suggestion takes Enter: "dans une semaine" became "dans une semaine prochaine" instead of
+// being saved.
+void QuickAddTest::noSuggestionInsideADate()
+{
+    TaskLogic::QuickAddContext context;
+    context.uiLanguage = QStringLiteral("fr_FR");
+    const QString text = QStringLiteral("Appeler dans une semaine");
+    QCOMPARE(TaskLogic::suggestQuickAdd(text, text.size(), context).items.size(), 0);
+    const QString open = QStringLiteral("Appeler semaine");
+    QVERIFY(!TaskLogic::suggestQuickAdd(open, open.size(), context).items.isEmpty());
 }
 
 QTEST_GUILESS_MAIN(QuickAddTest)

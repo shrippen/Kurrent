@@ -238,6 +238,12 @@ void TaskDigestTest::onlyWidgetsSend()
     scan(terminal, QTime(8, 1));
     TaskController::setSessionServices(TaskController::SessionServices::On);
 
+    // install.sh runs the smoke test on the user's own settings: it must not use up the day.
+    TaskReminders *smoke = addWidget();
+    qputenv("KURRENT_SMOKE", "1");
+    scan(smoke, QTime(8, 2));
+    qunsetenv("KURRENT_SMOKE");
+
     QVERIFY(m_sent.isEmpty());
     QVERIFY(!SharedSettings::instance()->digestDay().isValid());
 }
