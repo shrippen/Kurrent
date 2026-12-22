@@ -22,7 +22,8 @@ Inbox, Today, Scheduled, Projects, and Labels with a native Plasma / Kirigami UI
 
 - KDE Plasma 6
 - Akonadi running with at least one configured resource that provides task (VTODO) collections, set up in KOrganizer or Merkuro
-- Only to build it yourself (`install-linux.sh` installs these): on Arch Linux
+
+Only to build it yourself, on Arch Linux:
 
 ```bash
 sudo pacman -S base-devel cmake extra-cmake-modules gettext qt6-base qt6-declarative \
@@ -30,7 +31,7 @@ sudo pacman -S base-devel cmake extra-cmake-modules gettext qt6-base qt6-declara
     akonadi akonadi-calendar plasma-workspace
 ```
 
-  on Fedora
+On Fedora:
 
 ```bash
 sudo dnf install cmake extra-cmake-modules gcc-c++ gettext \
@@ -41,7 +42,7 @@ sudo dnf install cmake extra-cmake-modules gcc-c++ gettext \
     plasma-workspace
 ```
 
-Without the KRunner package the build leaves out the KRunner entries.
+Without the KRunner package the build leaves out the KRunner entries. `install-linux.sh` installs what the widget needs; on Fedora install `kf6-krunner-devel` yourself.
 
 ## Set up your accounts
 
@@ -123,7 +124,7 @@ How they are shown (buttons at the top):
 | View | Shows |
 |---|---|
 | **List** | tasks and subtasks, grouped and sorted; an inspector beside it when there is room |
-| **Kanban** | columns by status, label, project, priority, progress and more; drag a card to change it |
+| **Kanban** | columns by status, label, project, priority, due date and more; drag a card to change it |
 | **Swimlanes** | a matrix: projects, labels, priorities or parent tasks as rows, time as columns; drag a card to move it |
 | **Project plan** | a matrix of projects and time periods with the number of tasks in each cell |
 | **Heatmap** | how many tasks are due, or were done, on each day |
