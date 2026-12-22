@@ -737,16 +737,17 @@ namespace
 // and a fixed time (a snooze, "at 11:00"), which a new due date makes meaningless.
 void updateKeptAlarms(const KCalendarCore::Todo::Ptr &todo, const QString &oldSummary, const QDateTime &oldDue)
 {
-    const KCalendarCore::Alarm::List alarms = todo->alarms();
-    const bool fixed = std::any_of(alarms.cbegin(), alarms.cend(), [](const KCalendarCore::Alarm::Ptr &alarm) {
-        return alarm->hasTime();
-    });
-    if (fixed && dueDateFromTodo(todo) != oldDue) {
-        todo->clearAlarms();
-        return;
-    }
+    // The editor shows no seconds, so less than a minute is no change.
+    constexpr qint64 kMinuteSecs = 60;
+    const QDateTime due = dueDateFromTodo(todo);
+    const bool moved = due.isValid() != oldDue.isValid() || qAbs(oldDue.secsTo(due)) >= kMinuteSecs;
 
+    const KCalendarCore::Alarm::List alarms = todo->alarms();
     for (const KCalendarCore::Alarm::Ptr &alarm : alarms) {
+        if (moved && alarm->hasTime()) {
+            todo->removeAlarm(alarm);
+            continue;
+        }
         if (alarm->type() == KCalendarCore::Alarm::Display && alarm->text() == oldSummary) {
             alarm->setText(todo->summary());
         }

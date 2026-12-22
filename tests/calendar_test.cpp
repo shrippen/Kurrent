@@ -33,6 +33,8 @@ private Q_SLOTS:
     void plainRuleOfOthersIsAPreset();
     void savingKeepsRuleAndReminder();
     void movedDueReplacesASnooze();
+    void editorWithoutSecondsKeepsASnooze();
+    void movedDueKeepsRelativeAlarms();
     void renamingRenamesOwnAlarm();
     void nullTodoIsSafe();
     void reminderOffAtDueAndBefore();
@@ -306,6 +308,43 @@ void CalendarTest::movedDueReplacesASnooze()
     const QDateTime moved = due.addDays(7);
     TaskCalendar::applyEditorFields(todo, {{QStringLiteral("dueDate"), moved}, {QStringLiteral("reminderMinutes"), 0}});
     QCOMPARE(TaskCalendar::nextReminderTime(todo, due.addDays(1)), moved);
+}
+
+// "In 1 hour" gives a due time with seconds; the editor sends it back without them.
+void CalendarTest::editorWithoutSecondsKeepsASnooze()
+{
+    const QDateTime due(QDate(2026, 8, 13), QTime(10, 0, 41));
+    KCalendarCore::Todo::Ptr todo(new KCalendarCore::Todo);
+    todo->setDtDue(due);
+    TaskCalendar::snoozeReminder(todo, QStringLiteral("1h"), due);
+
+    TaskCalendar::applyEditorFields(todo, {{QStringLiteral("dueDate"), due.addSecs(-41)},
+                                           {QStringLiteral("reminderMinutes"), 0}});
+    QCOMPARE(TaskCalendar::nextReminderTime(todo, due.addSecs(60)), due.addSecs(3600));
+}
+
+// Another program may set several: only the one at a fixed time is out of date.
+void CalendarTest::movedDueKeepsRelativeAlarms()
+{
+    const QDateTime due(QDate(2026, 8, 13), QTime(10, 0));
+    KCalendarCore::Todo::Ptr todo(new KCalendarCore::Todo);
+    todo->setDtDue(due);
+    TaskCalendar::setReminderMinutes(todo, 15);
+    for (const int seconds : {-24 * 3600, 0}) {
+        const KCalendarCore::Alarm::Ptr alarm = todo->newAlarm();
+        alarm->setDisplayAlarm(QStringLiteral("x"));
+        alarm->setEnabled(true);
+        if (seconds == 0) {
+            alarm->setTime(due.addSecs(3600));
+        } else {
+            alarm->setEndOffset(KCalendarCore::Duration(seconds));
+        }
+    }
+
+    TaskCalendar::applyEditorFields(todo, {{QStringLiteral("dueDate"), due.addDays(7)},
+                                           {QStringLiteral("reminderMinutes"), 15}});
+    QCOMPARE(todo->alarms().size(), 2);
+    QCOMPARE(TaskCalendar::nextReminderTime(todo, due.addDays(5)), due.addDays(6));
 }
 
 // Kurrent writes the title as the alarm's text; other programs show that text.
