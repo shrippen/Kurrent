@@ -140,6 +140,9 @@ msgstr "CalDAV や Nextcloud のカレンダーは KOrganizer か Merkuro で追
 msgid "Add Kurrent task"
 msgstr "Kurrent タスクを追加"
 
+msgid "Add a calendar or account there."
+msgstr "そこでカレンダーまたはアカウントを追加します。"
+
 msgid "Add a task…  tomorrow 18:00 !high #tag @project"
 msgstr "タスクを追加…  tomorrow 18:00 !high #tag @project"
 
@@ -341,6 +344,9 @@ msgstr "大文字と小文字を区別"
 msgid "Category"
 msgstr "カテゴリ"
 
+msgid "Check again"
+msgstr "再確認"
+
 msgid "Checkmark"
 msgstr "チェックマーク"
 
@@ -418,6 +424,9 @@ msgstr "列の軸"
 
 msgid "Columns"
 msgstr "列"
+
+msgid "Come back: the lists appear by themselves."
+msgstr "ここに戻ると、リストが自動的に表示されます。"
 
 msgid "Comfortable"
 msgstr "ゆったり"
@@ -668,9 +677,6 @@ msgstr "エディターが開いています。続けるには閉じてくださ
 msgid "Enable All"
 msgstr "すべて有効"
 
-msgid "Enable a calendar in Configure Kurrent → Projects, or add a CalDAV resource in Merkuro or KOrganizer."
-msgstr "Kurrent の設定 → プロジェクトでカレンダーを有効にするか、Merkuro または KOrganizer で CalDAV リソースを追加してください。"
-
 msgid "Errands"
 msgstr "用事"
 
@@ -890,6 +896,9 @@ msgstr "Kante はウィジェット全体に独自のパレットを使い、優
 msgid "Kurrent"
 msgstr "Kurrent"
 
+msgid "Kurrent needs a calendar that can hold tasks; it has no login of its own."
+msgstr "Kurrentにはタスクを保存できるカレンダーが必要です。Kurrent自体にログイン機能はありません。"
+
 msgid "Label"
 msgstr "ラベル"
 
@@ -1051,6 +1060,9 @@ msgstr "名前:"
 
 msgid "Needs action"
 msgstr "要対応"
+
+msgid "Neither Merkuro nor KOrganizer is installed; install one of them first."
+msgstr "MerkuroもKOrganizerもインストールされていません。まずどちらかをインストールしてください。"
 
 msgid "New"
 msgstr "新しく入力"
@@ -1282,6 +1294,9 @@ msgstr "未完了のルートタスク"
 
 msgid "Open tasks"
 msgstr "未完了タスク"
+
+msgid "Open the calendar app."
+msgstr "カレンダーアプリを開きます。"
 
 msgid "Open the full editor"
 msgstr "フルエディターを開く"

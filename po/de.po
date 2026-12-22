@@ -140,6 +140,9 @@ msgstr "CalDAV- oder Nextcloud-Kalender fügst du in KOrganizer oder Merkuro hin
 msgid "Add Kurrent task"
 msgstr "Kurrent-Aufgabe hinzufügen"
 
+msgid "Add a calendar or account there."
+msgstr "Füge dort einen Kalender oder ein Konto hinzu."
+
 msgid "Add a task…  tomorrow 18:00 !high #tag @project"
 msgstr "Aufgabe hinzufügen …  morgen 18:00 !hoch #tag @projekt"
 
@@ -341,6 +344,9 @@ msgstr "Groß-/Kleinschreibung beachten"
 msgid "Category"
 msgstr "Kategorie"
 
+msgid "Check again"
+msgstr "Erneut prüfen"
+
 msgid "Checkmark"
 msgstr "Häkchen"
 
@@ -418,6 +424,9 @@ msgstr "Spaltenachse"
 
 msgid "Columns"
 msgstr "Spalten"
+
+msgid "Come back: the lists appear by themselves."
+msgstr "Komm zurück: Die Listen erscheinen von selbst."
 
 msgid "Comfortable"
 msgstr "Komfortabel"
@@ -668,9 +677,6 @@ msgstr "Der Editor ist offen. Schließe ihn, um fortzufahren."
 msgid "Enable All"
 msgstr "Alle aktivieren"
 
-msgid "Enable a calendar in Configure Kurrent → Projects, or add a CalDAV resource in Merkuro or KOrganizer."
-msgstr "Aktiviere einen Kalender unter Kurrent konfigurieren → Projekte, oder füge eine CalDAV-Ressource in Merkuro oder KOrganizer hinzu."
-
 msgid "Errands"
 msgstr "Besorgungen"
 
@@ -890,6 +896,9 @@ msgstr "Kante nutzt für das ganze Widget seine eigene Palette; Prioritäten nut
 msgid "Kurrent"
 msgstr "Kurrent"
 
+msgid "Kurrent needs a calendar that can hold tasks; it has no login of its own."
+msgstr "Kurrent braucht einen Kalender, der Aufgaben aufnimmt; eine eigene Anmeldung hat es nicht."
+
 msgid "Label"
 msgstr "Label"
 
@@ -1051,6 +1060,9 @@ msgstr "Name:"
 
 msgid "Needs action"
 msgstr "Handlungsbedarf"
+
+msgid "Neither Merkuro nor KOrganizer is installed; install one of them first."
+msgstr "Weder Merkuro noch KOrganizer ist installiert; installiere zuerst eines davon."
 
 msgid "New"
 msgstr "Neu eingeben"
@@ -1282,6 +1294,9 @@ msgstr "Offene Hauptaufgaben"
 
 msgid "Open tasks"
 msgstr "Offene Aufgaben"
+
+msgid "Open the calendar app."
+msgstr "Öffne die Kalender-App."
 
 msgid "Open the full editor"
 msgstr "Vollständigen Editor öffnen"

@@ -13,6 +13,7 @@
 
 #### Improved
 - The terminal program and the entries in KRunner now speak your language instead of English only.
+- Without a task list every view shows a card that says what is missing and how to add one, with a button that opens Merkuro or KOrganizer.
 
 #### Fixed
 - The dialog for a task changed in two places at once was in English only and wrote dates in English form. It now speaks your language, dates included.
@@ -30,6 +31,7 @@
 
 #### Verbessert
 - Das Terminalprogramm und die Einträge in KRunner sprechen jetzt deine Sprache statt nur Englisch.
+- Ohne Aufgabenliste zeigt jede Ansicht eine Karte, die sagt, was fehlt und wie du eine anlegst, mit einem Knopf, der Merkuro oder KOrganizer öffnet.
 
 #### Behoben
 - Der Dialog für eine gleichzeitig an zwei Stellen geänderte Aufgabe war nur englisch und schrieb Daten in englischer Form. Er spricht jetzt deine Sprache, auch bei Datumsangaben.

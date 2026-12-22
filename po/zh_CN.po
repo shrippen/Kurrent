@@ -140,6 +140,9 @@ msgstr "在 KOrganizer 或 Merkuro 中添加 CalDAV 或 Nextcloud 日历（DAV �
 msgid "Add Kurrent task"
 msgstr "添加 Kurrent 任务"
 
+msgid "Add a calendar or account there."
+msgstr "在其中添加日历或账户。"
+
 msgid "Add a task…  tomorrow 18:00 !high #tag @project"
 msgstr "添加任务…  tomorrow 18:00 !high #tag @project"
 
@@ -341,6 +344,9 @@ msgstr "区分大小写"
 msgid "Category"
 msgstr "类别"
 
+msgid "Check again"
+msgstr "重新检查"
+
 msgid "Checkmark"
 msgstr "勾号"
 
@@ -418,6 +424,9 @@ msgstr "列轴"
 
 msgid "Columns"
 msgstr "列"
+
+msgid "Come back: the lists appear by themselves."
+msgstr "返回此处：列表会自动出现。"
 
 msgid "Comfortable"
 msgstr "舒适"
@@ -668,9 +677,6 @@ msgstr "编辑器已打开。关闭后继续。"
 msgid "Enable All"
 msgstr "全部启用"
 
-msgid "Enable a calendar in Configure Kurrent → Projects, or add a CalDAV resource in Merkuro or KOrganizer."
-msgstr "在配置 Kurrent → 项目中启用日历，或在 Merkuro 或 KOrganizer 中添加 CalDAV 资源。"
-
 msgid "Errands"
 msgstr "跑腿"
 
@@ -890,6 +896,9 @@ msgstr "Kante 在整个小部件中使用自己的调色板；优先级使用其
 msgid "Kurrent"
 msgstr "Kurrent"
 
+msgid "Kurrent needs a calendar that can hold tasks; it has no login of its own."
+msgstr "Kurrent 需要一个可存放任务的日历；它本身没有登录功能。"
+
 msgid "Label"
 msgstr "标签"
 
@@ -1051,6 +1060,9 @@ msgstr "名称："
 
 msgid "Needs action"
 msgstr "需要处理"
+
+msgid "Neither Merkuro nor KOrganizer is installed; install one of them first."
+msgstr "Merkuro 和 KOrganizer 均未安装；请先安装其中一个。"
 
 msgid "New"
 msgstr "重新输入"
@@ -1282,6 +1294,9 @@ msgstr "未完成的根任务"
 
 msgid "Open tasks"
 msgstr "未完成任务"
+
+msgid "Open the calendar app."
+msgstr "打开日历应用。"
 
 msgid "Open the full editor"
 msgstr "打开完整编辑器"

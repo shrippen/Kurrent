@@ -140,6 +140,9 @@ msgstr "Añade calendarios CalDAV o Nextcloud en KOrganizer o Merkuro (recurso D
 msgid "Add Kurrent task"
 msgstr "Añadir tarea de Kurrent"
 
+msgid "Add a calendar or account there."
+msgstr "Añade allí un calendario o una cuenta."
+
 msgid "Add a task…  tomorrow 18:00 !high #tag @project"
 msgstr "Añadir una tarea…  tomorrow 18:00 !high #tag @project"
 
@@ -341,6 +344,9 @@ msgstr "Distinguir mayúsculas y minúsculas"
 msgid "Category"
 msgstr "Categoría"
 
+msgid "Check again"
+msgstr "Comprobar de nuevo"
+
 msgid "Checkmark"
 msgstr "Marca de verificación"
 
@@ -418,6 +424,9 @@ msgstr "Eje de columnas"
 
 msgid "Columns"
 msgstr "Columnas"
+
+msgid "Come back: the lists appear by themselves."
+msgstr "Vuelve: las listas aparecen solas."
 
 msgid "Comfortable"
 msgstr "Cómodo"
@@ -668,9 +677,6 @@ msgstr "El editor está abierto. Ciérralo para continuar."
 msgid "Enable All"
 msgstr "Activar todo"
 
-msgid "Enable a calendar in Configure Kurrent → Projects, or add a CalDAV resource in Merkuro or KOrganizer."
-msgstr "Activa un calendario en Configurar Kurrent → Proyectos, o añade un recurso CalDAV en Merkuro o KOrganizer."
-
 msgid "Errands"
 msgstr "Recados"
 
@@ -890,6 +896,9 @@ msgstr "Kante usa su propia paleta en todo el widget; las prioridades usan su ro
 msgid "Kurrent"
 msgstr "Kurrent"
 
+msgid "Kurrent needs a calendar that can hold tasks; it has no login of its own."
+msgstr "Kurrent necesita un calendario que admita tareas; no tiene inicio de sesión propio."
+
 msgid "Label"
 msgstr "Etiqueta"
 
@@ -1051,6 +1060,9 @@ msgstr "Nombre:"
 
 msgid "Needs action"
 msgstr "Requiere acción"
+
+msgid "Neither Merkuro nor KOrganizer is installed; install one of them first."
+msgstr "Ni Merkuro ni KOrganizer están instalados; instala primero uno de ellos."
 
 msgid "New"
 msgstr "Escribir de nuevo"
@@ -1282,6 +1294,9 @@ msgstr "Tareas principales abiertas"
 
 msgid "Open tasks"
 msgstr "Tareas abiertas"
+
+msgid "Open the calendar app."
+msgstr "Abre la aplicación de calendario."
 
 msgid "Open the full editor"
 msgstr "Abrir el editor completo"

@@ -227,15 +227,6 @@ ColumnLayout {
 
     Kirigami.PlaceholderMessage {
         Layout.fillWidth: true
-        Layout.fillHeight: true
-        visible: controller.emptyKind === "no-collections"
-        icon.name: "view-calendar-tasks"
-        text: i18n("No task lists")
-        explanation: i18n("Enable a calendar in Configure Kurrent → Projects, or add a CalDAV resource in Merkuro or KOrganizer.")
-    }
-
-    Kirigami.PlaceholderMessage {
-        Layout.fillWidth: true
         visible: controller.emptyKind === "error"
         icon.name: "dialog-error"
         text: i18n("Could not load tasks")

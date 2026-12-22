@@ -4,6 +4,12 @@ Each row: msgid (as written in QML, escapes kept), de, es, fr, ja, zh_CN. None =
 """
 
 _ROWS = [
+    ('Check again', 'Erneut prüfen', 'Comprobar de nuevo', 'Vérifier à nouveau', '再確認', '重新检查'),
+    ('Neither Merkuro nor KOrganizer is installed; install one of them first.', 'Weder Merkuro noch KOrganizer ist installiert; installiere zuerst eines davon.', 'Ni Merkuro ni KOrganizer están instalados; instala primero uno de ellos.', 'Ni Merkuro ni KOrganizer n’est installé ; installez d’abord l’un des deux.', 'MerkuroもKOrganizerもインストールされていません。まずどちらかをインストールしてください。', 'Merkuro 和 KOrganizer 均未安装；请先安装其中一个。'),
+    ('Kurrent needs a calendar that can hold tasks; it has no login of its own.', 'Kurrent braucht einen Kalender, der Aufgaben aufnimmt; eine eigene Anmeldung hat es nicht.', 'Kurrent necesita un calendario que admita tareas; no tiene inicio de sesión propio.', 'Kurrent a besoin d’un calendrier qui accepte les tâches ; il n’a pas de connexion propre.', 'Kurrentにはタスクを保存できるカレンダーが必要です。Kurrent自体にログイン機能はありません。', 'Kurrent 需要一个可存放任务的日历；它本身没有登录功能。'),
+    ('Come back: the lists appear by themselves.', 'Komm zurück: Die Listen erscheinen von selbst.', 'Vuelve: las listas aparecen solas.', 'Revenez : les listes apparaissent d’elles-mêmes.', 'ここに戻ると、リストが自動的に表示されます。', '返回此处：列表会自动出现。'),
+    ('Add a calendar or account there.', 'Füge dort einen Kalender oder ein Konto hinzu.', 'Añade allí un calendario o una cuenta.', 'Ajoutez-y un calendrier ou un compte.', 'そこでカレンダーまたはアカウントを追加します。', '在其中添加日历或账户。'),
+    ('Open the calendar app.', 'Öffne die Kalender-App.', 'Abre la aplicación de calendario.', 'Ouvrez l’application de calendrier.', 'カレンダーアプリを開きます。', '打开日历应用。'),
     ('Due %1', 'Fällig %1', 'Vence %1', 'Échéance %1', '期限 %1', '到期 %1'),
     ('Notify once a day about tasks due today and overdue', 'Einmal am Tag über heute fällige und überfällige Aufgaben benachrichtigen', 'Notificar una vez al día las tareas que vencen hoy y las atrasadas', 'Notifier une fois par jour les tâches dues aujourd’hui et en retard', '今日が期限のタスクと期限切れのタスクを1日1回通知する', '每天通知一次今天到期和已逾期的任务'),
     ('Morning summary', 'Morgen-Zusammenfassung', 'Resumen matutino', 'Résumé du matin', '朝のまとめ', '早间摘要'),
