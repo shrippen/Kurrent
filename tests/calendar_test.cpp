@@ -34,6 +34,7 @@ private Q_SLOTS:
     void savingKeepsRuleAndReminder();
     void movedDueReplacesASnooze();
     void editorWithoutSecondsKeepsASnooze();
+    void movedDueKeepsRelativeAlarms_data();
     void movedDueKeepsRelativeAlarms();
     void renamingRenamesOwnAlarm();
     void nullTodoIsSafe();
@@ -324,25 +325,32 @@ void CalendarTest::editorWithoutSecondsKeepsASnooze()
 }
 
 // Another program may set several: only the one at a fixed time is out of date.
+void CalendarTest::movedDueKeepsRelativeAlarms_data()
+{
+    QTest::addColumn<QList<int>>("alarms"); // seconds before the due time, 0: at a fixed time
+    QTest::newRow("fixed last") << QList<int>{900, 86400, 0};
+    QTest::newRow("fixed first") << QList<int>{0, 900, 86400};
+}
+
 void CalendarTest::movedDueKeepsRelativeAlarms()
 {
+    QFETCH(QList<int>, alarms);
     const QDateTime due(QDate(2026, 8, 13), QTime(10, 0));
     KCalendarCore::Todo::Ptr todo(new KCalendarCore::Todo);
     todo->setDtDue(due);
-    TaskCalendar::setReminderMinutes(todo, 15);
-    for (const int seconds : {-24 * 3600, 0}) {
+    for (const int seconds : alarms) {
         const KCalendarCore::Alarm::Ptr alarm = todo->newAlarm();
         alarm->setDisplayAlarm(QStringLiteral("x"));
         alarm->setEnabled(true);
         if (seconds == 0) {
             alarm->setTime(due.addSecs(3600));
         } else {
-            alarm->setEndOffset(KCalendarCore::Duration(seconds));
+            alarm->setEndOffset(KCalendarCore::Duration(-seconds));
         }
     }
 
     TaskCalendar::applyEditorFields(todo, {{QStringLiteral("dueDate"), due.addDays(7)},
-                                           {QStringLiteral("reminderMinutes"), 15}});
+                                           {QStringLiteral("reminderMinutes"), alarms.constFirst() / 60}});
     QCOMPARE(todo->alarms().size(), 2);
     QCOMPARE(TaskCalendar::nextReminderTime(todo, due.addDays(5)), due.addDays(6));
 }
