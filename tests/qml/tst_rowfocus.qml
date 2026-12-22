@@ -3,6 +3,7 @@ import QtQuick.Controls
 import QtTest
 import "../../plasmoid/io.github.shrippen.Kurrent/contents/ui"
 import "../../plasmoid/io.github.shrippen.Kurrent/contents/ui/components"
+import "../../plasmoid/io.github.shrippen.Kurrent/contents/ui/focus.js" as Focus
 
 // A key moves or removes the row it acts on. The next key must not reach the row the ListView
 // would make current instead: Delete, Delete, Delete took three tasks, two of them never touched.
@@ -114,6 +115,7 @@ Item {
             width: 500; height: 300
             reuseItems: true
             model: fewRows
+            onRowFocused: itemId => host.selectedItemId = itemId
             delegate: TaskDelegate {
                 width: 500
                 controller: fakeController
@@ -121,11 +123,17 @@ Item {
         }
     }
 
+    Component {
+        id: editorField
+        TextField { z: 2; width: 200; y: 20 }
+    }
+
     TestCase {
         name: "RowFocus"
         when: windowShown
 
         function init() {
+            list.visible = true
             other.forceActiveFocus()
             host.selectedItemId = -1
             rows.clear()
@@ -241,11 +249,7 @@ Item {
         }
         // In a short list the row waits unused when the popup closes, and gets a task later.
         function test_returnToWaitingRow() {
-            for (let i = 1; i <= 5; ++i) {
-                fewRows.append({ itemId: i, summary: "Task " + i })
-            }
-            const few = createTemporaryObject(shortList, host)
-            waitForRendering(few)
+            const few = fewTasks()
             const row = few.itemAtIndex(3)
             row.forceActiveFocus(Qt.TabFocusReason)
             popup.returnTo = row
@@ -256,22 +260,27 @@ Item {
             popup.close()
             tryCompare(popup, "visible", false)
             wait(0)
-            fewRows.append({ itemId: 50, summary: "Task 50" })
+            fewRows.append({ itemId: 50, summary: "Task 50", syncing: false, pendingDelete: false })
             waitForRendering(few, 50)
             compare(few.itemAtIndex(4), row, "the row is used again")
             verify(!row.activeFocus, "without the focus")
-            few.destroy()
+        }
+
+        function fewTasks() {
+            list.visible = false // a click would reach both lists
             fewRows.clear()
+            for (let i = 1; i <= 5; ++i) {
+                fewRows.append({ itemId: i, summary: "Task " + i, syncing: false, pendingDelete: false })
+            }
+            const few = createTemporaryObject(shortList, host)
+            waitForRendering(few)
+            return few
         }
 
         // Opened again, a popup would give the focus back to that waiting row, which by then may have
         // a task.
         function test_waitingRowIsNoWayBack() {
-            for (let i = 1; i <= 5; ++i) {
-                fewRows.append({ itemId: i, summary: "Task " + i })
-            }
-            const few = createTemporaryObject(shortList, host)
-            waitForRendering(few)
+            const few = fewTasks()
             const row = few.itemAtIndex(3)
             row.forceActiveFocus(Qt.TabFocusReason)
             popup.returnTo = row
@@ -286,13 +295,82 @@ Item {
             popup.returnTo = scene.Window.activeFocusItem || few
             popup.open()
             tryCompare(field, "activeFocus", true)
-            fewRows.append({ itemId: 50, summary: "Task 50" })
+            fewRows.append({ itemId: 50, summary: "Task 50", syncing: false, pendingDelete: false })
             waitForRendering(few, 50)
             compare(few.itemAtIndex(4), row, "the row is used again")
             popup.close()
             tryCompare(popup, "visible", false)
             wait(0)
             verify(!row.activeFocus, "without the focus")
+        }
+        // While a task is saved its check box is off, but Qt gives it the focus back with the next task.
+        function test_savedRowGoes_data() {
+            return [{ tag: "syncing" , waits: "syncing" }, { tag: "deleted", waits: "pendingDelete" }]
+        }
+        function test_savedRowGoes(data) {
+            const few = fewTasks()
+            const row = few.itemAtIndex(1)
+            const box = focusable(row)
+            box.forceActiveFocus(Qt.TabFocusReason)
+            fewRows.setProperty(1, data.waits, true)
+            verify(!box.enabled)
+            waitForRendering(few, 50)
+            fewRows.remove(1)
+            waitForRendering(few, 50)
+            fewRows.append({ itemId: 50, summary: "Task 50", syncing: false, pendingDelete: false })
+            waitForRendering(few, 50)
+            compare(few.itemAtIndex(4), row, "the row is used again")
+            verify(!row.activeFocus && !box.activeFocus, "without the focus")
+            compare(host.selectedItemId, 2, "the task of the keys")
+        }
+
+        // Tab passes the rows that wait for a task, else it never gets out of them.
+        function test_tabPassesWaitingRows() {
+            const few = fewTasks()
+            const waiting = few.itemAtIndex(3)
+            fewRows.remove(3)
+            waitForRendering(few, 50)
+            few.itemAtIndex(0).forceActiveFocus(Qt.TabFocusReason)
+            const reached = []
+            for (let i = 0; i < 60; ++i) {
+                keyClick(Qt.Key_Tab)
+                const item = scene.Window.activeFocusItem
+                verify(!Focus.inside(item, waiting), "not into the waiting row")
+                reached.push(item)
+            }
+            verify(reached.includes(few.itemAtIndex(3)), "the last task")
+            verify(reached.includes(few.itemAtIndex(0)), "and round to the first")
+        }
+
+        // The editor of an open row lies in the list, but in no row.
+        function test_typingInTheOpenEditor() {
+            const few = fewTasks()
+            const editor = createTemporaryObject(editorField, few.contentItem)
+            mouseClick(editor)
+            wait(0)
+            keyClick(Qt.Key_X)
+            compare(editor.text, "x")
+        }
+
+        // The popup came back to nothing, as its row was waiting. A click on that row counts at once.
+        function test_clickOnReusedRow() {
+            const few = fewTasks()
+            const row = few.itemAtIndex(3)
+            row.forceActiveFocus(Qt.TabFocusReason)
+            popup.returnTo = row
+            popup.open()
+            tryCompare(field, "activeFocus", true)
+            fewRows.remove(3)
+            waitForRendering(few, 50)
+            popup.close()
+            tryCompare(popup, "visible", false)
+            wait(0)
+            fewRows.append({ itemId: 50, summary: "Task 50", syncing: false, pendingDelete: false })
+            waitForRendering(few, 50)
+            compare(few.itemAtIndex(4), row, "the row is used again")
+            mouseClick(row, row.width / 2, row.height / 2)
+            wait(0)
+            verify(row.activeFocus)
         }
         function focusable(item) {
             for (const child of item.children) {
