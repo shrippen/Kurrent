@@ -920,6 +920,9 @@ msgstr "ライト"
 msgid "Lightbulb"
 msgstr "電球"
 
+msgid "Link"
+msgstr "リンク"
+
 msgid "List"
 msgstr "リスト"
 

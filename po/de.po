@@ -920,6 +920,9 @@ msgstr "Hell"
 msgid "Lightbulb"
 msgstr "Glühbirne"
 
+msgid "Link"
+msgstr "Link"
+
 msgid "List"
 msgstr "Liste"
 

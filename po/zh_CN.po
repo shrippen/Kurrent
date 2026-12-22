@@ -920,6 +920,9 @@ msgstr "浅色"
 msgid "Lightbulb"
 msgstr "灯泡"
 
+msgid "Link"
+msgstr "链接"
+
 msgid "List"
 msgstr "列表"
 

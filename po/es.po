@@ -920,6 +920,9 @@ msgstr "Claro"
 msgid "Lightbulb"
 msgstr "Bombilla"
 
+msgid "Link"
+msgstr "Enlace"
+
 msgid "List"
 msgstr "Lista"
 

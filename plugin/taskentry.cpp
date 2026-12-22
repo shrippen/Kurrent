@@ -67,6 +67,8 @@ QVariantMap toMap(const TaskEntry &task)
     map.insert(QStringLiteral("location"), task.location);
     map.insert(QStringLiteral("recurring"), task.recurring);
     map.insert(QStringLiteral("joinUrl"), task.joinUrl);
+    map.insert(QStringLiteral("attendees"), task.attendees);
+    map.insert(QStringLiteral("geoUrl"), task.geoUrl);
     map.insert(QStringLiteral("syncing"), task.syncing);
     map.insert(QStringLiteral("allDay"), task.allDay);
     map.insert(QStringLiteral("recurrencePreset"), task.recurrencePreset);

@@ -28,6 +28,7 @@ private Q_SLOTS:
     void cleanup();
 
     void editorCreateGoesThroughStore();
+    void snapshotCarriesMeetingDetails();
 
 private:
     Akonadi::Collection makeCollection(qint64 id, const QString &name) const;
@@ -133,6 +134,24 @@ void TaskControllerEditorTest::editorCreateGoesThroughStore()
     QCOMPARE(snap.value(QStringLiteral("recurrencePreset")).toString(), QStringLiteral("weekly"));
     QCOMPARE(snap.value(QStringLiteral("section")).toString(), QStringLiteral("Phase 1"));
     QCOMPARE(snap.value(QStringLiteral("reminderMinutes")).toInt(), 15);
+}
+
+// The inspector and the full editor read link, attendees and map from the snapshot.
+void TaskControllerEditorTest::snapshotCarriesMeetingDetails()
+{
+    KCalendarCore::Todo::Ptr todo(new KCalendarCore::Todo);
+    todo->setUid(QStringLiteral("meeting"));
+    todo->setSummary(QStringLiteral("meeting"));
+    todo->setLocation(QStringLiteral("https://meet.example.org/room"));
+    todo->addAttendee(KCalendarCore::Attendee(QStringLiteral("Ada"), QStringLiteral("ada@example.org")));
+    todo->setGeoLatitude(52.5f);
+    todo->setGeoLongitude(13.4f);
+    m_controller->installTestTodo(1, todo, 10);
+
+    const QVariantMap snapshot = m_controller->taskSnapshotById(1);
+    QCOMPARE(snapshot.value(QStringLiteral("joinUrl")).toString(), QStringLiteral("https://meet.example.org/room"));
+    QCOMPARE(snapshot.value(QStringLiteral("attendees")).toStringList(), QStringList{QStringLiteral("Ada")});
+    QVERIFY(snapshot.value(QStringLiteral("geoUrl")).toString().startsWith(QStringLiteral("https://www.openstreetmap.org/")));
 }
 
 QTEST_MAIN(TaskControllerEditorTest)

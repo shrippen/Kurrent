@@ -152,6 +152,8 @@ Item {
         Repeater {
             model: [i18n("Due"), i18n("Priority"), i18n("Project"), i18n("Labels"), i18n("Status"),
                     i18n("Reminder"), i18n("Progress"), i18n("Secrecy"), i18n("Location")]
+                   .concat(linkRows.hasLink ? [i18n("Link")] : [])
+                   .concat(linkRows.hasAttendees ? [i18n("Assignees")] : [])
             QQC2.Label {
                 required property string modelData
                 text: modelData
@@ -474,6 +476,16 @@ Item {
                                 onTapped: propItem.modelData.menu.popup(propItem, labelProbe.width + Design.spaceMedium, propItem.height)
                             }
                         }
+                    }
+
+                    InspectorLinks {
+                        id: linkRows
+                        Layout.columnSpan: 2
+                        Layout.fillWidth: true
+                        controller: inspector.controller
+                        task: inspector.task
+                        labelWidth: labelProbe.width
+                        labelFont: inspector.labelFont
                     }
                 }
 

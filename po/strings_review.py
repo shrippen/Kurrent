@@ -4,6 +4,7 @@ Each row: msgid (as written in QML, escapes kept), de, es, fr, ja, zh_CN. None =
 """
 
 _ROWS = [
+    ('Link', 'Link', 'Enlace', 'Lien', 'リンク', '链接'),
     ('%1 %2 on %3', '%1 %2 am %3', '%1 %2 el %3', '%1 %2 le %3', '%3: %1 %2', '%3：%1 %2'),
     ('0 = show all time periods', '0 = alle Zeiträume anzeigen', '0 = mostrar todos los periodos', '0 = afficher toutes les périodes', '0 = すべての期間を表示', '0 = 显示所有时间段'),
     ('0–25%', '0–25 %', '0–25 %', '0–25 %', '0–25%', '0–25%'),

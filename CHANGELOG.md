@@ -4,6 +4,9 @@
 
 ### English
 
+#### New
+- The inspector beside the list also shows a task's meeting link with "Open / Join", its assignees and "Open map".
+
 #### Improved
 - The terminal program and the entries in KRunner now speak your language instead of English only.
 
@@ -13,6 +16,9 @@
 - Terminal program: Chinese, Japanese and Korean characters counted as one column instead of two, so long titles broke the lines.
 
 ### Deutsch
+
+#### Neu
+- Der Inspektor neben der Liste zeigt auch den Meeting-Link einer Aufgabe mit „Öffnen / Beitreten“, die Zuständigen und „Karte öffnen“.
 
 #### Verbessert
 - Das Terminalprogramm und die Einträge in KRunner sprechen jetzt deine Sprache statt nur Englisch.
