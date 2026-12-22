@@ -211,6 +211,7 @@ set(KURRENT_CONTROLLER_TEST_SOURCES
     ${CMAKE_SOURCE_DIR}/plugin/sessionhooks.cpp
     ${CMAKE_SOURCE_DIR}/plugin/taskagenda.cpp
     ${CMAKE_SOURCE_DIR}/plugin/taskentry.cpp
+    ${CMAKE_SOURCE_DIR}/plugin/focusorder.cpp
     ${CMAKE_SOURCE_DIR}/plugin/taskreminders.cpp
     ${CMAKE_SOURCE_DIR}/plugin/digest.cpp
     ${CMAKE_SOURCE_DIR}/plugin/taskundo.cpp
@@ -380,6 +381,31 @@ target_link_libraries(kurrent-taskcontroller-multi-test PRIVATE
 add_test(NAME kurrent-taskcontroller-multi COMMAND kurrent-taskcontroller-multi-test)
 set_tests_properties(kurrent-taskcontroller-multi PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
+# The Focus layout: its setting, rows and chips.
+add_executable(kurrent-taskcontroller-focus-test
+    taskcontroller_focus_test.cpp
+    ${KURRENT_CONTROLLER_TEST_SOURCES}
+)
+target_compile_definitions(kurrent-taskcontroller-focus-test PRIVATE
+    TRANSLATION_DOMAIN="${KURRENT_TRANSLATION_DOMAIN}"
+    KURRENT_WITH_DEMO
+    KURRENT_TEST_DEMO_WORLD="${CMAKE_SOURCE_DIR}/demo/world.json")
+target_include_directories(kurrent-taskcontroller-focus-test PRIVATE ${CMAKE_SOURCE_DIR}/plugin)
+target_link_libraries(kurrent-taskcontroller-focus-test PRIVATE
+    Qt6::Core
+    Qt6::Gui
+    Qt6::Qml
+    Qt6::DBus
+    Qt6::Concurrent
+    Qt6::Test
+    KF6::CalendarCore
+    KF6::I18n
+    KF6::ConfigCore
+    KPim6::AkonadiCore
+)
+add_test(NAME kurrent-taskcontroller-focus COMMAND kurrent-taskcontroller-focus-test)
+set_tests_properties(kurrent-taskcontroller-focus PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
 # The morning summary through the reminders of two controllers.
 add_executable(kurrent-taskcontroller-digest-test
     taskcontroller_digest_test.cpp
@@ -444,6 +470,7 @@ if(KURRENT_BUILD_BENCH)
         ${CMAKE_SOURCE_DIR}/plugin/sessionhooks.cpp
         ${CMAKE_SOURCE_DIR}/plugin/taskagenda.cpp
         ${CMAKE_SOURCE_DIR}/plugin/taskentry.cpp
+        ${CMAKE_SOURCE_DIR}/plugin/focusorder.cpp
         ${CMAKE_SOURCE_DIR}/plugin/taskreminders.cpp
         ${CMAKE_SOURCE_DIR}/plugin/digest.cpp
         ${CMAKE_SOURCE_DIR}/plugin/taskundo.cpp
@@ -498,6 +525,7 @@ set(_kurrent_test_targets
     kurrent-tui-screens-test
     kurrent-digest-test
     kurrent-taskcontroller-digest-test
+    kurrent-taskcontroller-focus-test
 )
 
 find_package(Qt6 COMPONENTS QuickTest Qml Quick)

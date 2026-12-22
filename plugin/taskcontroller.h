@@ -6,6 +6,7 @@
 #include "sharedtasks.h"
 #include "taskagenda.h"
 #include "taskcalendar.h"
+#include "taskentry.h"
 #include "tasklistmodel.h"
 #include "taskreminders.h"
 #include "tasklogic.h"
@@ -394,11 +395,7 @@ public:
     Q_INVOKABLE QVariantMap heatmapCountsAll(const QDate &start, const QDate &end, const QString &mode) const { return m_agenda->heatmapCountsAll(start, end, mode); }
     /** Heatmap of the shown period: the month of `monthStart`, or the `years` listed (newest
      *  first). {counts, total, perDay, bestCount, bestKey} (TaskLogic::summarizeHeatmap). */
-    Q_INVOKABLE QVariantMap heatmapPeriod(const QDate &monthStart, const QVariantList &years,
-                                          const QString &mode) const
-    {
-        return m_agenda->heatmapPeriod(visibleTasks(), monthStart, years, mode);
-    }
+    Q_INVOKABLE QVariantMap heatmapPeriod(const QDate &monthStart, const QVariantList &years, const QString &mode) const { return m_agenda->heatmapPeriod(visibleTasks(), monthStart, years, mode); }
     /** Tasks behind one heatmap cell (same sources as the counts), sorted by summary. */
     Q_INVOKABLE QVariantList heatmapTasksForDay(const QDate &day, const QString &mode) const { return m_agenda->heatmapTasksForDay(visibleTasks(), day, mode); }
     /** Installed task app for the settings ("KOrganizer" / "Merkuro"); empty if none. */
@@ -430,8 +427,10 @@ public:
      *  newTaskProjectMode rule, else the only writable one. {collectionId, ask, choices}. */
     Q_INVOKABLE QVariantMap newTaskTarget() const;
     /** Project picker rows; scope "sidebar" (writable, not hidden, with tasks) or "all"
-     *  (every writable one). The current project always stays listed. */
+     *  (every writable one) or "enabled" (read-only too, not hidden). The current one stays. */
     Q_INVOKABLE QVariantList projectChoices(qint64 currentId, const QString &scope) const;
+    /** The Focus layout's rows (TaskEntries::focusRows); the sidebar's selection does not apply. */
+    Q_INVOKABLE QVariantList focusRows(const QString &search, qint64 collectionId) const { return TaskEntries::focusRows(snapshotAllTasks(), search, collectionId); }
     void setCatchUpEnabled(bool enabled);
     void setCatchUpDays(int days);
     void setMorningHour(int hour);

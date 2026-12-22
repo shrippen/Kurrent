@@ -12,4 +12,6 @@ namespace TaskEntries
 TaskEntry fromShared(const SharedTasks &shared, const SharedTasks::Entry &cached, int indentLevel, bool hasChildren);
 /// The map QML reads for `task`.
 QVariantMap toMap(const TaskEntry &task);
+/// The Focus layout's rows (TaskLogic::focusTasks): maps plus "horizon" (now, soon, someday).
+QVariantList focusRows(const QList<TaskEntry> &tasks, const QString &search, qint64 collectionId);
 } // namespace TaskEntries

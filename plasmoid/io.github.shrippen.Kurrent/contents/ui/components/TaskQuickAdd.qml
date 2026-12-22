@@ -17,6 +17,8 @@ Item {
     property Item popupHost: null
     /** Only re-triggers the project list; the controller applies it. */
     property string hiddenProjects: ""
+    /** Target of a text without @project; -1 follows the new-task rule. */
+    property var collectionId: -1
     property var day: null
     property int startMinute: -1
     property int endMinute: -1
@@ -67,6 +69,11 @@ Item {
         if (parsed && parsed.collectionId > 0) {
             field.text = ""
             create(text, parsed.collectionId)
+            return
+        }
+        if (writableProjects.some(function(p) { return p.collectionId === root.collectionId })) {
+            field.text = ""
+            create(text, root.collectionId)
             return
         }
         // Selected project, the "new task project" setting, or the only one (controller).

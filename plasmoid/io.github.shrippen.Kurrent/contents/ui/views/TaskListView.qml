@@ -113,15 +113,8 @@ ColumnLayout {
     }
 
     function requestDelete(itemId) {
-        if (Plasmoid.configuration.confirmDelete) {
-            pendingDeleteId = itemId
-            confirmDeleteDialog.open()
-            return
-        }
-        controller.deleteTask(itemId)
+        confirmDelete.request(itemId)
     }
-
-    property var pendingDeleteId: -1
 
     Timer {
         id: searchDebounce
@@ -817,26 +810,10 @@ ColumnLayout {
         }
     }
 
-    QQC2.Dialog {
-        id: confirmDeleteDialog
-        KanteDialogSkin { dialog: confirmDeleteDialog }
+    ConfirmDelete {
+        id: confirmDelete
+        controller: root.controller
         parent: root.dragHost || root
-        popupType: QQC2.Popup.Item
-        modal: true
-        title: i18n("Delete task?")
-        standardButtons: QQC2.Dialog.Yes | QQC2.Dialog.No
-        onAccepted: {
-            if (root.pendingDeleteId >= 0) {
-                controller.deleteTask(root.pendingDeleteId)
-            }
-            root.pendingDeleteId = -1
-        }
-        onRejected: root.pendingDeleteId = -1
-        QQC2.Label {
-            text: i18n("Delete this task?")
-            wrapMode: Text.WordWrap
-            width: Kirigami.Units.gridUnit * 16
-        }
     }
 
     // hiddenProjects only re-triggers the binding; the controller applies it.

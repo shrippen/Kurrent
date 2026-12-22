@@ -206,6 +206,12 @@ Drei Stile, Einstellung `uiStyle` (Darstellung › Stil, gemeinsam in `kurrentrc
 - Unter `Sidebar-Breite + 24 Grid-Units` (`FullView.compactLayout`) wird die Seitenleiste ausgeblendet; die sichtbaren Alltags-Views (Reihenfolge wie Sidebar) stehen als **Tabs** über der Aufgabenfläche (`ViewTabBar`), mit Zähler-Badge. Ein Toggle-Button blendet die Seitenleiste bei Bedarf ein (schiebt die Fläche); jede Auswahl darin schließt sie wieder.
 - Panel-Flyout startet schmal (30 × 36 GU, Minimum 20 GU) und damit im Tab-Layout; Plasma merkt sich eine vom Nutzer geänderte Größe.
 
+## Layout „Focus“
+
+- Einstellung `layout`: `classic` (Default, der Rahmen oben) oder `focus`; alles andere gilt als `classic`. Wählbar in General („Layout“) und auf der Erststart-Karte („How do you work?“, die aktuelle Wahl trägt ein Häkchen).
+- `focus` (`views/FocusView.qml`) ersetzt Sidebar, Kopfzeile und Hauptfläche durch eine Spalte (höchstens 40 GU, mittig): oben eine Zeile zum Anlegen und Suchen (Tippen filtert nach dem Titelteil, Enter legt an, Esc leert), daneben Undo (wenn möglich), zurück zu `classic` und Einstellungen; darunter Projekt-Chips („All“ + jedes aktivierte, nicht ausgeblendete Projekt). Der aktive Chip ist auch das Ziel neuer Aufgaben, sofern beschreibbar. Die Auswahl der Sidebar gilt hier nicht und bleibt unverändert.
+- Abschnitte **Now** (bis heute, Überfällige zuerst mit Tageszahl), **Soon**, **Someday** (ohne Datum, anfangs zugeklappt), je mit Zahl und einklappbar; beim Suchen alle offen. Zeilen (`FocusRow`): Haken erledigt, Klick oder Enter öffnet den Full-Editor, Verschieben per Knopf, Rechtsklick oder Menütaste. Ohne Inspektor, ohne Tasten 1–5.
+
 ## Kacheln und Inspektor (Richtung B)
 
 - **Kacheln** (`ViewTiles`, nur breites Layout, `showViewTiles`): Überfällig, Heute, Morgen, Geplant, Erledigt mit Zahl und Farbbalken. Farbe nur mit Bedeutung: negativ = überfällig, Akzent = heute, positiv = erledigt, sonst gedämpft. Die Überfällig-Kachel trägt „Alle auf heute“; der Banner entfällt dann. Kalender: Termine, fällige Aufgaben, nächster Termin, Überfällig. Klick = Ansicht wechseln (`FullView.pickView`), aktuelle Ansicht markiert. Pro Ansicht anpassbar: `ViewTiles.facts` ersetzt die Ansichts-Kacheln durch eigene Kennzahlen; die Heatmap liefert Summe, Ø pro Tag, besten Tag und Überfällig (klickbar) und blendet ihre eigene Kennzahlenzeile aus, solange die Kacheln sichtbar sind. Plasma: weiche, gerundete Kachel; Kante / Kante Light: `KanteCard` mit Ecke, Zahl in Rajdhani.

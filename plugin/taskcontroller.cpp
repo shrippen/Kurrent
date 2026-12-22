@@ -133,6 +133,7 @@ const QString PanelBadgeOverdueColor = QStringLiteral("panelBadgeOverdueColor");
 const QString kIdSeparator = QStringLiteral(",");
 const QString kNameSeparator = QStringLiteral("||");
 const QString kScopeAll = QStringLiteral("all");
+const QString kScopeEnabled = QStringLiteral("enabled");
 
 QString kanbanManualOrderColumnKey(const QString &source, const QString &columnKey)
 {
@@ -2136,14 +2137,13 @@ QVariantList TaskController::projectChoices(qint64 currentId, const QString &sco
             continue;
         }
         const qint64 id = m_collectionModel.collectionIdAt(row);
-        const bool listed = m_collectionModel.writableAt(row)
+        const bool listed = scope == kScopeEnabled ? !isProjectHidden(id) : m_collectionModel.writableAt(row)
                 && (all || (m_collectionModel.taskCountAt(row) > 0 && !isProjectHidden(id)));
         if (!listed && id != currentId) {
             continue;
         }
         out.append(QVariantMap{
-            {QStringLiteral("collectionId"), id},
-            {QStringLiteral("name"), m_collectionModel.nameAt(row)},
+            {QStringLiteral("collectionId"), id}, {QStringLiteral("name"), m_collectionModel.nameAt(row)},
         });
     }
     return out;

@@ -16,7 +16,9 @@ Item {
 
     required property Item plasmoidRoot
     readonly property var controller: plasmoidRoot.controller
-    readonly property alias taskListItem: mainPaneHost.taskList
+    // The `layout` setting: "focus", anything else is the classic frame.
+    readonly property bool focusActive: Plasmoid.configuration.layout === "focus"
+    readonly property Item taskListItem: focusActive && focusLoader.item ? focusLoader.item : mainPaneHost.taskList
     readonly property alias taskList: mainPaneHost.taskList
     readonly property alias calendarView: mainPaneHost.calendarView
 
@@ -149,7 +151,7 @@ Item {
     readonly property int editorMinOverallWidth: sidebar.sidebarWidth
             + Kirigami.Units.gridUnit * 48
             + KurrentUi.Design.panelGap
-    readonly property bool editorCoversSidebar: fullRoot.width < editorMinOverallWidth
+    readonly property bool editorCoversSidebar: focusActive || width < editorMinOverallWidth
 
     // Panel flyout opens narrow: views as tabs, sidebar on demand (FullView.compactLayout).
     implicitWidth: Kirigami.Units.gridUnit * (plasmoidRoot.inPanel ? 30 : 52)
@@ -181,46 +183,42 @@ Item {
     }
     Shortcut {
         sequences: [StandardKey.Find, "/"]
-        onActivated: taskList.focusSearch()
+        onActivated: taskListItem.focusSearch()
     }
     Shortcut {
         sequence: "Ctrl+N"
-        onActivated: taskList.focusNewTask()
+        onActivated: taskListItem.focusNewTask()
     }
-    Shortcut {
-        sequence: "1"; onActivated: controller.currentView = "inbox"
-    }
-    Shortcut {
-        sequence: "2"; onActivated: controller.currentView = "today"
-    }
-    Shortcut {
-        sequence: "3"; onActivated: controller.currentView = "overdue"
-    }
-    Shortcut {
-        sequence: "4"; onActivated: controller.currentView = "tomorrow"
-    }
-    Shortcut {
-        sequence: "5"; onActivated: controller.currentView = "scheduled"
+    // 1-5 pick the everyday views; the Focus layout has none.
+    Instantiator {
+        model: ["inbox", "today", "overdue", "tomorrow", "scheduled"]
+        delegate: Shortcut {
+            required property string modelData
+            required property int index
+            sequence: String(index + 1)
+            enabled: !fullRoot.focusActive
+            onActivated: controller.currentView = modelData
+        }
     }
     Shortcut {
         sequence: "E"
-        enabled: taskList.selectedItemId >= 0
-        onActivated: taskList.openSelectedFullEditor()
+        enabled: taskListItem.selectedItemId >= 0
+        onActivated: taskListItem.openSelectedFullEditor()
     }
     Shortcut {
         sequence: "X"
-        enabled: taskList.selectedItemId >= 0
-        onActivated: controller.setTaskCompleted(taskList.selectedItemId, true)
+        enabled: taskListItem.selectedItemId >= 0
+        onActivated: controller.setTaskCompleted(taskListItem.selectedItemId, true)
     }
     Shortcut {
         sequence: "T"
-        enabled: taskList.selectedItemId >= 0
-        onActivated: controller.rescheduleTask(taskList.selectedItemId, "tomorrow")
+        enabled: taskListItem.selectedItemId >= 0
+        onActivated: controller.rescheduleTask(taskListItem.selectedItemId, "tomorrow")
     }
     Shortcut {
         sequence: StandardKey.Delete
-        enabled: taskList.selectedItemId >= 0
-        onActivated: taskList.requestDelete(taskList.selectedItemId)
+        enabled: taskListItem.selectedItemId >= 0
+        onActivated: taskListItem.requestDelete(taskListItem.selectedItemId)
     }
 
     function computeDragProxyGap(cursorSize, shape) {
@@ -962,6 +960,7 @@ Item {
     RowLayout {
         id: shellRow
         anchors.fill: parent
+        visible: !fullRoot.focusActive
         implicitWidth: 0
         implicitHeight: 0
         spacing: KurrentUi.Design.panelGap
@@ -1691,23 +1690,9 @@ Item {
                 onShowOverdue: fullRoot.pickView("overdue")
             }
 
-            Kirigami.InlineMessage {
-                id: conflictMessage
+            ConflictMessage {
                 Layout.fillWidth: true
-                visible: controller.conflictItemId >= 0
-                type: Kirigami.MessageType.Warning
-                text: i18n("This task was changed on the server. Reload to discard your edit.")
-                KanteMessageSkin { message: conflictMessage }
-                actions: [
-                    Kirigami.Action {
-                        text: i18n("Reload")
-                        onTriggered: controller.reloadTask(controller.conflictItemId)
-                    },
-                    Kirigami.Action {
-                        text: i18n("Dismiss")
-                        onTriggered: controller.dismissConflict()
-                    }
-                ]
+                controller: fullRoot.controller
             }
 
             BulkActionBar {
@@ -1756,6 +1741,19 @@ Item {
                 active: mainPaneHost.widgetOverlayActive
                 dimBehind: mainPaneHost.widgetOverlayDim
             }
+        }
+    }
+
+    Loader {
+        id: focusLoader
+        anchors.fill: parent
+        active: fullRoot.focusActive
+        sourceComponent: FocusView {
+            controller: fullRoot.controller
+            dragHost: fullRoot
+            plasmoidRoot: fullRoot.plasmoidRoot
+            interactionsSuspended: taskFullEditor.visible
+            hiddenProjects: Plasmoid.configuration.hiddenProjects || ""
         }
     }
 

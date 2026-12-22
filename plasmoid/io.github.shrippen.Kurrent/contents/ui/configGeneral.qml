@@ -10,6 +10,7 @@ ConfigPageBase {
 
 
     function syncControls() {
+        selectCombo(layoutCombo, cfg_layout || "classic")
         selectCombo(defaultViewCombo, cfg_defaultView || "inbox")
         selectCombo(defaultDueCombo, cfg_defaultDueMode || "none")
         selectCombo(reminderCombo, String(cfg_defaultReminderMinutes))
@@ -107,6 +108,20 @@ ConfigPageBase {
                 text: root.taskAppName.length > 0
                       ? i18n("Add CalDAV or Nextcloud calendars in %1 (DAV groupware resource).", root.taskAppName)
                       : i18n("Add CalDAV or Nextcloud calendars in KOrganizer or Merkuro (DAV groupware resource).")
+            }
+
+            QQC2.ComboBox {
+                id: layoutCombo
+                Kirigami.FormData.label: i18n("Layout")
+                Layout.fillWidth: true
+                Layout.maximumWidth: Kirigami.Units.gridUnit * 20
+                textRole: "text"
+                model: [
+                    { text: i18n("Classic"), value: "classic" },
+                    { text: i18n("Focus"), value: "focus" }
+                ]
+                onActivated: cfg_layout = model[currentIndex].value
+                Component.onCompleted: selectCombo(layoutCombo, plasmoid.configuration.layout || "classic")
             }
 
             QQC2.ComboBox {
@@ -251,6 +266,7 @@ ConfigPageBase {
         ConfigResetButton {
             page: root
             keys: [
+                "layout",
                 "defaultView",
                 "rememberLastView",
                 "showCompleted",

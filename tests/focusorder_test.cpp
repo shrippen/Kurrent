@@ -36,6 +36,8 @@ private Q_SLOTS:
     void openKeepsListOrderAndFiltersBySearch();
     void orderNowSoonSomeday();
     void orderDueThenPriorityThenTitle();
+    void focusOverdueFirstUndatedLast();
+    void focusSearchAndProject();
 };
 
 void FocusOrderTest::openDropsDoneAndDeleted()
@@ -84,6 +86,33 @@ void FocusOrderTest::orderDueThenPriorityThenTitle()
     QCOMPARE(titles(TaskLogic::focusOrder(in, kToday)),
              (QStringList{QStringLiteral("earlier"), QStringLiteral("a high"), QStringLiteral("b high"), QStringLiteral("mid"),
                           QStringLiteral("low"), QStringLiteral("none"), QStringLiteral("y someday high"), QStringLiteral("z someday low")}));
+}
+
+void FocusOrderTest::focusOverdueFirstUndatedLast()
+{
+    TaskEntry done = task(QStringLiteral("done"), kToday);
+    done.completed = true;
+    TaskEntry going = task(QStringLiteral("being deleted"), kToday);
+    going.pendingDelete = true;
+    const QList<TaskEntry> in = {task(QStringLiteral("undated")), done, going, task(QStringLiteral("late"), kToday.addDays(-2))};
+
+    // The list still shows a task while its deletion runs.
+    QCOMPARE(titles(TaskLogic::focusTasks(in, QString(), -1, kToday)),
+             (QStringList{QStringLiteral("late"), QStringLiteral("being deleted"), QStringLiteral("undated")}));
+}
+
+void FocusOrderTest::focusSearchAndProject()
+{
+    TaskEntry milk = task(QStringLiteral("milk"));
+    milk.collectionId = 10;
+    TaskEntry bread = task(QStringLiteral("bread"));
+    bread.collectionId = 20;
+    const QList<TaskEntry> in = {milk, bread};
+
+    QCOMPARE(titles(TaskLogic::focusTasks(in, QStringLiteral("MIL"), -1, kToday)), QStringList{QStringLiteral("milk")});
+    QCOMPARE(titles(TaskLogic::focusTasks(in, QString(), 20, kToday)), QStringList{QStringLiteral("bread")});
+    QCOMPARE(titles(TaskLogic::focusTasks(in, QStringLiteral("milk"), 20, kToday)), QStringList());
+    QCOMPARE(titles(TaskLogic::focusTasks(in, QString(), 99, kToday)), QStringList());
 }
 
 QTEST_MAIN(FocusOrderTest)

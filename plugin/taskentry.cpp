@@ -1,5 +1,6 @@
 #include "taskentry.h"
 
+#include "focusorder.h"
 #include "tasklogic.h"
 
 namespace TaskEntries
@@ -77,6 +78,20 @@ QVariantMap toMap(const TaskEntry &task)
     map.insert(QStringLiteral("indentLevel"), task.indentLevel);
     map.insert(QStringLiteral("section"), task.section);
     return map;
+}
+
+QVariantList focusRows(const QList<TaskEntry> &tasks, const QString &search, qint64 collectionId)
+{
+    const QDate today = QDate::currentDate();
+    QVariantList out;
+    for (const TaskEntry &task : TaskLogic::focusTasks(tasks, search, collectionId, today)) {
+        const TaskLogic::Horizon horizon = TaskLogic::horizonOf(task, today);
+        QVariantMap row = toMap(task);
+        row.insert(QStringLiteral("horizon"), horizon == TaskLogic::Horizon::Now ? QStringLiteral("now")
+                   : horizon == TaskLogic::Horizon::Soon ? QStringLiteral("soon") : QStringLiteral("someday"));
+        out.append(row);
+    }
+    return out;
 }
 
 } // namespace TaskEntries
