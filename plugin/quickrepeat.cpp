@@ -41,6 +41,7 @@ struct Vocabulary {
     Words months; // "every year in March"
     Words numbers; // "every month on the fifteenth"
     Words edges; // "every month at the end"
+    Words ands; // "every first and third Monday"
     Words links; // "every Monday until …", "… and Thursday": what follows belongs to the rule
     Words limits; // "every day, weekdays only": says another rhythm wherever it stands
     Words articles; // "plan the week" is a title
@@ -93,10 +94,13 @@ void addEnglish(Vocabulary &v)
                        "sixteen|seventeen|eighteen|nineteen|twenty|thirty|first|second|third|fourth|fifth|sixth|"
                        "seventh|eighth|ninth|tenth|eleventh|twelfth|thirteenth|fourteenth|fifteenth|sixteenth|"
                        "seventeenth|eighteenth|nineteenth|twentieth|thirtieth|last|other|few|couple");
+    v.ands += split("and|or|&|+");
     v.edges += split("end|beginning|start|middle|mid");
     v.links += split("until|till|except|through|thru|to|by|from|since|ending|ends|starting|for|and|or|&|+|–|on|in|"
                      "at|of|only|but");
-    v.limits += split("weekdays|weekends|daily|weekly|biweekly|fortnightly|monthly|yearly|alternate|alternating|odd|even|times|once|twice");
+    v.limits += split("weekdays|weekends|daily|weekly|biweekly|fortnightly|monthly|yearly|alternate|alternating|odd|even|times|once|twice|"
+                      "until|till|through|thru|during|since|except|excluding|without|ending|ends|starting|last|"
+                      "workday|workdays|holiday|holidays|vacation");
     v.articles += split("the|my|our");
     v.before += split("for|of|not|almost|nearly|like|from|in");
 }
@@ -116,11 +120,14 @@ void addGerman(Vocabulary &v)
                        "neunten|zehnten|elften|zwölften|dreizehnten|vierzehnten|fünfzehnten|sechzehnten|siebzehnten|"
                        "achtzehnten|neunzehnten|zwanzigsten|dreißigsten|einunddreißigsten|letzten|letzte|letzter|"
                        "letztes");
+    v.ands += split("und|oder|&|+");
     v.edges += split("ende|anfang|mitte|ultimo|monatsende|monatsanfang|monatsmitte|monatsletzten|monatsersten|"
                      "quartalsende|jahresende|jahresanfang");
     v.links += split("bis|außer|ab|seit|von|vom|endet|letztmals|für|und|oder|an|am|zum|den|im|in|um|nur|aber");
     v.limits += split("werktags|wochentags|wochenends|täglich|wöchentlich|zweiwöchentlich|vierzehntägig|monatlich|jährlich|"
-                      "abwechselnd|gerade|geraden|ungerade|ungeraden|ausgenommen|mal|einmal|zweimal|dreimal");
+                      "abwechselnd|gerade|geraden|ungerade|ungeraden|ausgenommen|mal|einmal|zweimal|dreimal|"
+                      "bis|seit|während|außer|ohne|endet|letztmals|letzte|letzten|letzter|letztes|arbeitstags|"
+                      "feiertag|feiertage|feiertags|ferien");
     v.articles += split("die|den|der|das|meine|meinen|unsere|unseren");
     v.before += split("für|von|nicht|fast|beinahe|wie|in|auf");
 }
@@ -138,10 +145,12 @@ void addSpanish(Vocabulary &v)
     v.numbers += split("uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|veinte|"
                        "treinta|primer|primero|primera|segundo|segunda|tercer|tercero|tercera|cuarto|quinto|sexto|"
                        "último|última");
+    v.ands += split("y|e|o");
     v.edges += split("fin|final|principio|inicio|mediados");
     v.links += split("hasta|excepto|salvo|desde|durante|por|para|y|e|o|a|al|el|en|solo|menos");
     v.limits += split("laborables|hábiles|alternos|alternas|par|pares|impar|impares|diario|diariamente|semanal|quincenal|mensual|"
-                      "anual|veces|vez");
+                      "anual|veces|vez|hasta|desde|durante|excepto|salvo|sin|menos|último|última|festivo|festivos|"
+                      "vacaciones");
     v.articles += split("el|la|los|las|mi");
     v.before += split("para|de|no|casi|como|en");
 }
@@ -160,10 +169,12 @@ void addFrench(Vocabulary &v)
     v.numbers += split("deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|treize|quatorze|quinze|seize|vingt|"
                        "trente|premier|première|second|seconde|deuxième|troisième|quatrième|cinquième|sixième|"
                        "dernier|dernière");
+    v.ands += split("et|ou");
     v.edges += split("fin|début|milieu");
-    v.links += split("jusqu'au|jusqu'à|jusque|sauf|depuis|dès|pendant|pour|et|ou|à|au|en|le|dans|seulement|mais");
+    v.links += split("jusqu'au|jusqu'à|jusque|sauf|depuis|dès|pendant|sur|pour|et|ou|à|au|en|le|dans|seulement|mais");
     v.limits += split("ouvrés|ouvrables|alternés|pair|paire|paires|impair|impaire|impaires|quotidien|hebdomadaire|bimensuel|"
-                      "mensuel|annuel|fois");
+                      "mensuel|annuel|fois|jusqu'au|jusqu'à|jusque|depuis|dès|pendant|sauf|hors|sans|excepté|"
+                      "dernier|dernière|férié|fériés|vacances");
     v.articles += split("le|la|les|ma|mon");
     v.before += split("pour|de|pas|presque|comme|dans|à");
 }
@@ -202,12 +213,19 @@ void addChinese(Units &whole)
     addCjkWeek(whole, "每周|每週|每星期", "一|二|三|四|五|六|天", "");
 }
 
+// "janv." ─► "janv"
+QString bareName(const QString &name)
+{
+    return QuickMatch::fold(name).remove(QLatin1Char('.'));
+}
+
 void addMonths(Words &months, const QString &lang)
 {
     const QLocale locale(lang);
     for (int month = 1; month <= kMonths; ++month) {
         months.insert(QuickMatch::fold(locale.standaloneMonthName(month)));
         months.insert(QuickMatch::fold(locale.monthName(month)));
+        months.insert(bareName(locale.monthName(month, QLocale::ShortFormat)));
     }
 }
 
@@ -216,8 +234,7 @@ void addShortDays(Words &days, const QString &lang)
 {
     const QLocale locale(lang);
     for (int day = 1; day <= kDaysPerWeek; ++day) {
-        QString name = QuickMatch::fold(locale.dayName(day, QLocale::ShortFormat));
-        days.insert(name.remove(QLatin1Char('.')));
+        days.insert(bareName(locale.dayName(day, QLocale::ShortFormat)));
     }
 }
 
@@ -290,18 +307,33 @@ bool isDayNumber(const QString &word)
 bool limitsInOneWord(const QString &word)
 {
     static const QRegularExpression kLimit(QStringLiteral(
-        "まて|迄|直到|^[到至]|截[至止]|から|隔|除|終了|结束|結束|平日|工作日|[单双隔]周|祝日|末|初|最[后後]"
+        "まて|迄|直到|^[到至]|以外|除く|休|[底旬]|[〜～~]|截[至止]|から|隔|除|終了|结束|結束|平日|工作日|[单双隔]周|祝日|末|初|最[后後]"
         "|[\\d一二两兩三四五六七八九十]+(?:日|号|號|週|周|月|か月|ヶ月|カ月|年|天|个|個)"
         "|[月火水木金土日]曜|(?:周|週|星期|礼拜|禮拜)[一二三四五六日天]"
-        "|^[月火水木金土日・、]{2,}$"));
+        "|^[月火水木金土日・、]{2,}$|^[一二三四五六日天、]+$"));
     return kLimit.match(word).hasMatch();
 }
 
 // "(15th)", "mon-fri" ─► its words.
 QStringList partsOf(const QString &word)
 {
-    static const QRegularExpression kBetween(QStringLiteral("[-/()\\[\\],;:!?]+"));
+    static const QRegularExpression kBetween(QStringLiteral("[-–—/()\\[\\],;:!?]+"));
     return word.split(kBetween, Qt::SkipEmptyParts);
+}
+
+// "fünfundzwanzigsten", "veinticinco": a number written as one word.
+bool isNumberWord(const Vocabulary &v, const QString &part)
+{
+    static const QRegularExpression kLong(QStringLiteral("und(?:zwanzig|dreissig)|zigst|^veinti"));
+    return v.numbers.contains(part) || kLong.match(part).hasMatch();
+}
+
+// What no reader took as a date is a span or an unknown form: "4.1.-25.1.", "1.3.28", "4.1.",
+// "1/4-1/25". "M-F" is one of days, "3x" a count.
+bool isUnreadSpan(const QString &word)
+{
+    static const QRegularExpression kSpan(QStringLiteral("\\d[./]\\d|\\d\\s*[-–—]\\s*\\d|^\\p{L}{1,3}[-–—]\\p{L}{1,3}$|^\\d+x$"));
+    return kSpan.match(word).hasMatch();
 }
 
 bool isLong(const Repeat &rule)
@@ -324,20 +356,19 @@ bool isPlainUnit(const Vocabulary &v, const QStringList &words, int i)
  */
 bool mayLimit(const Vocabulary &v, const Repeat &rule, const QStringList &words, int i)
 {
-    if (limitsInOneWord(words.at(i))) {
+    if (limitsInOneWord(words.at(i)) || isUnreadSpan(words.at(i))) {
         return true;
     }
     const QStringList parts = partsOf(words.at(i));
     for (const QString &part : parts) {
-        static const QRegularExpression kTimes(QStringLiteral("^\\d+x$")); // "3x"
-        if (v.shortDays.contains(part) || v.months.contains(part) || v.limits.contains(part) || kTimes.match(part).hasMatch()) {
+        if (v.shortDays.contains(part) || v.months.contains(part) || v.limits.contains(part)) {
             return true;
         }
         const auto unit = v.units.constFind(part);
         if (unit != v.units.constEnd() && (unit->weekday > 0 || !isPlainUnit(v, words, i))) {
             return true;
         }
-        const bool isNumber = isDayNumber(part) || v.numbers.contains(part) || v.edges.contains(part);
+        const bool isNumber = isDayNumber(part) || isNumberWord(v, part) || v.edges.contains(part);
         if (isNumber && (isLong(rule) || v.links.contains(wordAt(words, i - 1)))) {
             return true;
         }
@@ -359,7 +390,8 @@ bool mayFollow(const Vocabulary &v, const Repeat &rule, const QStringList &after
         // "tous les jours ouvrés …": an adjective would go on with the rule; "chaque lundi: …" does not.
         return v.adjective == Adjective::Before || rule.closed;
     }
-    return langs.contains(QLatin1String("de")) && after.size() == 1 && isGermanVerb(after.first());
+    return langs.contains(QLatin1String("de")) && after.size() == 1 && isGermanVerb(after.first())
+        && !isNumberWord(v, QuickMatch::fold(after.first()));
 }
 
 // More than one weekday, or one beside a rule that has no room for it ("every day Monday").
@@ -373,10 +405,15 @@ bool namesOtherDays(const Vocabulary &v, const QStringList &words, const Repeat 
     return days > (rule.preset == QLatin1String("weekly") ? 1 : 0);
 }
 
-// "every 2 weeks", "alle fünf Tage", "every single monday": more than the plain rule.
-bool hasInterval(const Vocabulary &v, const QString &after)
+// "every 2 weeks", "alle fünf Tage", "every single monday", "jeden 1. und 3. Montag": more than
+// the plain rule. `at` is the word after "every".
+bool hasInterval(const Vocabulary &v, const QStringList &words, int at)
 {
-    return v.units.contains(after);
+    int next = at + 1;
+    while (v.ands.contains(wordAt(words, next))) {
+        next += 2;
+    }
+    return v.units.contains(bare(wordAt(words, next)));
 }
 
 // "every mondy", "every mon".
@@ -409,7 +446,7 @@ Repeat readAt(const Vocabulary &v, const QStringList &words, int index)
     const Repeat unclear{Read::Unclear, index, 0, {}, 0, false};
     const auto unit = v.units.constFind(word);
     const bool isUnit = unit != v.units.constEnd();
-    if (v.dayParts.contains(word) || (!isUnit && (isNearlyADay(v, word) || hasInterval(v, bare(wordAt(words, unitAt + 1)))))) {
+    if (v.dayParts.contains(word) || (!isUnit && (isNearlyADay(v, word) || hasInterval(v, words, unitAt)))) {
         return unclear;
     }
     if (!isUnit || v.counted.contains(first)) {
