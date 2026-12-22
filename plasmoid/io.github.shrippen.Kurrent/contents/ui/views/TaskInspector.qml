@@ -7,6 +7,7 @@ import "../components"
 import ".."
 import "../Kante"
 import "../datetime.js" as DateTime
+import "../reminder.js" as Reminder
 
 // Direction B: details of the clicked task beside the task pane (wide layout).
 // Reads the task live from the backend (taskSnapshotById), so edits made elsewhere show up;
@@ -125,22 +126,6 @@ Item {
         case 2: return i18n("Confidential")
         default: return i18n("Public")
         }
-    }
-
-    function reminderText(m) {
-        if (m === undefined || m < 0) {
-            return i18n("Off")
-        }
-        if (m === 0) {
-            return i18n("At due time")
-        }
-        if (m % 1440 === 0) {
-            return i18np("%1 day before", "%1 days before", m / 1440)
-        }
-        if (m % 60 === 0) {
-            return i18np("%1 hour before", "%1 hours before", m / 60)
-        }
-        return i18np("%1 minute before", "%1 minutes before", m)
     }
 
     readonly property font labelFont: KanteStyle.active ? KanteStyle.labelFont() : Kirigami.Theme.smallFont
@@ -392,7 +377,7 @@ Item {
                               tone: KanteStyle.textColor },
                             { k: i18n("Status"), v: inspector.statusText(inspector.task.status) || "–", menu: statusMenu,
                               tone: KanteStyle.textColor },
-                            { k: i18n("Reminder"), v: inspector.reminderText(inspector.task.reminderMinutes), tone: KanteStyle.textColor },
+                            { k: i18n("Reminder"), v: Reminder.text(inspector.task.reminderMinutes), tone: KanteStyle.textColor },
                             { k: i18n("Progress"), v: (inspector.task.percentComplete || 0) + " %", menu: progressMenu, mono: true,
                               tone: KanteStyle.textColor },
                             { k: i18n("Secrecy"), v: inspector.secrecyText(inspector.task.secrecy), menu: secrecyMenu,

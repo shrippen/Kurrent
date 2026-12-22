@@ -2,6 +2,7 @@
 
 #include <KCalendarCore/Event>
 #include <KCalendarCore/ICalFormat>
+#include <KCalendarCore/Recurrence>
 #include <KCalendarCore/Todo>
 
 #include <QDate>
@@ -27,6 +28,10 @@ private Q_SLOTS:
     void completeNonRecurringMarksDone();
     void completeDailyAdvancesDatesAndKeepsRrule();
     void otherPresetDoesNotClearCustomRrule();
+    void foreignRuleIsOther_data();
+    void foreignRuleIsOther();
+    void plainRuleOfOthersIsAPreset();
+    void savingKeepsRuleAndReminder();
     void nullTodoIsSafe();
     void reminderOffAtDueAndBefore();
     void snoozeSetsAbsoluteTime();
@@ -195,6 +200,91 @@ void CalendarTest::otherPresetDoesNotClearCustomRrule()
     TaskCalendar::applyRecurrencePreset(todo, QStringLiteral("other"), today);
     QVERIFY(todo->recurs());
     QCOMPARE(TaskCalendar::recurrencePresetFromTodo(todo), QStringLiteral("weekly"));
+}
+
+// Rules the editor's four choices would change: every other week, two days, an end.
+void CalendarTest::foreignRuleIsOther_data()
+{
+    QTest::addColumn<QString>("rule");
+    QTest::newRow("every other week") << "FREQ=WEEKLY;INTERVAL=2";
+    QTest::newRow("two days a week") << "FREQ=WEEKLY;BYDAY=MO,TH";
+    QTest::newRow("another weekday") << "FREQ=WEEKLY;BYDAY=MO";
+    QTest::newRow("ends by count") << "FREQ=DAILY;COUNT=5";
+    QTest::newRow("ends by date") << "FREQ=DAILY;UNTIL=20270101T000000Z";
+    QTest::newRow("second Thursday") << "FREQ=MONTHLY;BYDAY=2TH";
+    QTest::newRow("last day") << "FREQ=MONTHLY;BYMONTHDAY=-1";
+    QTest::newRow("weekdays only") << "FREQ=DAILY;BYDAY=MO,TU,WE,TH,FR";
+    QTest::newRow("twice a year") << "FREQ=YEARLY;BYMONTH=2,8;BYMONTHDAY=13";
+}
+
+namespace {
+KCalendarCore::Todo::Ptr withRule(const QString &rule)
+{
+    KCalendarCore::ICalFormat format;
+    const QString text = QStringLiteral("BEGIN:VCALENDAR\nPRODID:-//test//EN\nVERSION:2.0\nBEGIN:VTODO\nUID:r1\n"
+                                        "SUMMARY:Water the plants\nDTSTART:20260813T090000\nDUE:20260813T100000\n"
+                                        "RRULE:%1\nBEGIN:VALARM\nACTION:DISPLAY\nDESCRIPTION:x\n"
+                                        "TRIGGER;RELATED=END:-PT30M\nEND:VALARM\nEND:VTODO\nEND:VCALENDAR\n").arg(rule);
+    return format.fromString(text).dynamicCast<KCalendarCore::Todo>();
+}
+
+QStringList rulesOf(const KCalendarCore::Todo::Ptr &todo)
+{
+    QStringList out;
+    KCalendarCore::ICalFormat format;
+    for (KCalendarCore::RecurrenceRule *rule : todo->recurrence()->rRules()) {
+        out.append(format.toString(rule));
+    }
+    return out;
+}
+}
+
+void CalendarTest::foreignRuleIsOther()
+{
+    QFETCH(QString, rule);
+    const KCalendarCore::Todo::Ptr todo = withRule(rule);
+    QVERIFY(todo && todo->recurs());
+    const QStringList before = rulesOf(todo);
+
+    const QString preset = TaskCalendar::recurrencePresetFromTodo(todo);
+    QCOMPARE(preset, QStringLiteral("other"));
+    TaskCalendar::applyEditorFields(todo, {{QStringLiteral("summary"), QStringLiteral("Water")},
+                                           {QStringLiteral("recurrencePreset"), preset}});
+    QCOMPARE(todo->summary(), QStringLiteral("Water"));
+    QCOMPARE(rulesOf(todo), before);
+}
+
+// Thursday 13 August: these say what the start says anyway.
+void CalendarTest::plainRuleOfOthersIsAPreset()
+{
+    const auto preset = [](const char *rule) {
+        return TaskCalendar::recurrencePresetFromTodo(withRule(QString::fromLatin1(rule)));
+    };
+    QCOMPARE(preset("FREQ=DAILY"), QStringLiteral("daily"));
+    QCOMPARE(preset("FREQ=WEEKLY"), QStringLiteral("weekly"));
+    QCOMPARE(preset("FREQ=WEEKLY;WKST=SU;BYDAY=TH"), QStringLiteral("weekly"));
+    QCOMPARE(preset("FREQ=MONTHLY"), QStringLiteral("monthly"));
+    QCOMPARE(preset("FREQ=MONTHLY;BYMONTHDAY=13"), QStringLiteral("monthly"));
+    QCOMPARE(preset("FREQ=YEARLY"), QStringLiteral("yearly"));
+    QCOMPARE(preset("FREQ=YEARLY;BYMONTH=8;BYMONTHDAY=13"), QStringLiteral("yearly"));
+}
+
+// What the editor sends back unchanged writes nothing: days left out of the series stay out,
+// and an alarm keeps its form.
+void CalendarTest::savingKeepsRuleAndReminder()
+{
+    const KCalendarCore::Todo::Ptr todo = withRule(QStringLiteral("FREQ=WEEKLY"));
+    todo->recurrence()->addExDate(QDate(2026, 8, 20));
+    todo->alarms().constFirst()->setText(QStringLiteral("own text"));
+
+    TaskCalendar::applyEditorFields(todo, {{QStringLiteral("recurrencePreset"), QStringLiteral("weekly")},
+                                           {QStringLiteral("reminderMinutes"), 30}});
+    QCOMPARE(todo->recurrence()->exDates().size(), 1);
+    QCOMPARE(todo->alarms().size(), 1);
+    QCOMPARE(todo->alarms().constFirst()->text(), QStringLiteral("own text"));
+
+    TaskCalendar::applyEditorFields(todo, {{QStringLiteral("reminderMinutes"), 60}});
+    QCOMPARE(TaskCalendar::reminderMinutesFromTodo(todo), 60);
 }
 
 void CalendarTest::nullTodoIsSafe()

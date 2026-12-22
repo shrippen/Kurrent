@@ -521,6 +521,9 @@ msgstr "Eigene Spalte (KURRENT/COLUMN)"
 msgid "Custom column:"
 msgstr "Eigene Spalte:"
 
+msgid "Custom rule"
+msgstr "Eigene Regel"
+
 msgid "Daily"
 msgstr "Täglich"
 
@@ -688,9 +691,6 @@ msgstr "Aufgabe bearbeiten"
 
 msgid "Editor dim"
 msgstr "Editor-Abdunkelung"
-
-msgid "Editor is open. Close it to continue."
-msgstr "Der Editor ist offen. Schließe ihn, um fortzufahren."
 
 msgid "Enable All"
 msgstr "Alle aktivieren"

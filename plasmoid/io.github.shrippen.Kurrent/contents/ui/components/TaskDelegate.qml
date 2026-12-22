@@ -81,7 +81,11 @@ Item {
             "collectionName": task.collectionName,
             "indentLevel": task.indentLevel,
             "hasChildren": task.hasChildren,
-            "section": task.section
+            "section": task.section,
+            // The full editor writes these back.
+            "reminderMinutes": task.reminderMinutes,
+            "attendees": task.attendees,
+            "geoUrl": task.geoUrl
         }
     }
 

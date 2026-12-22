@@ -16,10 +16,64 @@
 namespace TaskCalendar
 {
 
+namespace
+{
+using KCalendarCore::RecurrenceRule;
+
+// Is this one of the editor's rules: every day, week, month or year, on the start's day and
+// without an end? "Every other week" or "Monday and Thursday" are not.
+bool isPlainRule(const KCalendarCore::Todo::Ptr &todo)
+{
+    constexpr int kEndless = -1;
+    const KCalendarCore::Recurrence *recurrence = todo->recurrence();
+    const RecurrenceRule::List rules = recurrence->rRules();
+    const bool one = rules.size() == 1 && recurrence->exRules().isEmpty() && recurrence->rDates().isEmpty()
+        && recurrence->rDateTimes().isEmpty();
+    if (!one) {
+        return false;
+    }
+
+    const RecurrenceRule &rule = *rules.constFirst();
+    RecurrenceRule plain;
+    plain.setStartDt(rule.startDt());
+    plain.setAllDay(rule.allDay());
+    plain.setWeekStart(rule.weekStart());
+    plain.setRecurrenceType(rule.recurrenceType());
+    plain.setFrequency(1);
+    plain.setDuration(kEndless);
+    if (rule == plain) {
+        return true;
+    }
+
+    // Others may spell out the start's day: weekly BYDAY=TH, yearly BYMONTH=8;BYMONTHDAY=13.
+    const QDate start = recurrence->startDateTime().date();
+    switch (rule.recurrenceType()) {
+    case RecurrenceRule::rWeekly:
+        plain.setByDays({RecurrenceRule::WDayPos(0, start.dayOfWeek())});
+        return rule == plain;
+    case RecurrenceRule::rMonthly:
+        plain.setByMonthDays({start.day()});
+        return rule == plain;
+    case RecurrenceRule::rYearly:
+        plain.setByMonths({start.month()});
+        if (rule == plain) {
+            return true;
+        }
+        plain.setByMonthDays({start.day()});
+        return rule == plain;
+    default:
+        return false;
+    }
+}
+}
+
 QString recurrencePresetFromTodo(const KCalendarCore::Todo::Ptr &todo)
 {
     if (!todo || !todo->recurs()) {
         return QStringLiteral("none");
+    }
+    if (!isPlainRule(todo)) {
+        return QStringLiteral("other");
     }
 
     switch (todo->recurrence()->recurrenceType()) {
@@ -44,7 +98,8 @@ void applyRecurrencePreset(const KCalendarCore::Todo::Ptr &todo, const QString &
     if (!todo) {
         return;
     }
-    if (preset == QLatin1String("other")) {
+    // Unchanged: a rule of another program and the days left out of a series stay.
+    if (preset == QLatin1String("other") || preset == recurrencePresetFromTodo(todo)) {
         return;
     }
 
@@ -442,6 +497,10 @@ int reminderMinutesFromTodo(const KCalendarCore::Todo::Ptr &todo)
 void setReminderMinutes(const KCalendarCore::Todo::Ptr &todo, int minutes)
 {
     if (!todo) {
+        return;
+    }
+    // Unchanged: an alarm of another program keeps its form.
+    if (minutes == reminderMinutesFromTodo(todo)) {
         return;
     }
     todo->clearAlarms();

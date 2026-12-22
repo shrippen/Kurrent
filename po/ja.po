@@ -521,6 +521,9 @@ msgstr "カスタム列 (KURRENT/COLUMN)"
 msgid "Custom column:"
 msgstr "カスタム列:"
 
+msgid "Custom rule"
+msgstr "カスタムルール"
+
 msgid "Daily"
 msgstr "毎日"
 
@@ -688,9 +691,6 @@ msgstr "タスクを編集"
 
 msgid "Editor dim"
 msgstr "エディターの暗転"
-
-msgid "Editor is open. Close it to continue."
-msgstr "エディターが開いています。続けるには閉じてください。"
 
 msgid "Enable All"
 msgstr "すべて有効"

@@ -59,6 +59,17 @@ Item {
         name: "TaskDelegate"
         when: windowShown
 
+        // The full editor writes every field it was given: what the row leaves out is lost on Save.
+        function test_snapshotCarriesWhatTheEditorWrites() {
+            const row = createTemporaryObject(rowScene, scene)
+            row.model = { itemId: 7, uid: "t7", summary: "Call the bank", reminderMinutes: 15,
+                          attendees: ["Ada"], geoUrl: "geo:1,2" }
+            const task = row.taskSnapshot()
+            compare(task.reminderMinutes, 15)
+            compare(task.attendees, ["Ada"])
+            compare(task.geoUrl, "geo:1,2")
+        }
+
         function menus(item) {
             let n = 0
             for (let i = 0; i < item.data.length; i++) {

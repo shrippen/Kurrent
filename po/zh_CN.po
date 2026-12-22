@@ -521,6 +521,9 @@ msgstr "自定义列 (KURRENT/COLUMN)"
 msgid "Custom column:"
 msgstr "自定义列："
 
+msgid "Custom rule"
+msgstr "自定义规则"
+
 msgid "Daily"
 msgstr "每天"
 
@@ -688,9 +691,6 @@ msgstr "编辑任务"
 
 msgid "Editor dim"
 msgstr "编辑器遮罩"
-
-msgid "Editor is open. Close it to continue."
-msgstr "编辑器已打开。关闭后继续。"
 
 msgid "Enable All"
 msgstr "全部启用"

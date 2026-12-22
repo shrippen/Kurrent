@@ -23,6 +23,9 @@
 - The panel tooltip ("3 due today") and the bar for several selected tasks were in English in every language.
 - Terminal program: Chinese, Japanese and Korean characters counted as one column instead of two, so long titles broke the lines.
 - With several widgets, or right after start, shared settings could fall back to their defaults; a switched-off option could come back on.
+- Reminders and the test notification name Kurrent as their sender; without it Plasma did not show them.
+- Saving a task in the full editor keeps its reminder when it was opened from the list, and a reminder or repetition the editor cannot set itself ("30 minutes before", "every other week"). The editor shows such a repetition as "Custom rule".
+- Conflict dialog: "New" opened an empty editor, and a "Mine" chosen for another field was lost when it was cancelled. The choices are saved first now, then the editor opens with the task as it is.
 
 ### Deutsch
 
@@ -45,6 +48,9 @@
 - Der Tooltip in der Leiste („3 heute fällig“) und die Leiste für mehrere ausgewählte Aufgaben waren in jeder Sprache englisch.
 - Terminalprogramm: Chinesische, japanische und koreanische Zeichen zählten als eine Spalte statt als zwei, lange Titel brachen darum die Zeilen um.
 - Bei mehreren Widgets oder kurz nach dem Start konnten gemeinsame Einstellungen auf den Standard zurückfallen; Abgeschaltetes konnte wieder an sein.
+- Erinnerungen und die Testmeldung nennen Kurrent als Absender; ohne das zeigte Plasma sie nicht.
+- Der große Editor behält beim Speichern die Erinnerung, auch wenn die Aufgabe aus der Liste geöffnet wurde, und ebenso Erinnerungen und Wiederholungen, die er selbst nicht einstellen kann („30 Minuten vorher“, „alle zwei Wochen“). Eine solche Wiederholung zeigt er als „Eigene Regel“.
+- Konfliktdialog: „Neu“ öffnete einen leeren Editor, und ein für ein anderes Feld gewähltes „Meine“ ging beim Abbrechen verloren. Jetzt wird die Auswahl zuerst gespeichert, dann öffnet der Editor die Aufgabe, wie sie ist.
 
 ## [0.9.0] — 2026-11-19
 

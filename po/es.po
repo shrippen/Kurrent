@@ -521,6 +521,9 @@ msgstr "Columna personalizada (KURRENT/COLUMN)"
 msgid "Custom column:"
 msgstr "Columna propia:"
 
+msgid "Custom rule"
+msgstr "Regla propia"
+
 msgid "Daily"
 msgstr "Diario"
 
@@ -688,9 +691,6 @@ msgstr "Editar tarea"
 
 msgid "Editor dim"
 msgstr "Atenuación del editor"
-
-msgid "Editor is open. Close it to continue."
-msgstr "El editor está abierto. Ciérralo para continuar."
 
 msgid "Enable All"
 msgstr "Activar todo"

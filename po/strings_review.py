@@ -4,6 +4,7 @@ Each row: msgid (as written in QML, escapes kept), de, es, fr, ja, zh_CN. None =
 """
 
 _ROWS = [
+    ('Custom rule', 'Eigene Regel', 'Regla propia', 'Règle personnalisée', 'カスタムルール', '自定义规则'),
     ('Someday', 'Irgendwann', 'Algún día', 'Un jour', 'いつか', '将来'),
     ('Soon', 'Bald', 'Pronto', 'Bientôt', '近いうち', '近期'),
     ('Now', 'Jetzt', 'Ahora', 'Maintenant', '今', '现在'),
@@ -289,7 +290,6 @@ _ROWS = [
     # The merge dialog (MergeConflictDialog.qml).
     ('Merge conflict', 'Bearbeitungskonflikt', 'Conflicto de edición', 'Conflit de modification', '編集の競合', '编辑冲突'),
     ('Conflict %1 of %2', 'Konflikt %1 von %2', 'Conflicto %1 de %2', 'Conflit %1 sur %2', '競合 %1/%2', '冲突 %1/%2'),
-    ('Editor is open. Close it to continue.', 'Der Editor ist offen. Schließe ihn, um fortzufahren.', 'El editor está abierto. Ciérralo para continuar.', 'L’éditeur est ouvert. Fermez-le pour continuer.', 'エディターが開いています。続けるには閉じてください。', '编辑器已打开。关闭后继续。'),
     ('Which version do you want to keep?', 'Welche Fassung möchtest du behalten?', '¿Qué versión quieres conservar?', 'Quelle version voulez-vous conserver ?', 'どちらの内容を残しますか?', '要保留哪个版本？'),
     ('Mine', 'Meine', 'La mía', 'La mienne', '自分の変更', '我的'),
     ('New', 'Neu eingeben', 'Escribir de nuevo', 'Saisir à nouveau', '新しく入力', '重新输入'),
