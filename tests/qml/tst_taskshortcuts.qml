@@ -1,7 +1,9 @@
 import QtQuick
 import QtQuick.Controls
 import QtTest
+import "../../plasmoid/io.github.shrippen.Kurrent/contents/ui"
 import "../../plasmoid/io.github.shrippen.Kurrent/contents/ui/components"
+import "../../plasmoid/io.github.shrippen.Kurrent/contents/ui/cardaccess.js" as CardAccess
 
 // E, X, T and Delete act on the task the keyboard is on, never on another one: the row or card
 // with the focus frame, also with the focus on a button in it; without one, the row clicked last,
@@ -14,6 +16,7 @@ Item {
 
     QtObject {
         id: fakeController
+        property string mainPaneMode: Design.viewModeList
         function setTaskCompleted(itemId, completed) { scene.log.push("done " + itemId) }
         function rescheduleTask(itemId, when) { scene.log.push(when + " " + itemId) }
     }
@@ -38,6 +41,17 @@ Item {
     Card { id: cardA; task: ({ itemId: 1 }) }
     Card { id: cardB; y: 50; task: ({ itemId: 2 }) }
     Button { id: outside; y: 100 }
+    Item {
+        id: view
+        y: 150; width: 100; height: 40
+        Card { id: inView; task: ({ itemId: 3 }) }
+    }
+    Shortcut {
+        id: agendaKey
+        sequence: "T"
+        enabled: false
+        onActivated: scene.log.push("agenda T")
+    }
 
     TaskShortcuts {
         id: shortcuts
@@ -82,6 +96,26 @@ Item {
         function test_hiddenListIsNoTarget() {
             fakeList.visible = false
             compare(pressAll(), [], "the list's row is not on screen")
+        }
+
+        // A clicked row keeps the focus when its view is switched away: Delete took a task out of sight.
+        function test_hiddenCardIsNoTarget() {
+            fakeList.visible = false
+            view.visible = true
+            inView.forceActiveFocus()
+            view.visible = false
+            compare(CardAccess.cardOf(scene.Window.activeFocusItem), inView)
+            compare(pressAll(), [])
+        }
+
+        // The Agenda has its own T (day view); two shortcuts on one key trigger neither.
+        function test_agendaKeepsItsKey() {
+            agendaKey.enabled = true
+            fakeController.mainPaneMode = Design.viewModeCalendar
+            cardA.forceActiveFocus()
+            compare(pressAll(), ["edit 1", "done 1", "agenda T", "delete 1"])
+            agendaKey.enabled = false
+            fakeController.mainPaneMode = Design.viewModeList
         }
 
         function test_notBehindTheEditor() {
