@@ -206,6 +206,11 @@ Item {
         host: fullRoot
         taskList: fullRoot.taskListItem
         suspended: taskFullEditor.visible || taskPalette.visible
+        onLeaving: itemId => {
+            if (focusLoader.item) {
+                focusLoader.item.leaving = itemId
+            }
+        }
     }
 
     function computeDragProxyGap(cursorSize, shape) {
@@ -2033,6 +2038,8 @@ Item {
         host: fullRoot
         controller: fullRoot.controller
         hiddenProjects: Plasmoid.configuration.hiddenProjects || ""
+        collectionId: focusLoader.item ? focusLoader.item.collectionId : -1
+        followsSidebar: !fullRoot.focusActive
     }
 
     TaskEditorSheet {

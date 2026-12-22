@@ -40,7 +40,12 @@ Item {
         function parseQuickAdd(text) { return { summary: text.replace(/ !high$/, ""), hasDue: text.includes("today") } }
         function suggestQuickAdd() { return {} }
         function createTask(text, collectionId) { created.push([text, collectionId]) }
-        function newTaskTarget() { return { collectionId: 10, ask: false } }
+        property var selectedCollectionId: 20
+        property var asked: []
+        function newTaskTarget(selected) {
+            asked.push(selected)
+            return { collectionId: 10, ask: false }
+        }
         function setTaskCompleted(itemId, done) {
             completed.push(itemId)
             all = all.filter(task => task.itemId !== itemId)
@@ -78,6 +83,7 @@ Item {
             fake.all = [scene.task(1, "rent", "now", 20, 3), scene.task(2, "milk", "now", 10),
                         scene.task(3, "taxes", "soon", 20), scene.task(4, "attic", "someday", 10)]
             fake.created = []
+            fake.asked = []
             fake.completed = []
             fake.stored = []
             host.opened = []
@@ -158,6 +164,7 @@ Item {
             }
             keyClick(Qt.Key_Return)
             compare(fake.created, [["eggs", 10]])
+            compare(fake.asked, [-1], "not the sidebar's project, which is out of sight")
             compare(item.addLine.text, "")
         }
 
@@ -172,6 +179,42 @@ Item {
             compare(fake.created, [["x", 20]])
             mouseClick(part(item, "chipAll"))
             compare(keys(item).length, 7, "Someday is open for the new task")
+        }
+
+        // "@project", or a chip whose list is read-only: the chip would hide the new task.
+        function test_chipLetsTheNewTaskShow() {
+            const item = view()
+            mouseClick(part(item, "chip20"))
+            item.addLine.created("x", 10)
+            compare(item.collectionId, -1)
+            mouseClick(part(item, "chip20"))
+            item.addLine.created("x", 20)
+            compare(item.collectionId, 20)
+        }
+
+        function test_clickOpens() {
+            const item = view()
+            mouseClick(part(part(item, "task:2"), "title"))
+            compare(host.opened, [2])
+        }
+
+        // Tab goes to the box in the row as well: the keyboard stays in the list.
+        function test_checkByKeyboard() {
+            const item = view()
+            part(part(item, "task:1"), "check").forceActiveFocus(Qt.TabFocusReason)
+            compare(item.selectedItemId, 1)
+            keyClick(Qt.Key_Space)
+            compare(fake.completed, [1])
+            tryCompare(item, "selectedItemId", 2)
+        }
+
+        // Gone by itself (another device): the next key must not hit the neighbour.
+        function test_foreignRemovalFreesTheKeys() {
+            const item = view()
+            part(item, "task:1").forceActiveFocus(Qt.TabFocusReason)
+            fake.setTaskCompleted(1, true)
+            tryVerify(() => part(item, "head:now").activeFocus)
+            compare(item.selectedItemId, -1)
         }
 
         function test_checkCompletes() {
@@ -206,6 +249,7 @@ Item {
             compare(host.opened, [1, 1])
 
             // The keyboard stays in the list when the focused task goes.
+            item.leaving = 1
             fake.setTaskCompleted(1, true)
             tryCompare(item, "selectedItemId", 2)
         }
