@@ -9,6 +9,7 @@ constexpr int kNoon = 12;
 constexpr int kCentury = 2000;
 constexpr int kDaysPerWeek = 7;
 // 29 February comes back after at most 8 years (1896, 1904; 2096, 2104).
+constexpr int kLeapYear = 2028; // has every day of a year
 constexpr int kLeapSearchYears = 8;
 // "1/2", "3/4": up to this denominator a small number over a larger one is a share, not a day.
 constexpr int kLastFraction = 4;
@@ -238,19 +239,29 @@ bool isDayName(QString word, int dayOfWeek, const QString &locale)
 }
 
 // "vom 24.12. bis 27.12.", "vom 24. bis zum 27.12.": the end of a span is no due date. Its
-// start may be past or a bare day, so its look is enough.
-bool endsSpan(const QStringList &words, int index)
+// start may be past, or a bare day after "vom". "Kernel 6.2 bis 27.12." is no span.
+bool endsSpan(const QStringList &words, int index, const QuickDates::Reading &reading)
 {
     static const QStringList kTo = {
         QStringLiteral("bis"), QStringLiteral("to"), QStringLiteral("until"), QStringLiteral("till"),
         QStringLiteral("al"), QStringLiteral("a"), QStringLiteral("hasta"), QStringLiteral("au"),
         QStringLiteral("through"), QStringLiteral("thru"), QStringLiteral("-"), QStringLiteral("–"),
     };
-    static const QRegularExpression kStart(QStringLiteral("^\\d{1,4}[./-](?:\\d[\\d./-]*)?,?$"));
+    static const QStringList kFrom = {QStringLiteral("vom"), QStringLiteral("von")};
+    static const QRegularExpression kBareDay(QStringLiteral("^\\d{1,2}\\.$"));
 
     const bool upToThe = index >= 1 && words.at(index - 1) == QLatin1String("zum");
     const int to = index - (upToThe ? 2 : 1);
-    return to >= 1 && kTo.contains(words.at(to)) && kStart.match(words.at(to - 1)).hasMatch();
+    if (to < 1 || !kTo.contains(words.at(to))) {
+        return false;
+    }
+
+    const QString start = withoutComma(words.at(to - 1));
+    if (to >= 2 && kFrom.contains(words.at(to - 2)) && kBareDay.match(start).hasMatch()) {
+        return true;
+    }
+    const Fields fields = fieldsOf(start, reading);
+    return fields.month > 0 && QDate::isValid(fields.year > 0 ? fields.year : kLeapYear, fields.month, fields.day);
 }
 }
 
@@ -263,7 +274,7 @@ QuickDates::Hit QuickDates::dateAt(const QStringList &words, int index, const Re
     if (relative.count > 0) {
         return relative;
     }
-    if (index > 0 && (namesNumber(words.at(index - 1)) || endsSpan(words, index))) {
+    if (index > 0 && (namesNumber(words.at(index - 1)) || endsSpan(words, index, reading))) {
         return {};
     }
 
