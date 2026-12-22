@@ -22,8 +22,7 @@ ColumnLayout {
     property bool interactionsSuspended: false
 
     property var expandedItemId: -1
-    // The row E, X, T and Delete act on: clicked or reached with Tab last. Nothing else shows it.
-    property var selectedItemId: -1
+    property var selectedItemId: -1 // the row that had the focus last: E, X, T and Delete act on it
     property int expandedIndex: -1
     property bool deleteModeEnabled: false
 
@@ -408,7 +407,6 @@ ColumnLayout {
         }
         // Prefetch ~2 viewports so scroll rarely instantiates rows mid-gesture.
         cacheBuffer: Math.max(Math.round(height * 2), Math.round(Kirigami.Units.gridUnit * 24))
-        spacing: 0
 
         // When the model is applying chunked row operations, snap rows
         // instantly (duration 0) to prevent displaced-transition overlap
