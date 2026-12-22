@@ -6,7 +6,7 @@
 
 #### New
 - The inspector beside the list also shows a task's meeting link with "Open / Join", its assignees and "Open map".
-- Task rows and cards in the list, the board and the Agenda (day and week) can be reached with Tab and opened with Enter, and a screen reader reads their title, due date, state and priority. E, X, T and Delete act on the card the keyboard is on.
+- Task rows and cards in the list, the board and the Agenda (day and week) can be reached with Tab and opened with Enter, and a screen reader reads their title, due date, state and priority. E, X, T and Delete act on the card the keyboard is on or you clicked last; in the Agenda T stays the day view.
 
 #### Improved
 - The terminal program and the entries in KRunner now speak your language instead of English only.
@@ -20,7 +20,7 @@
 
 #### Neu
 - Der Inspektor neben der Liste zeigt auch den Meeting-Link einer Aufgabe mit „Öffnen / Beitreten“, die Zuständigen und „Karte öffnen“.
-- Aufgabenzeilen und Karten in Liste, Board und Agenda (Tag und Woche) sind mit Tab erreichbar und öffnen sich mit Enter; ein Screenreader liest Titel, Fälligkeit, Zustand und Priorität vor. E, X, T und Entf treffen die Karte, auf der die Tastatur steht.
+- Aufgabenzeilen und Karten in Liste, Board und Agenda (Tag und Woche) sind mit Tab erreichbar und öffnen sich mit Enter; ein Screenreader liest Titel, Fälligkeit, Zustand und Priorität vor. E, X, T und Entf treffen die Karte, auf der die Tastatur steht oder die du zuletzt angeklickt hast; in der Agenda bleibt T die Tagesansicht.
 
 #### Verbessert
 - Das Terminalprogramm und die Einträge in KRunner sprechen jetzt deine Sprache statt nur Englisch.

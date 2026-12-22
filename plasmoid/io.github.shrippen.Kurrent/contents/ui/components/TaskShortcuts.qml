@@ -1,4 +1,5 @@
 import QtQuick
+import ".."
 import "../cardaccess.js" as CardAccess
 
 // E, X, T and Delete. They act on the task that has the focus (by Tab or by a click), else on the list row clicked last. In the other views that row is not on screen, so without a
@@ -12,8 +13,14 @@ Item {
     property Item taskList: null
     /** True while the full editor covers the tasks. */
     property bool suspended: false
+    /** The Agenda has its own T: day view. */
+    readonly property bool agendaShown: !!controller && controller.mainPaneMode === Design.viewModeCalendar
 
-    readonly property Item card: CardAccess.cardOf(Window.activeFocusItem)
+    // A card keeps the focus while its view is hidden: it is no target then.
+    readonly property Item card: {
+        const focused = CardAccess.cardOf(Window.activeFocusItem)
+        return focused && focused.visible ? focused : null
+    }
     readonly property var targetId: {
         if (suspended) {
             return -1
@@ -42,7 +49,7 @@ Item {
     }
     Shortcut {
         sequence: "T"
-        enabled: root.targetId >= 0
+        enabled: root.targetId >= 0 && !root.agendaShown
         onActivated: root.controller.rescheduleTask(root.targetId, "tomorrow")
     }
     Shortcut {
