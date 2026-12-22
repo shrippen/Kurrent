@@ -2575,12 +2575,12 @@ void TaskController::storeSetting(const QString &key, const QVariant &value)
 
 QString TaskController::updateMemory() const
 {
-    return m_shared->updateMemory();
+    return SharedSettings::instance()->updateMemory();
 }
 
 void TaskController::storeUpdateMemory(const QString &memory)
 {
-    m_shared->setUpdateMemory(memory);
+    SharedSettings::instance()->setUpdateMemory(memory);
 }
 
 void TaskController::refresh()
