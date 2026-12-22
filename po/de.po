@@ -1061,8 +1061,8 @@ msgstr "Name:"
 msgid "Needs action"
 msgstr "Handlungsbedarf"
 
-msgid "Neither Merkuro nor KOrganizer is installed; install one of them first."
-msgstr "Weder Merkuro noch KOrganizer ist installiert; installiere zuerst eines davon."
+msgid "Neither Merkuro nor KOrganizer was found; install one of them first."
+msgstr "Weder Merkuro noch KOrganizer wurde gefunden; installiere zuerst eines davon."
 
 msgid "New"
 msgstr "Neu eingeben"

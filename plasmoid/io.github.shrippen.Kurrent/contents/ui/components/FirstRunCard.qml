@@ -15,7 +15,7 @@ Item {
     // The count too: emptyKind lags behind a list that was just filled from the cache.
     readonly property bool wanted: !!controller && controller.emptyKind === "no-collections"
                                    && controller.collectionModel.count === 0
-    // "Merkuro" / "KOrganizer", empty if neither is installed. Looked up again each time.
+    // "Merkuro" / "KOrganizer", empty if neither is found (a Flatpak is not). Looked up again each time.
     readonly property string appName: wanted ? controller.taskAppName() : ""
     readonly property var steps: [
         i18n("Open the calendar app."),
@@ -26,92 +26,108 @@ Item {
     visible: wanted
     implicitHeight: column.implicitHeight + Design.spaceLarge * 4
 
-    // Card surface: Kante's cut card, else the Plasma one.
-    KanteCard {
-        visible: KanteStyle.active
-        anchors.fill: column
-        anchors.margins: -Design.spaceLarge
-        color: KanteStyle.cardColor
-        barColor: KanteStyle.accentColor
-    }
-    Kirigami.AbstractCard {
-        visible: !KanteStyle.active
-        anchors.fill: column
-        anchors.margins: -Design.spaceLarge
-    }
+    // A desktop widget may be lower than the card.
+    Flickable {
+        id: view
+        objectName: "scroller"
+        anchors.fill: parent
+        contentWidth: width
+        contentHeight: Math.max(height, root.implicitHeight)
+        boundsBehavior: Flickable.StopAtBounds
+        clip: true
+        QQC2.ScrollBar.vertical: QQC2.ScrollBar {}
 
-    ColumnLayout {
-        id: column
-        anchors.centerIn: parent
-        width: Math.max(0, Math.min(parent.width - Design.spaceLarge * 4, Kirigami.Units.gridUnit * 28))
-        spacing: Design.spaceMedium
+        Item {
+            width: view.contentWidth
+            height: view.contentHeight
 
-        QQC2.Label {
-            Layout.fillWidth: true
-            text: i18n("No task lists")
-            font: KanteStyle.titleFont(Kirigami.Theme.defaultFont.pointSize * 1.6)
-            color: KanteStyle.strongTextColor
-            wrapMode: Text.WordWrap
-        }
-        QQC2.Label {
-            Layout.fillWidth: true
-            text: i18n("Kurrent needs a calendar that can hold tasks; it has no login of its own.")
-            wrapMode: Text.WordWrap
-        }
+            // Card surface: Kante's cut card, else the Plasma one.
+            KanteCard {
+                visible: KanteStyle.active
+                anchors.fill: column
+                anchors.margins: -Design.spaceLarge
+                color: KanteStyle.cardColor
+                barColor: KanteStyle.accentColor
+            }
+            Kirigami.AbstractCard {
+                visible: !KanteStyle.active
+                anchors.fill: column
+                anchors.margins: -Design.spaceLarge
+            }
 
-        ColumnLayout {
-            Layout.fillWidth: true
-            spacing: Design.spaceSmall
+            ColumnLayout {
+                id: column
+                anchors.centerIn: parent
+                width: Math.max(0, Math.min(parent.width - Design.spaceLarge * 4, Kirigami.Units.gridUnit * 28))
+                spacing: Design.spaceMedium
 
-            Repeater {
-                model: root.steps
+                QQC2.Label {
+                    Layout.fillWidth: true
+                    text: i18n("No task lists")
+                    font: KanteStyle.titleFont(Kirigami.Theme.defaultFont.pointSize * 1.6)
+                    color: KanteStyle.strongTextColor
+                    wrapMode: Text.WordWrap
+                }
+                QQC2.Label {
+                    Layout.fillWidth: true
+                    text: i18n("Kurrent needs a calendar that can hold tasks; it has no login of its own.")
+                    wrapMode: Text.WordWrap
+                }
+                QQC2.Label {
+                    objectName: "noAppHint"
+                    visible: root.appName.length === 0
+                    Layout.fillWidth: true
+                    text: i18n("Neither Merkuro nor KOrganizer was found; install one of them first.")
+                    wrapMode: Text.WordWrap
+                }
 
-                RowLayout {
-                    required property int index
-                    required property string modelData
-
+                ColumnLayout {
                     Layout.fillWidth: true
                     spacing: Design.spaceSmall
 
-                    QQC2.Label {
-                        Layout.alignment: Qt.AlignTop
-                        text: (parent.index + 1) + "."
-                        color: KanteStyle.mutedTextColor
-                    }
-                    QQC2.Label {
-                        Layout.fillWidth: true
-                        text: parent.modelData
-                        wrapMode: Text.WordWrap
+                    Repeater {
+                        model: root.steps
+
+                        RowLayout {
+                            required property int index
+                            required property string modelData
+
+                            Layout.fillWidth: true
+                            spacing: Design.spaceSmall
+
+                            QQC2.Label {
+                                Layout.alignment: Qt.AlignTop
+                                text: (parent.index + 1) + "."
+                                color: KanteStyle.mutedTextColor
+                            }
+                            QQC2.Label {
+                                Layout.fillWidth: true
+                                text: parent.modelData
+                                wrapMode: Text.WordWrap
+                            }
+                        }
                     }
                 }
-            }
-        }
 
-        QQC2.Label {
-            objectName: "noAppHint"
-            visible: root.appName.length === 0
-            Layout.fillWidth: true
-            text: i18n("Neither Merkuro nor KOrganizer is installed; install one of them first.")
-            wrapMode: Text.WordWrap
-        }
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: Design.spaceSmall
 
-        Flow {
-            Layout.fillWidth: true
-            spacing: Design.spaceSmall
-
-            KanteButton {
-                objectName: "openAppButton"
-                visible: root.appName.length > 0
-                icon.name: "view-calendar-tasks"
-                text: i18n("Open %1", root.appName)
-                emphasis: KanteButton.Emphasis.Primary
-                onClicked: root.controller.launchTaskApp()
-            }
-            KanteButton {
-                objectName: "checkAgainButton"
-                icon.name: "view-refresh"
-                text: i18n("Check again")
-                onClicked: root.controller.refresh()
+                    KanteButton {
+                        objectName: "openAppButton"
+                        visible: root.appName.length > 0
+                        icon.name: "view-calendar-tasks"
+                        text: i18n("Open %1", root.appName)
+                        emphasis: KanteButton.Emphasis.Primary
+                        onClicked: root.controller.launchTaskApp()
+                    }
+                    KanteButton {
+                        objectName: "checkAgainButton"
+                        icon.name: "view-refresh"
+                        text: i18n("Check again")
+                        onClicked: root.controller.refresh()
+                    }
+                }
             }
         }
     }

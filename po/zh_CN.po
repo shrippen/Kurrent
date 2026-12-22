@@ -1061,8 +1061,8 @@ msgstr "名称："
 msgid "Needs action"
 msgstr "需要处理"
 
-msgid "Neither Merkuro nor KOrganizer is installed; install one of them first."
-msgstr "Merkuro 和 KOrganizer 均未安装；请先安装其中一个。"
+msgid "Neither Merkuro nor KOrganizer was found; install one of them first."
+msgstr "未找到 Merkuro 或 KOrganizer；请先安装其中一个。"
 
 msgid "New"
 msgstr "重新输入"
