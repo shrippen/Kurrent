@@ -71,6 +71,14 @@ Item {
             }
         }
         Button { id: other; y: 320 }
+        Popup {
+            id: popup
+            property Item returnTo: null
+            focus: true
+            onOpened: field.forceActiveFocus()
+            onClosed: returnTo.forceActiveFocus() // as the palette does, after Qt
+            TextField { id: field }
+        }
         CardListView {
             id: suggestions
             anchors.fill: parent
@@ -179,6 +187,42 @@ Item {
             verify(button, "a button in the row")
             button.forceActiveFocus(Qt.TabFocusReason)
             compare(press([Qt.Key_T, Qt.Key_T, Qt.Key_Delete]), ["tomorrow 3", "tomorrow 3", "delete 3"])
+        }
+        // The row of a finished task serves another one after a change of view, its check box too.
+        function test_buttonInReusedRow() {
+            focusable(list.itemAtIndex(rowOf(2))).forceActiveFocus(Qt.MouseFocusReason)
+            rows.remove(rowOf(2))
+            waitForRendering(list, 50)
+            rows.clear()
+            for (let i = 11; i <= 16; ++i) {
+                rows.append({ itemId: i, summary: "Task " + i })
+            }
+            waitForRendering(list, 50)
+            compare(press([Qt.Key_X, Qt.Key_Delete]), ["done 2", "delete 2"])
+            compare(rows.count, 6)
+        }
+        // A popup gives the focus back to the row it came from. By then that row may show another task;
+        // more rows than the list keeps ready, or none is used again.
+        function test_returnToReusedRow() {
+            for (let i = 7; i <= 40; ++i) {
+                rows.append({ itemId: i, summary: "Task " + i })
+            }
+            waitForRendering(list, 50)
+            click(4)
+            const row = list.itemAtIndex(rowOf(4))
+            popup.returnTo = row
+            popup.open()
+            tryCompare(field, "activeFocus", true)
+            rows.remove(rowOf(4))
+            waitForRendering(list, 50)
+            verify(row.task.itemId !== 4, "the row is used again")
+            popup.close()
+            tryCompare(popup, "visible", false)
+            wait(0)
+            compare(press([Qt.Key_X, Qt.Key_T, Qt.Key_Delete]), [])
+
+            row.forceActiveFocus(Qt.TabFocusReason)
+            compare(press([Qt.Key_X]), ["done " + row.task.itemId])
         }
         function focusable(item) {
             for (const child of item.children) {
