@@ -36,6 +36,7 @@ private Q_SLOTS:
     void editorWithoutSecondsKeepsASnooze();
     void movedDueKeepsRelativeAlarms_data();
     void movedDueKeepsRelativeAlarms();
+    void movedDueIgnoresDisabledAlarms();
     void renamingRenamesOwnAlarm();
     void nullTodoIsSafe();
     void reminderOffAtDueAndBefore();
@@ -353,6 +354,23 @@ void CalendarTest::movedDueKeepsRelativeAlarms()
                                            {QStringLiteral("reminderMinutes"), alarms.constFirst() / 60}});
     QCOMPARE(todo->alarms().size(), 2);
     QCOMPARE(TaskCalendar::nextReminderTime(todo, due.addDays(5)), due.addDays(6));
+}
+
+// A switched-off alarm beside a snooze reminds of nothing.
+void CalendarTest::movedDueIgnoresDisabledAlarms()
+{
+    const QDateTime due(QDate(2026, 8, 13), QTime(10, 0));
+    KCalendarCore::Todo::Ptr todo(new KCalendarCore::Todo);
+    todo->setDtDue(due);
+    TaskCalendar::snoozeReminder(todo, QStringLiteral("1h"), due);
+    const KCalendarCore::Alarm::Ptr off = todo->newAlarm();
+    off->setDisplayAlarm(QStringLiteral("x"));
+    off->setEndOffset(KCalendarCore::Duration(-900));
+    off->setEnabled(false);
+
+    TaskCalendar::applyEditorFields(todo, {{QStringLiteral("dueDate"), due.addDays(7)},
+                                           {QStringLiteral("reminderMinutes"), 0}});
+    QCOMPARE(TaskCalendar::nextReminderTime(todo, due.addDays(1)), due.addDays(7));
 }
 
 // Kurrent writes the title as the alarm's text; other programs show that text.

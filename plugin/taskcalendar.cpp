@@ -788,7 +788,7 @@ void applyEditorFields(const KCalendarCore::Todo::Ptr &todo, const QVariantMap &
         const int minutes = fields.value(QStringLiteral("reminderMinutes")).toInt();
         const bool changed = minutes != reminderMinutesFromTodo(todo);
         updateKeptAlarms(todo, oldSummary, oldDue);
-        if (changed || todo->alarms().isEmpty()) {
+        if (changed || reminderMinutesFromTodo(todo) < 0) {
             setReminderMinutes(todo, minutes);
         }
     }
