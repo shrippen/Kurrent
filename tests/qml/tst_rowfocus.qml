@@ -106,6 +106,21 @@ Item {
         taskList: suggestions.visible ? hiddenList : host
     }
 
+    // Its own list: one that ever held more rows has others waiting for the next task.
+    ListModel { id: fewRows }
+    Component {
+        id: shortList
+        CardListView {
+            width: 500; height: 300
+            reuseItems: true
+            model: fewRows
+            delegate: TaskDelegate {
+                width: 500
+                controller: fakeController
+            }
+        }
+    }
+
     TestCase {
         name: "RowFocus"
         when: windowShown
@@ -223,6 +238,28 @@ Item {
 
             row.forceActiveFocus(Qt.TabFocusReason)
             compare(press([Qt.Key_X]), ["done " + row.task.itemId])
+        }
+        // In a short list the row waits unused when the popup closes, and gets a task later.
+        function test_returnToWaitingRow() {
+            for (let i = 1; i <= 5; ++i) {
+                fewRows.append({ itemId: i, summary: "Task " + i })
+            }
+            const few = createTemporaryObject(shortList, host)
+            waitForRendering(few)
+            const row = few.itemAtIndex(3)
+            row.forceActiveFocus(Qt.TabFocusReason)
+            popup.returnTo = row
+            popup.open()
+            tryCompare(field, "activeFocus", true)
+            fewRows.remove(3)
+            waitForRendering(few, 50)
+            popup.close()
+            tryCompare(popup, "visible", false)
+            wait(0)
+            fewRows.append({ itemId: 50, summary: "Task 50" })
+            waitForRendering(few, 50)
+            compare(few.itemAtIndex(4), row, "the row is used again")
+            verify(!row.activeFocus, "without the focus")
         }
         function focusable(item) {
             for (const child of item.children) {

@@ -162,15 +162,18 @@ Item {
     }
     onTreeHiddenChanged: applyTreeHidden()
     // A recycled row must not keep the focus for another task, nor must a button in it.
-    ListView.onPooled: {
+    // A closing popup may give it back while the row waits for its next task.
+    function dropFocus() {
         const focused = Window.activeFocusItem
         if (focused && Focus.inside(focused, root)) { // its task is gone by now
             focused.focus = false
         }
         focus = false
     }
+    ListView.onPooled: dropFocus()
     // Instant reveal when the ListView recycles this delegate onto another row.
     ListView.onReused: {
+        dropFocus()
         collapseAnimMs = 0
         reveal = treeHidden ? 0 : 1
         Qt.callLater(root.syncEditorGuide)
