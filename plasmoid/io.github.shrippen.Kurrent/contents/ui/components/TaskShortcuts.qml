@@ -1,6 +1,7 @@
 import QtQuick
 import ".."
 import "../cardaccess.js" as CardAccess
+import "../focus.js" as Focus
 
 // E, X, T and Delete. They act on the task that has the focus (by Tab or by a click), else on the list row clicked last. In the other views that row is not on screen, so without a
 // focused card they do nothing there.
@@ -8,8 +9,8 @@ Item {
     id: root
 
     property var controller: null
-    /** Opens the full editor (FullView). */
-    property var host: null
+    /** Opens the full editor (FullView); only a focus inside it counts. */
+    property Item host: null
     property Item taskList: null
     /** True while the full editor covers the tasks. */
     property bool suspended: false
@@ -20,13 +21,18 @@ Item {
     /** The user completes or deletes this task: its row is about to go. */
     signal leaving(var itemId)
 
+    // On the desktop other widgets and the folder view share the window: their keys are not ours.
+    readonly property bool focusElsewhere: {
+        const focused = Window.activeFocusItem
+        return !!focused && focused !== Window.contentItem && !Focus.inside(focused, host)
+    }
     // A card keeps the focus while its view is hidden: it is no target then.
     readonly property Item card: {
         const focused = CardAccess.cardOf(Window.activeFocusItem)
         return focused && focused.visible ? focused : null
     }
     readonly property var targetId: {
-        if (suspended) {
+        if (suspended || focusElsewhere) {
             return -1
         }
         if (card) {
