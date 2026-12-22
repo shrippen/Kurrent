@@ -2094,6 +2094,16 @@ msgid_plural "%1 minutes before"
 msgstr[0] "%1 minute avant"
 msgstr[1] "%1 minutes avant"
 
+msgid "%1 due today"
+msgid_plural "%1 due today"
+msgstr[0] "%1 pour aujourd’hui"
+msgstr[1] "%1 pour aujourd’hui"
+
+msgid "%1 task selected"
+msgid_plural "%1 tasks selected"
+msgstr[0] "%1 tâche sélectionnée"
+msgstr[1] "%1 tâches sélectionnées"
+
 msgid "%1 calendar"
 msgid_plural "%1 calendars"
 msgstr[0] "%1 agenda"

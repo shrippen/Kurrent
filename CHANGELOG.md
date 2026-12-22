@@ -6,11 +6,13 @@
 
 #### Fixed
 - The dialog for a task changed in two places at once was in English only and wrote dates in English form. It now speaks your language, dates included.
+- The panel tooltip ("3 due today") and the bar for several selected tasks were in English in every language.
 
 ### Deutsch
 
 #### Behoben
 - Der Dialog für eine gleichzeitig an zwei Stellen geänderte Aufgabe war nur englisch und schrieb Daten in englischer Form. Er spricht jetzt deine Sprache, auch bei Datumsangaben.
+- Der Tooltip in der Leiste („3 heute fällig“) und die Leiste für mehrere ausgewählte Aufgaben waren in jeder Sprache englisch.
 
 ## [0.9.0] — 2026-11-19
 

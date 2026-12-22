@@ -2083,6 +2083,14 @@ msgid "%1 minute before"
 msgid_plural "%1 minutes before"
 msgstr[0] "提前 %1 分钟"
 
+msgid "%1 due today"
+msgid_plural "%1 due today"
+msgstr[0] "%1 个今天到期"
+
+msgid "%1 task selected"
+msgid_plural "%1 tasks selected"
+msgstr[0] "已选择 %1 个任务"
+
 msgid "%1 calendar"
 msgid_plural "%1 calendars"
 msgstr[0] "%1 个日历"

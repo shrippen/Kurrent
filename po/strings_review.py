@@ -283,8 +283,24 @@ REVIEW_OVERRIDES = {
     },
 }
 
-# Relative due dates in the inspector, settings counts (i18np).
+# Relative due dates in the inspector, settings counts, panel tooltip, bulk bar (i18np).
 PLURAL_REVIEW = {
+    '%1 due today': {
+        'msgid_plural': '%1 due today',
+        'de': ['%1 heute fällig', '%1 heute fällig'],
+        'es': ['%1 vence hoy', '%1 vencen hoy'],
+        'fr': ['%1 pour aujourd’hui', '%1 pour aujourd’hui'],
+        'ja': ['今日が期限: %1 件'],
+        'zh_CN': ['%1 个今天到期'],
+    },
+    '%1 task selected': {
+        'msgid_plural': '%1 tasks selected',
+        'de': ['%1 Aufgabe ausgewählt', '%1 Aufgaben ausgewählt'],
+        'es': ['%1 tarea seleccionada', '%1 tareas seleccionadas'],
+        'fr': ['%1 tâche sélectionnée', '%1 tâches sélectionnées'],
+        'ja': ['%1 件のタスクを選択中'],
+        'zh_CN': ['已选择 %1 个任务'],
+    },
     '%1 calendar': {
         'msgid_plural': '%1 calendars',
         'de': ['%1 Kalender', '%1 Kalender'],

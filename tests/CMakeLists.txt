@@ -412,6 +412,13 @@ if(TARGET Qt6::QuickTest AND TARGET Qt6::Qml AND TARGET Qt6::Quick)
     list(APPEND _kurrent_test_targets kurrent-qml-test)
 endif()
 
+add_test(NAME kurrent-i18n-catalog
+    COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/i18n_catalog_test.sh"
+)
+set_tests_properties(kurrent-i18n-catalog PROPERTIES
+    SKIP_RETURN_CODE 77
+)
+
 add_test(NAME kurrent-check-targets
     COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/check_targets_test.sh"
 )
