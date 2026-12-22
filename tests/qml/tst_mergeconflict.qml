@@ -57,6 +57,25 @@ Item {
             verify(scene.textsOf(dialog).includes(i18n("(empty)")))
         }
 
+        // The narrowest flyout with long texts (Spanish, French): no choice may be cut.
+        function test_choicesFitNarrow() {
+            scene.width = 360
+            dialog.openDialog([{ key: "summary", label: "Summary", baseValue: "a", userValue: "b", serverValue: "c" }])
+            const texts = ["Mine", "Akonadi", "New"].map(text => i18n(text))
+            const buttons = texts.map(text => scene.buttonOf(dialog, text))
+            buttons[0].text = "Conserver la mienne"
+            buttons[2].text = "Escribir de nuevo a mano"
+            waitForRendering(scene)
+            waitForItemPolished(buttons[0].parent)
+            for (const button of buttons) {
+                tryVerify(() => button.width >= button.implicitWidth, 1000,
+                          button.text + ": " + button.width + " of " + button.implicitWidth)
+            }
+            scene.width = 600
+            buttons.forEach((button, index) => button.text = texts[index])
+            tryVerify(() => buttons[0].y === buttons[2].y, 1000, "side by side when there is room")
+        }
+
         function test_choicesGoToTheirField() {
             dialog.openDialog([
                 { key: "summary", label: "Summary", baseValue: "a", userValue: "b", serverValue: "c" },

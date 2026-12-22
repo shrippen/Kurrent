@@ -304,11 +304,19 @@ Item {
                     horizontalAlignment: Text.AlignHCenter
                 }
 
-                RowLayout {
+                // Below each other when a text would be cut: this choice decides what is kept.
+                GridLayout {
+                    id: choices
+                    readonly property real widest: Math.max(mineButton.implicitWidth, serverButton.implicitWidth,
+                                                            newButton.implicitWidth)
                     Layout.fillWidth: true
                     Layout.topMargin: 8
-                    spacing: 8
+                    columnSpacing: 8
+                    rowSpacing: 8
+                    uniformCellWidths: true
+                    columns: width >= 3 * widest + 2 * columnSpacing ? 3 : 1
                     KantePlasmaButton {
+                        id: mineButton
                         text: i18n("Mine")
                         emphasis: root.resolution[(root.currentField || {}).key || ""] === "user"
                                   ? KantePlasmaButton.Emphasis.Primary : KantePlasmaButton.Emphasis.Normal
@@ -323,6 +331,7 @@ Item {
                         Layout.fillWidth: true
                     }
                     KantePlasmaButton {
+                        id: serverButton
                         text: "Akonadi"
                         emphasis: root.resolution[(root.currentField || {}).key || ""] === "server"
                                   ? KantePlasmaButton.Emphasis.Primary : KantePlasmaButton.Emphasis.Normal
@@ -337,6 +346,7 @@ Item {
                         Layout.fillWidth: true
                     }
                     KantePlasmaButton {
+                        id: newButton
                         text: i18n("New")
                         emphasis: root.resolution[(root.currentField || {}).key || ""] === "edit"
                                   ? KantePlasmaButton.Emphasis.Primary : KantePlasmaButton.Emphasis.Normal
