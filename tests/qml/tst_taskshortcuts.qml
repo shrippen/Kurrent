@@ -20,10 +20,6 @@ Item {
         function setTaskCompleted(itemId, completed) { scene.log.push("done " + itemId) }
         function rescheduleTask(itemId, when) { scene.log.push(when + " " + itemId) }
     }
-    QtObject {
-        id: fakeHost
-        function openFullEditor(task) { scene.log.push("edit " + task.itemId) }
-    }
     Item {
         id: fakeList
         property var selectedItemId: 7
@@ -38,13 +34,30 @@ Item {
         function activate() {}
         Button { id: button; focus: false }
     }
-    Card { id: cardA; task: ({ itemId: 1 }) }
-    Card { id: cardB; y: 50; task: ({ itemId: 2 }) }
-    Button { id: outside; y: 100 }
+    // One widget.
     Item {
-        id: view
-        y: 150; width: 100; height: 40
-        Card { id: inView; task: ({ itemId: 3 }) }
+        id: fakeHost
+        function openFullEditor(task) { scene.log.push("edit " + task.itemId) }
+        Card { id: cardA; task: ({ itemId: 1 }) }
+        Card { id: cardB; y: 50; task: ({ itemId: 2 }) }
+        Button { id: field; y: 100 }
+        Item {
+            id: view
+            y: 150; width: 100; height: 40
+            Card { id: inView; task: ({ itemId: 3 }) }
+        }
+    }
+    // The desktop puts every widget and the folder view into one window.
+    Item {
+        id: otherWidget
+        x: 200
+        function openFullEditor(task) { scene.log.push("other edit " + task.itemId) }
+        Card { id: otherCard; task: ({ itemId: 4 }) }
+    }
+    Button { id: folderView; x: 200; y: 100 }
+    TaskShortcuts {
+        controller: fakeController
+        host: otherWidget
     }
     Shortcut {
         id: agendaKey
@@ -74,7 +87,7 @@ Item {
             scene.log = []
             fakeList.visible = true
             shortcuts.suspended = false
-            outside.forceActiveFocus()
+            field.forceActiveFocus()
         }
 
         // A held key would go on to the row that moves up. The view learns which task leaves.
@@ -109,6 +122,22 @@ Item {
 
         function test_clickedRow() {
             compare(pressAll(), ["edit selected 7", "done 7", "tomorrow 7", "delete 7"])
+        }
+
+        // Both widgets took the card for theirs; two shortcuts on one key trigger neither.
+        function test_twoWidgetsInOneWindow() {
+            cardA.forceActiveFocus()
+            compare(pressAll(), ["edit 1", "done 1", "tomorrow 1", "delete 1"])
+            scene.log = []
+            otherCard.forceActiveFocus()
+            keyClick(Qt.Key_X)
+            compare(scene.log, ["done 4"])
+        }
+
+        // Delete in the folder view is about a file.
+        function test_focusElsewhereIsNoTarget() {
+            folderView.forceActiveFocus()
+            compare(pressAll(), [])
         }
 
         function test_hiddenListIsNoTarget() {

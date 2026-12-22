@@ -59,6 +59,9 @@ void QuickAddTest::writtenDates_data()
 
     QTest::newRow("de version before a deadline") << "Kernel 6.2 bis 27.12." << de << today << QDate(2026, 12, 27) << "Kernel 6.2 bis";
     QTest::newRow("de long version before a deadline") << "Update auf 5.27.11 bis 27.12." << de << today << QDate(2026, 12, 27) << "Update auf 5.27.11 bis";
+    QTest::newRow("de version like a date") << "Kernel 6.6.30 bis 27.12." << de << today << QDate(2026, 12, 27) << "Kernel 6.6.30 bis";
+    QTest::newRow("de version like a past date") << "Update auf 5.10.11 bis 27.12." << de << today << QDate(2026, 12, 27) << "Update auf 5.10.11 bis";
+    QTest::newRow("de version like a day of this month") << "Kernel 6.12.26 bis 27.12." << de << today << QDate(2026, 12, 27) << "Kernel 6.12.26 bis";
     QTest::newRow("de pages before a deadline") << "Seiten 10-20 bis 27.12." << de << today << QDate(2026, 12, 27) << "Seiten 10-20 bis";
     QTest::newRow("de years before a deadline") << "Budget 2026/27 bis 24.12." << de << today << QDate(2026, 12, 24) << "Budget 2026/27 bis";
     QTest::newRow("de ordinal before a deadline") << "Mahnung 3. bis 27.12." << de << today << QDate(2026, 12, 27) << "Mahnung 3. bis";
