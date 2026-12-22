@@ -193,8 +193,8 @@ Item {
         }
     }
 
-    function openSelectedFullEditor() {
-        const task = tasks.find(t => t.itemId === selectedItemId)
+    function openRow(itemId) {
+        const task = tasks.find(t => t.itemId === itemId)
         if (task) {
             openTask(task)
         }

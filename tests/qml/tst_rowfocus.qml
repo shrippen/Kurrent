@@ -1,0 +1,130 @@
+import QtQuick
+import QtQuick.Controls
+import QtTest
+import "../../plasmoid/io.github.shrippen.Kurrent/contents/ui"
+import "../../plasmoid/io.github.shrippen.Kurrent/contents/ui/components"
+
+// A key moves or removes the row it acts on. The next key must not reach the row the ListView
+// would make current instead: Delete, Delete, Delete took three tasks, two of them never touched.
+Item {
+    id: scene
+    width: 500; height: 400
+
+    property var log: []
+
+    QtObject {
+        id: fakeController
+        property string mainPaneMode: Design.viewModeList
+        function rescheduleTask(itemId, when) {
+            scene.log.push(when + " " + itemId)
+            const at = scene.rowOf(itemId)
+            const entry = { itemId: itemId, summary: "Task " + itemId }
+            rows.remove(at)
+            rows.append(entry)
+        }
+        function setTaskCompleted(itemId) { scene.log.push("done " + itemId) }
+        function toggleTaskSelection() {}
+    }
+
+    function rowOf(itemId) {
+        for (let i = 0; i < rows.count; ++i) {
+            if (rows.get(i).itemId === itemId) {
+                return i
+            }
+        }
+        return -1
+    }
+
+    ListModel { id: rows }
+
+    Item {
+        id: host
+        anchors.fill: parent
+        property var selectedItemId: -1
+        property bool multiSelectEnabled: false
+        function openFullEditor(task) { scene.log.push("edit " + task.itemId) }
+        function openRow(itemId) { scene.log.push("edit row " + itemId) }
+        function requestDelete(itemId) {
+            scene.log.push("delete " + itemId)
+            const at = scene.rowOf(itemId)
+            if (at >= 0) {
+                rows.remove(at)
+            }
+        }
+
+        CardListView {
+            id: list
+            width: 500; height: 300
+            reuseItems: true
+            model: rows
+            delegate: TaskDelegate {
+                width: 500
+                controller: fakeController
+                taskListRoot: host
+                onRequestExpand: itemId => host.selectedItemId = itemId
+            }
+        }
+        Button { id: other; y: 320 }
+    }
+
+    TaskShortcuts {
+        controller: fakeController
+        host: host
+        taskList: host
+    }
+
+    TestCase {
+        name: "RowFocus"
+        when: windowShown
+
+        function init() {
+            other.forceActiveFocus()
+            host.selectedItemId = -1
+            rows.clear()
+            for (let i = 1; i <= 6; ++i) {
+                rows.append({ itemId: i, summary: "Task " + i })
+            }
+            waitForRendering(list)
+            scene.log = []
+        }
+
+        function click(itemId) {
+            const row = list.itemAtIndex(rowOf(itemId))
+            mouseClick(row, row.width / 2, row.height / 2)
+            compare(scene.log, [])
+        }
+
+        // Every key takes a moment, as the list settles in between.
+        function press(keys) {
+            for (const key of keys) {
+                keyClick(key)
+                waitForRendering(list, 50)
+            }
+            return scene.log
+        }
+
+        function test_movedRow_data() {
+            return [{ tag: "first", id: 1 }, { tag: "middle", id: 3 }]
+        }
+        function test_movedRow(data) {
+            click(data.id)
+            compare(press([Qt.Key_T, Qt.Key_Delete]), ["tomorrow " + data.id, "delete " + data.id])
+        }
+
+        function test_deleteTakesOneTask() {
+            click(3)
+            press([Qt.Key_Delete, Qt.Key_Delete, Qt.Key_Delete])
+            compare(rows.count, 5)
+            compare(rowOf(3), -1)
+        }
+
+        // Reached with Tab after a click elsewhere: the keys stay with the row that had the focus.
+        function test_rowReachedByTab() {
+            click(1)
+            list.itemAtIndex(rowOf(4)).forceActiveFocus(Qt.TabFocusReason)
+            compare(press([Qt.Key_T, Qt.Key_E, Qt.Key_Delete]), ["tomorrow 4", "edit row 4", "delete 4"])
+            other.forceActiveFocus()
+            compare(press([Qt.Key_X]).slice(3), ["done 1"])
+        }
+    }
+}

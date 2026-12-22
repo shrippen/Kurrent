@@ -263,7 +263,7 @@ Item {
             verify(row.Accessible.name.includes(i18n("Overdue")), row.Accessible.name)
             keyClick(Qt.Key_Return)
             compare(host.opened, [1])
-            item.openSelectedFullEditor()
+            item.openRow(item.selectedItemId)
             compare(host.opened, [1, 1])
 
             // The keyboard stays in the list when the focused task goes.

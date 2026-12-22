@@ -342,7 +342,7 @@ Flickable {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
 
-                        ListView {
+                        CardListView {
                             id: cardList
                             anchors.fill: parent
                             clip: true
