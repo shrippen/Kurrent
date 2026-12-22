@@ -15,6 +15,10 @@ Item {
     QtObject {
         id: fakeController
         property string mainPaneMode: Design.viewModeList
+        function deleteTask(itemId) {
+            scene.log.push("delete " + itemId)
+            scene.cards = scene.cards.filter(card => card.itemId !== itemId)
+        }
         function rescheduleTask(itemId, when) {
             scene.log.push(when + " " + itemId)
             const at = scene.rowOf(itemId)
@@ -36,6 +40,7 @@ Item {
     }
 
     ListModel { id: rows }
+    property var cards: [] // the board and the Agenda get a new array with every change
 
     Item {
         id: host
@@ -65,13 +70,31 @@ Item {
             }
         }
         Button { id: other; y: 320 }
+        CardListView {
+            id: suggestions
+            anchors.fill: parent
+            visible: false
+            model: scene.cards
+            delegate: AgendaTaskRow {
+                required property var modelData
+                width: 500
+                controller: fakeController
+                task: modelData
+            }
+        }
     }
 
+    // In the Agenda the task list is not on screen.
+    Item {
+        id: hiddenList
+        visible: false
+        function requestDelete(itemId) { fakeController.deleteTask(itemId) }
+    }
     TaskShortcuts {
         id: shortcuts
         controller: fakeController
         host: host
-        taskList: host
+        taskList: suggestions.visible ? hiddenList : host
     }
 
     TestCase {
@@ -117,6 +140,16 @@ Item {
             press([Qt.Key_Delete, Qt.Key_Delete, Qt.Key_Delete])
             compare(rows.count, 5)
             compare(rowOf(3), -1)
+        }
+
+        function test_newArrayChoosesNoCard() {
+            scene.cards = [1, 2, 3, 4].map(id => ({ itemId: id, summary: "Task " + id }))
+            suggestions.visible = true
+            waitForRendering(suggestions)
+            suggestions.itemAtIndex(2).forceActiveFocus(Qt.TabFocusReason)
+            press([Qt.Key_Delete, Qt.Key_Delete, Qt.Key_X])
+            suggestions.visible = false
+            compare(scene.log, ["delete 3"])
         }
 
         // Reached with Tab after a click elsewhere: the keys stay with the row that had the focus.
