@@ -5,7 +5,6 @@ import org.kde.kirigami 2.20 as Kirigami
 import org.kde.plasma.plasmoid 2.0
 import "../cardaccess.js" as CardAccess
 import "../datetime.js" as DateTime
-import "../focus.js" as Focus
 import "../taskmeta.js" as TaskMeta
 import ".."
 import "../Kante"
@@ -157,19 +156,25 @@ Item {
         reveal = treeHidden ? 0 : 1
     }
     onTreeHiddenChanged: applyTreeHidden()
-    // A recycled row must not keep the focus for another task, nor must a button in it.
-    // A closing popup may give it back while the row waits for its next task.
-    function dropFocus() {
-        const focused = Window.activeFocusItem
-        if (focused && Focus.inside(focused, root)) { // its task is gone by now
-            focused.focus = false
+    // Without a task, until the list uses the row again: Tab and closing popups pass it.
+    property bool waiting: false
+
+    // The next task must not get the focus of the last one. Every item, not only the active one: Qt
+    // gives a check box that was off while saving its focus back.
+    function dropFocus(item) {
+        for (const child of item.children) {
+            dropFocus(child)
         }
-        focus = false
+        item.focus = false
     }
-    ListView.onPooled: dropFocus()
+    ListView.onPooled: {
+        dropFocus(root)
+        waiting = true
+    }
     // Instant reveal when the ListView recycles this delegate onto another row.
     ListView.onReused: {
-        dropFocus()
+        dropFocus(root)
+        waiting = false
         collapseAnimMs = 0
         reveal = treeHidden ? 0 : 1
         Qt.callLater(root.syncEditorGuide)
@@ -193,7 +198,7 @@ Item {
     clip: reveal < 1
     // Keep enabled until fully collapsed — disabling mid-animation makes QQC2
     // Labels pick up highlight/disabled palette (brief blue/washed text).
-    enabled: reveal > 0.02
+    enabled: reveal > 0.02 && !waiting
     opacity: {
         var base = isDragSource ? 0.45 : (task.pendingDelete ? 0.4 : (task.syncing ? 0.7 : 1.0))
         return base * reveal

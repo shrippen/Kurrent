@@ -23,10 +23,6 @@ ListView {
             const popup = !focusItem || focusItem === Window.contentItem
                     || Focus.inside(focusItem, QQC2.Overlay.overlay)
             lastCard = popup ? lastCard : null
-            // A row waiting for its next task; the next popup would come back to it.
-            if (!card && focusItem !== root && Focus.inside(focusItem, root)) {
-                Qt.callLater(refuse, focusItem)
-            }
             return
         }
         // Rows are used again. A closing popup gives the focus back to its row, which may show
@@ -41,9 +37,9 @@ ListView {
         rowFocused(lastId)
     }
 
-    function refuse(row) {
+    function refuse(card) {
         lastCard = null
-        if (Focus.inside(focusItem, row)) {
+        if (Focus.inside(focusItem, card)) {
             focusItem.focus = false
         }
     }
