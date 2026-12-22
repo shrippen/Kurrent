@@ -236,6 +236,18 @@ Item {
             compare(palette.current, palette.addRow)
         }
 
+        // A series stays open when done, so every repeat of a held x moved it on by one more.
+        function test_heldKeyActsOnce() {
+            type("call")
+            keyClick(Qt.Key_Down)
+            for (const key of [Qt.Key_X, Qt.Key_T, Qt.Key_E]) {
+                verify(palette.taskKey({ key: key, isAutoRepeat: true }), "the key is still ours")
+            }
+            compare(fake.calls, [])
+            palette.taskKey({ key: Qt.Key_X, isAutoRepeat: false })
+            compare(fake.calls, ["completed 1 true"])
+        }
+
         // "Call 18:00" is due today or tomorrow; the add row says which.
         function test_timeAloneIsNamed() {
             fake.due = new Date(2026, 11, 23, 18, 0)

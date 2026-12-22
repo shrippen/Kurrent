@@ -147,12 +147,16 @@ QQC2.Popup {
     }
 
     // x, t and e do what they do in the list; the add row has no task for them.
-    function taskKey(key) {
+    // Held down they act once: a series is open again after x, and would move on with every repeat.
+    function taskKey(event) {
         const task = rows[current]
         if (!task) {
             return false
         }
-        switch (key) {
+        if (event.isAutoRepeat && [Qt.Key_X, Qt.Key_T, Qt.Key_E].includes(event.key)) {
+            return true
+        }
+        switch (event.key) {
         case Qt.Key_X:
             controller.setTaskCompleted(task.itemId, !task.completed)
             break
@@ -273,7 +277,7 @@ QQC2.Popup {
                     event.accepted = true
                     return
                 }
-                event.accepted = root.moveKey(event.key) || root.taskKey(event.key)
+                event.accepted = root.moveKey(event.key) || root.taskKey(event)
             }
 
             QQC2.ScrollBar.vertical: ThinScrollBar {
