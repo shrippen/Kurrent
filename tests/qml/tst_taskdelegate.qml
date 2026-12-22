@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtTest
 import "../../plasmoid/io.github.shrippen.Kurrent/contents/ui/components"
+import "../../plasmoid/io.github.shrippen.Kurrent/contents/ui/cardaccess.js" as CardAccess
 
 // A task row builds its reschedule menu when it is asked for, not with the row: about 30 rows
 // are on screen, each carried a menu of five items it rarely opens.
@@ -12,8 +13,10 @@ Item {
     QtObject {
         id: fakeController
         function setTaskCompleted(itemId, completed) { scene.completed.push(itemId) }
+        function toggleTaskSelection(itemId, additive, range) { scene.toggled.push(itemId) }
     }
     property var completed: []
+    property var toggled: []
 
     QtObject {
         id: fakeList
@@ -86,12 +89,50 @@ Item {
             verify(!name.includes(i18n("Overdue")), name)
         }
 
+        function test_mouse() {
+            const s = createTemporaryObject(focusScene, scene)
+            fakeList.multiSelectEnabled = false
+            waitForRendering(s.row)
+            mouseClick(s.row, s.row.width / 2, 12)
+            compare(s.expanded, [7], "a click opens the row")
+            compare(fakeList.selectedItemId, 7)
+
+            fakeList.multiSelectEnabled = true
+            mouseClick(s.row, s.row.width / 2, 12, Qt.LeftButton, Qt.ControlModifier)
+            compare(scene.toggled, [7], "Ctrl+click selects one more")
+            compare(s.expanded, [7])
+            fakeList.multiSelectEnabled = false
+        }
+
+        // Delete took the row the focus was left in, not the one just clicked.
+        function test_clickTakesTheFocus() {
+            const s = createTemporaryObject(focusScene, scene)
+            const other = createTemporaryObject(rowScene, scene, { y: 100 })
+            waitForRendering(s.row)
+            other.forceActiveFocus()
+            mouseClick(s.row, s.row.width / 2, 12)
+            compare(CardAccess.cardOf(scene.Window.activeFocusItem), s.row)
+            verify(!frameOf(s.row).shown, "no frame after a click")
+
+            s.before.forceActiveFocus()
+            keyClick(Qt.Key_Tab)
+            verify(frameOf(s.row).shown, "a frame for the keyboard")
+        }
+
+        function frameOf(row) {
+            for (const child of row.children) {
+                if (child instanceof CardFocusFrame) {
+                    return child
+                }
+            }
+            fail("no frame")
+        }
+
         function test_keyboard() {
             const s = createTemporaryObject(focusScene, scene)
             s.before.forceActiveFocus()
             keyClick(Qt.Key_Tab)
             verify(s.row.activeFocus, "Tab reaches the row")
-            compare(fakeList.selectedItemId, 7, "the list's shortcuts act on the focused row")
 
             keyClick(Qt.Key_Return)
             compare(s.expanded, [7], "Enter does what a click does (inline)")

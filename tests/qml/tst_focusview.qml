@@ -20,6 +20,7 @@ Item {
         property string emptyKind: ""
         property var collectionModel: lists
         property bool canUndo: false
+        property string searchQuery: ""
         property string undoLabel: ""
         property int conflictItemId: -1
         property var all: []
@@ -36,7 +37,7 @@ Item {
             return [{ collectionId: 10, name: "Home" }, { collectionId: 20, name: "Work" }]
         }
         function writableProjects() { return projectChoices(-1, "all") }
-        function parseQuickAdd(text) { return { summary: text.replace(/ !high$/, "") } }
+        function parseQuickAdd(text) { return { summary: text.replace(/ !high$/, ""), hasDue: text.includes("today") } }
         function suggestQuickAdd() { return {} }
         function createTask(text, collectionId) { created.push([text, collectionId]) }
         function newTaskTarget() { return { collectionId: 10, ask: false } }
@@ -117,6 +118,29 @@ Item {
             compare(part(item, "emptyNow").text, i18n("Nothing due today"))
         }
 
+        // Without a date it lands in Someday, which would hide it.
+        function test_newTaskIsShown() {
+            const item = view()
+            item.addLine.forceActiveFocus()
+            item.addLine.text = "call today"
+            keyClick(Qt.Key_Return)
+            compare(item.openSections.someday, false)
+            item.addLine.text = "call"
+            keyClick(Qt.Key_Return)
+            compare(fake.created.length, 2)
+            compare(item.openSections.someday, true)
+        }
+
+        // KRunner's "search": the classic list has its own field, here the line takes it.
+        function test_searchFromOutside() {
+            const item = view()
+            fake.searchQuery = "milk"
+            item.focusSearch()
+            compare(item.addLine.text, "milk")
+            compare(fake.searchQuery, "")
+            verify(keys(item).includes("task:2") && !keys(item).includes("task:1"))
+        }
+
         function test_typingFiltersAndEnterAdds() {
             const item = view()
             item.focusSearch()
@@ -147,7 +171,7 @@ Item {
             keyClick(Qt.Key_Return)
             compare(fake.created, [["x", 20]])
             mouseClick(part(item, "chipAll"))
-            compare(keys(item).length, 6)
+            compare(keys(item).length, 7, "Someday is open for the new task")
         }
 
         function test_checkCompletes() {

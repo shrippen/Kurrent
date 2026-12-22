@@ -5,6 +5,7 @@
 #include "akonadiloader.h"
 #include "akonadiutil.h"
 #include "boardlogic.h"
+#include "focusorder.h"
 #include "kurrentlogging.h"
 #ifdef KURRENT_WITH_DEMO
 #include "demodata.h"
@@ -15,6 +16,7 @@
 #include "taskcalendar.h"
 #include "taskentry.h"
 #include "tasklogic.h"
+#include "taskpalette.h"
 
 #include <Akonadi/Collection>
 
@@ -252,7 +254,7 @@ void TaskController::createReminders()
     m_reminders = new TaskReminders(m_shared,
         {[this] { return m_akonadiAvailable; },
          [this](qint64 itemId, const QString &preset) { snoozeTask(itemId, preset); },
-         [this] { return m_session && s_sessionServices == SessionServices::On; },
+         [this] { return m_session && s_sessionServices == SessionServices::On && !smokeTest(); },
          [] { broadcastDbusShow(); }}, this);
     connect(m_reminders, &TaskReminders::enabledChanged, this, &TaskController::notificationsEnabledChanged);
     connect(m_reminders, &TaskReminders::defaultMinutesChanged, this, &TaskController::defaultReminderMinutesChanged);
@@ -1366,6 +1368,16 @@ QVariantMap TaskController::taskSnapshotById(qint64 itemId) const
         return {};
     }
     return taskEntryToVariantMap(makeTaskEntry(*it, 0, false));
+}
+
+QVariantMap TaskController::paletteMatches(const QString &title) const
+{
+    const TaskPalette::Result found = TaskPalette::search(TaskLogic::openTasks(snapshotAllTasks(), QString()), title);
+    QVariantList tasks;
+    for (const TaskEntry &task : found.tasks) {
+        tasks.append(TaskEntries::toMap(task));
+    }
+    return {{QStringLiteral("exists"), found.exists}, {QStringLiteral("tasks"), tasks}};
 }
 
 QVariantList TaskController::childTasks(const QString &uid) const
@@ -2573,6 +2585,16 @@ void TaskController::storeSetting(const QString &key, const QVariant &value)
     persist(key, value);
 }
 
+QString TaskController::updateMemory() const
+{
+    return SharedSettings::instance()->updateMemory();
+}
+
+void TaskController::storeUpdateMemory(const QString &memory)
+{
+    SharedSettings::instance()->setUpdateMemory(memory);
+}
+
 void TaskController::refresh()
 {
     if (m_demo) {
@@ -2690,8 +2712,10 @@ void TaskController::submitCreate(const Akonadi::Item &jobItem, const Akonadi::C
 
 QVariantMap TaskController::parseQuickAdd(const QString &text, const QString &uiLanguage, const QVariantList &projects) const
 {
-    return quickAddToVariant(TaskLogic::parseQuickAdd(text, QDate::currentDate(), QTime::currentTime(),
-                                                      quickAddContext(uiLanguage, projects)));
+    TaskLogic::QuickAdd parsed = TaskLogic::parseQuickAdd(text, QDate::currentDate(), QTime::currentTime(),
+                                                          quickAddContext(uiLanguage, projects));
+    TaskLogic::giveSeriesADay(parsed, m_defaultDueMode, QDate::currentDate());
+    return TaskEntries::toMap(parsed);
 }
 
 QVariantMap TaskController::suggestQuickAdd(const QString &text, int cursor, const QString &uiLanguage, const QVariantList &projects) const
@@ -2719,13 +2743,13 @@ TaskLogic::QuickAddContext TaskController::quickAddContext(const QString &uiLang
 {
     TaskLogic::QuickAddContext ctx;
     ctx.uiLanguage = uiLanguage.isEmpty() ? QLocale::system().name() : uiLanguage;
+    ctx.shortDate = QLocale::system().dateFormat(QLocale::ShortFormat);
     ctx.labels = m_availableLabels;
     if (!projects.isEmpty()) {
         for (const QVariant &v : projects) {
             const QVariantMap m = v.toMap();
-            TaskLogic::QuickAddProject p;
-            p.id = m.value(QStringLiteral("collectionId")).toLongLong();
-            p.name = m.value(QStringLiteral("name")).toString();
+            const TaskLogic::QuickAddProject p{m.value(QStringLiteral("collectionId")).toLongLong(),
+                                               m.value(QStringLiteral("name")).toString()};
             if (p.id > 0 && !p.name.isEmpty()) {
                 ctx.projects.append(p);
             }
@@ -2742,31 +2766,6 @@ TaskLogic::QuickAddContext TaskController::quickAddContext(const QString &uiLang
         ctx.projects.append(p);
     }
     return ctx;
-}
-
-QVariantMap TaskController::quickAddToVariant(const TaskLogic::QuickAdd &parsed) const
-{
-    QVariantMap out;
-    out.insert(QStringLiteral("summary"), parsed.summary);
-    out.insert(QStringLiteral("hasDue"), parsed.hasDue);
-    out.insert(QStringLiteral("hasDate"), parsed.hasDate);
-    out.insert(QStringLiteral("allDay"), parsed.allDay);
-    out.insert(QStringLiteral("due"), parsed.due);
-    out.insert(QStringLiteral("recurrence"), parsed.recurrence);
-    out.insert(QStringLiteral("priority"), parsed.priority);
-    out.insert(QStringLiteral("labels"), parsed.labels);
-    out.insert(QStringLiteral("collectionId"), parsed.collectionId);
-    QVariantList spans;
-    for (const TaskLogic::QuickAddSpan &span : parsed.spans) {
-        QVariantMap m;
-        m.insert(QStringLiteral("start"), span.start);
-        m.insert(QStringLiteral("length"), span.length);
-        m.insert(QStringLiteral("kind"), span.kind);
-        m.insert(QStringLiteral("value"), span.value);
-        spans.append(m);
-    }
-    out.insert(QStringLiteral("spans"), spans);
-    return out;
 }
 
 void TaskController::rescheduleTask(qint64 itemId, const QString &preset)

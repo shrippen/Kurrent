@@ -20,6 +20,7 @@ cmake -S "${ROOT}" -B "${BUILD}" \
     -DCMAKE_SKIP_INSTALL_RPATH=ON \
     -DKDE_INSTALL_USE_QT_SYS_PATHS=OFF \
     -DKURRENT_DEV_BUILD=OFF \
+    -DKURRENT_UPDATE_CHECK=ON \
     -DBUILD_TESTING=OFF
 
 cmake --build "${BUILD}" --parallel "$(nproc)"

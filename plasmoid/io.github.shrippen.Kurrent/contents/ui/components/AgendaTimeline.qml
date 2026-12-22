@@ -337,11 +337,15 @@ Item {
             }
             TapHandler {
                 enabled: block.isTask && !grid.interactionsSuspended
-                onTapped: grid.blockClicked(block.modelData)
+                onTapped: {
+                    focusFrame.click()
+                    grid.blockClicked(block.modelData)
+                }
                 onDoubleTapped: block.openEditor()
             }
 
             // Appointments are read from their label; only task blocks take the keyboard.
+            readonly property var task: isTask ? modelData : null // for CardAccess.cardOf
             readonly property bool interactionsSuspended: grid.interactionsSuspended
             activeFocusOnTab: isTask && (!interactionsSuspended || activeFocus) // Qt refuses false while focused
             Accessible.role: isTask ? Accessible.Button : Accessible.NoRole
@@ -350,7 +354,7 @@ Item {
             Accessible.onPressAction: activate()
             Keys.onReturnPressed: function(event) { CardAccess.enter(block, event) }
             Keys.onEnterPressed: function(event) { CardAccess.enter(block, event) }
-            CardFocusFrame {}
+            CardFocusFrame { id: focusFrame }
 
             AgendaTaskDrag {
                 task: block.modelData

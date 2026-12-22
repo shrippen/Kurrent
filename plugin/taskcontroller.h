@@ -316,6 +316,7 @@ public:
     Q_INVOKABLE QVariantMap taskRowSnapshot(int row) const;
     // Inspector: current state of one task by item id (empty if unknown / being deleted).
     Q_INVOKABLE QVariantMap taskSnapshotById(qint64 itemId) const;
+    Q_INVOKABLE QVariantMap paletteMatches(const QString &title) const; // palette: `tasks`, `exists`
     // Inspector: direct subtasks (RELATED-TO == uid), sorted by summary.
     Q_INVOKABLE QVariantList childTasks(const QString &uid) const;
     Q_INVOKABLE void moveTaskToKanbanColumn(qint64 itemId, const QString &columnKey);
@@ -478,6 +479,9 @@ public:
     Q_INVOKABLE void selectMatrixHorizon(int periods);
     /** Persist a plain preference (e.g. "planShowUndated", "sidebarWidthUnits"). */
     Q_INVOKABLE void storeSetting(const QString &key, const QVariant &value);
+    /** What the update check remembers: no setting, so "Apply" cannot bring an old state back. */
+    Q_INVOKABLE QString updateMemory() const;
+    Q_INVOKABLE void storeUpdateMemory(const QString &memory);
     Q_INVOKABLE void refresh();
     Q_INVOKABLE void syncNow();
     Q_INVOKABLE void createTask(const QString &summary, qint64 collectionId);
@@ -656,7 +660,6 @@ private:
     bool isProjectHidden(qint64 collectionId) const;
     const TaskLogic::SmartViewDef *smartViewFor(const QString &viewId) const;
     TaskLogic::QuickAddContext quickAddContext(const QString &uiLanguage, const QVariantList &projects) const;
-    QVariantMap quickAddToVariant(const TaskLogic::QuickAdd &parsed) const;
     void updateEmptyKind();
     void applyUndoRecord(const TaskLogic::UndoRecord &record);
     bool undoNonEdit(const TaskLogic::UndoRecord &record);

@@ -137,6 +137,14 @@ Item {
         openSections = next
     }
 
+    // A task without a date goes to Someday: open it, or nothing seems to happen.
+    function showNew(text) {
+        const parsed = controller.parseQuickAdd(text, Qt.locale().name, quickAdd.writableProjects)
+        if (!openSections.someday && !(parsed && parsed.hasDue)) {
+            toggleSection("someday")
+        }
+    }
+
     function emptyText() {
         const kind = tasks.length === 0 && controller ? controller.emptyKind : ""
         if (kind === "loading") {
@@ -153,6 +161,11 @@ Item {
 
     // The names the classic list has, for the widget's shortcuts.
     function focusSearch() {
+        // KRunner and D-Bus leave the words for the search field, which is this line here.
+        if (controller.searchQuery) {
+            quickAdd.text = controller.searchQuery
+            controller.searchQuery = ""
+        }
         quickAdd.forceActiveFocus()
     }
 
@@ -192,7 +205,12 @@ Item {
             backendVersion: view.plasmoidRoot ? view.plasmoidRoot.backendVersion : ""
         }
 
-        ConflictMessage {
+        ConflictBanner {
+            Layout.fillWidth: true
+            controller: view.controller
+        }
+
+        UpdateHintLoader {
             Layout.fillWidth: true
             controller: view.controller
         }
@@ -212,6 +230,7 @@ Item {
                 placeholderText: i18n("Add a task…  tomorrow 18:00 !high #tag @project")
                 // Esc empties the line; an empty line leaves it to the panel popup.
                 takesEscape: text.length > 0
+                onCreated: text => view.showNew(text)
                 onEscaped: Qt.callLater(() => quickAdd.text = "")
             }
             KanteToolButton {

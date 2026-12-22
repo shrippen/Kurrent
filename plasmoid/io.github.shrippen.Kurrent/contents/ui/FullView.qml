@@ -56,7 +56,7 @@ Item {
     // as the pane is wide enough for list + inspector. Double click still opens the full editor.
     property var inspectedItemId: -1
     readonly property int inspectorWidth: Kirigami.Units.gridUnit * 17
-    readonly property bool inspectorActive: KurrentUi.Design.showInspector && !compactLayout
+    readonly property bool inspectorActive: KurrentUi.Design.showInspector && !compactLayout && !focusActive
             && mainPane.width >= inspectorWidth + Kirigami.Units.gridUnit * 24
     onInspectorActiveChanged: {
         if (!inspectorActive) {
@@ -189,6 +189,7 @@ Item {
         sequence: "Ctrl+N"
         onActivated: taskListItem.focusNewTask()
     }
+    Shortcut { sequence: "Ctrl+K"; enabled: !taskFullEditor.visible; onActivated: taskPalette.open() }
     // 1-5 pick the everyday views; the Focus layout has none.
     Instantiator {
         model: ["inbox", "today", "overdue", "tomorrow", "scheduled"]
@@ -200,25 +201,11 @@ Item {
             onActivated: controller.currentView = modelData
         }
     }
-    Shortcut {
-        sequence: "E"
-        enabled: taskListItem.selectedItemId >= 0
-        onActivated: taskListItem.openSelectedFullEditor()
-    }
-    Shortcut {
-        sequence: "X"
-        enabled: taskListItem.selectedItemId >= 0
-        onActivated: controller.setTaskCompleted(taskListItem.selectedItemId, true)
-    }
-    Shortcut {
-        sequence: "T"
-        enabled: taskListItem.selectedItemId >= 0
-        onActivated: controller.rescheduleTask(taskListItem.selectedItemId, "tomorrow")
-    }
-    Shortcut {
-        sequence: StandardKey.Delete
-        enabled: taskListItem.selectedItemId >= 0
-        onActivated: taskListItem.requestDelete(taskListItem.selectedItemId)
+    TaskShortcuts {
+        controller: fullRoot.controller
+        host: fullRoot
+        taskList: fullRoot.taskListItem
+        suspended: taskFullEditor.visible || taskPalette.visible
     }
 
     function computeDragProxyGap(cursorSize, shape) {
@@ -1690,7 +1677,12 @@ Item {
                 onShowOverdue: fullRoot.pickView("overdue")
             }
 
-            ConflictMessage {
+            ConflictBanner {
+                Layout.fillWidth: true
+                controller: fullRoot.controller
+            }
+
+            UpdateHintLoader {
                 Layout.fillWidth: true
                 controller: fullRoot.controller
             }
@@ -2033,6 +2025,14 @@ Item {
                 }
             }
         }
+    }
+
+    // Modal: the single-letter shortcuts above stay quiet while it is open.
+    TaskPalette {
+        id: taskPalette
+        host: fullRoot
+        controller: fullRoot.controller
+        hiddenProjects: Plasmoid.configuration.hiddenProjects || ""
     }
 
     TaskEditorSheet {

@@ -6,10 +6,13 @@
 
 #### New
 - The inspector beside the list also shows a task's meeting link with "Open / Join", its assignees and "Open map".
-- Task rows and cards in the list, the board and the Agenda can be reached with Tab and opened with Enter, and a screen reader reads their title, due date, state and priority.
-- Quick Add understands written dates: "in 3 days", "in 2 weeks", "12/24" or "24.12.", in the order your language writes them. A tooltip at the field names the day before you press Enter; in doubt ("Version 2.1") the number stays in the title.
+- Task rows and cards in the list, the board and the Agenda (day and week) can be reached with Tab and opened with Enter, and a screen reader reads their title, due date, state and priority. E, X, T and Delete act on the card the keyboard is on or you clicked last; in the Agenda T stays the day view.
+- Quick Add understands written dates: "in 3 days", "in 2 weeks", "12/24" or "24.12.", in the order your system writes dates. A tooltip at the field names the day before you press Enter; in doubt ("Version 2.1") the number stays in the title.
 - Quick Add understands repetitions: "every day", "every Monday", "every month", "every year". The editor shows them under "Repeat". What has no such rule ("every 2 weeks", "every Monday until …") stays in the title.
 - Once a day, after 8:00 or the hour you choose, a notification says how many tasks are due today and overdue. Settings → Notifications → "Morning summary" switches it off; quiet hours and events delay it.
+- The widget from the release tarball says when a newer release exists. It fetches a small file at most once a day, sends nothing about you, and can be switched off under General; widgets from the KDE Store, from distributions and from source never ask.
+- Command palette: Ctrl+K opens one field in every view that adds a task and finds open ones while you type. It shows what Quick Add recognised and says when the task already exists; j/k, x, t, e and Enter act on the results.
+- Layout "Focus": one column instead of the sidebar and the views, with a line that adds and searches, your projects as chips and the sections Now, Soon and Someday. Choose it under General → Layout; Classic stays the default and looks as before.
 
 #### Improved
 - The terminal program and the entries in KRunner now speak your language instead of English only.
@@ -19,15 +22,19 @@
 - The dialog for a task changed in two places at once was in English only and wrote dates in English form. It now speaks your language, dates included.
 - The panel tooltip ("3 due today") and the bar for several selected tasks were in English in every language.
 - Terminal program: Chinese, Japanese and Korean characters counted as one column instead of two, so long titles broke the lines.
+- With several widgets, or right after start, shared settings could fall back to their defaults; a switched-off option could come back on.
 
 ### Deutsch
 
 #### Neu
 - Der Inspektor neben der Liste zeigt auch den Meeting-Link einer Aufgabe mit „Öffnen / Beitreten“, die Zuständigen und „Karte öffnen“.
-- Aufgabenzeilen und Karten in Liste, Board und Agenda sind mit Tab erreichbar und öffnen sich mit Enter; ein Screenreader liest Titel, Fälligkeit, Zustand und Priorität vor.
-- Die Schnelleingabe versteht geschriebene Daten: „in 3 Tagen“, „in 2 Wochen“, „24.12.“, so wie deine Sprache sie schreibt. Ein Tooltip am Feld nennt den Tag, bevor du Enter drückst; im Zweifel („Version 2.1“) bleibt die Zahl im Titel.
-- Die Schnelleingabe versteht Wiederholungen: „jeden Tag“, „jeden Montag“, „jeden Monat“, „jedes Jahr“. Der Editor zeigt sie unter „Wiederholen“. Was keine solche Regel ist („alle 2 Wochen“, „jeden Montag bis …“), bleibt im Titel.
+- Aufgabenzeilen und Karten in Liste, Board und Agenda (Tag und Woche) sind mit Tab erreichbar und öffnen sich mit Enter; ein Screenreader liest Titel, Fälligkeit, Zustand und Priorität vor. E, X, T und Entf treffen die Karte, auf der die Tastatur steht oder die du zuletzt angeklickt hast; in der Agenda bleibt T die Tagesansicht.
+- Die Schnelleingabe versteht geschriebene Daten: „in 3 Tagen“, „in 2 Wochen“, „24.12.“, so wie dein System Daten schreibt. Ein Tooltip am Feld nennt den Tag, bevor du Enter drückst; im Zweifel („Version 2.1“) bleibt die Zahl im Titel.
+- Die Schnelleingabe versteht Wiederholungen: „jeden Tag“, „jeden Montag“, „jeden Monat“, „jedes Jahr“. Der Editor zeigt sie unter „Wiederholung“. Was keine solche Regel ist („alle 2 Wochen“, „jeden Montag bis …“), bleibt im Titel.
 - Einmal am Tag, ab 8:00 oder der Uhrzeit deiner Wahl, sagt eine Benachrichtigung, wie viele Aufgaben heute fällig und wie viele überfällig sind. Einstellungen → Benachrichtigungen → „Morgen-Zusammenfassung“ schaltet sie ab; Ruhezeiten und Termine verschieben sie.
+- Das Widget aus dem Release-Paket meldet, wenn es eine neuere Version gibt. Es ruft dazu höchstens einmal am Tag eine kleine Datei ab, sendet nichts über dich und lässt sich unter „Allgemein“ abschalten; Widgets aus dem KDE Store, aus Distributionen und aus dem Quelltext fragen nie.
+- Befehlspalette: Strg+K öffnet in jeder Ansicht ein Feld, das eine Aufgabe anlegt und beim Tippen offene findet. Es zeigt, was die Schnelleingabe erkannt hat, und sagt, wenn es die Aufgabe schon gibt; j/k, x, t, e und Enter wirken auf die Treffer.
+- Aufbau „Fokus“: eine Spalte statt Seitenleiste und Ansichten, mit einer Zeile zum Anlegen und Suchen, deinen Projekten als Chips und den Abschnitten Jetzt, Bald und Irgendwann. Wählbar unter Allgemein → Aufbau; Klassisch bleibt Standard und sieht aus wie bisher.
 
 #### Verbessert
 - Das Terminalprogramm und die Einträge in KRunner sprechen jetzt deine Sprache statt nur Englisch.
@@ -37,6 +44,7 @@
 - Der Dialog für eine gleichzeitig an zwei Stellen geänderte Aufgabe war nur englisch und schrieb Daten in englischer Form. Er spricht jetzt deine Sprache, auch bei Datumsangaben.
 - Der Tooltip in der Leiste („3 heute fällig“) und die Leiste für mehrere ausgewählte Aufgaben waren in jeder Sprache englisch.
 - Terminalprogramm: Chinesische, japanische und koreanische Zeichen zählten als eine Spalte statt als zwei, lange Titel brachen darum die Zeilen um.
+- Bei mehreren Widgets oder kurz nach dem Start konnten gemeinsame Einstellungen auf den Standard zurückfallen; Abgeschaltetes konnte wieder an sein.
 
 ## [0.9.0] — 2026-11-19
 

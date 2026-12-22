@@ -155,6 +155,9 @@ msgstr "添加标签“%1”"
 msgid "Add location"
 msgstr "添加地点"
 
+msgid "Add or find a task…"
+msgstr "添加或查找任务…"
+
 msgid "Add or search tasks in Kurrent"
 msgstr "在 Kurrent 中添加或搜索任务"
 
@@ -166,6 +169,9 @@ msgstr "为这一天添加任务"
 
 msgid "Add task “%1”"
 msgstr "添加任务“%1”"
+
+msgid "Add: %1"
+msgstr "添加：%1"
 
 msgid "Advanced"
 msgstr "高级"
@@ -202,6 +208,9 @@ msgstr "全部移到今天"
 
 msgid "All views"
 msgstr "所有视图"
+
+msgid "Already exists"
+msgstr "已存在"
 
 msgid "Already has no priority"
 msgstr "已无优先级"
@@ -347,6 +356,9 @@ msgstr "类别"
 msgid "Check again"
 msgstr "重新检查"
 
+msgid "Check for a newer release"
+msgstr "检查新版本"
+
 msgid "Checkmark"
 msgstr "勾号"
 
@@ -367,6 +379,9 @@ msgstr "选择此智能视图的外观和任务排序方式。"
 
 msgid "Choose which Akonadi event calendars block reminders. Disabled entries are ignored when checking for ongoing events."
 msgstr "选择哪些 Akonadi 事件日历会阻止提醒。检查进行中的事件时会忽略已禁用的条目。"
+
+msgid "Classic"
+msgstr "经典"
 
 msgid "Classification"
 msgstr "分类"
@@ -602,6 +617,9 @@ msgstr "完成"
 msgid "Dot"
 msgstr "圆点"
 
+msgid "Down: results · Enter: apply · Esc: close"
+msgstr "↓：结果 · Enter：应用 · Esc：关闭"
+
 msgid "Drag to change the end"
 msgstr "拖动以更改结束时间"
 
@@ -686,6 +704,9 @@ msgstr "晚上"
 msgid "Everything else — surfaces, text, selection, buttons — comes from your Plasma colour scheme."
 msgstr "其余一切（界面、文字、选中、按钮）都来自你的 Plasma 配色方案。"
 
+msgid "Everything in view"
+msgstr "一览全部"
+
 msgid "Exclude collapsed subtasks from counts"
 msgstr "计数时排除已折叠的子任务"
 
@@ -703,6 +724,9 @@ msgstr "无法加载任务。"
 
 msgid "Fetch, monitor and collection details"
 msgstr "获取、监视与集合详情"
+
+msgid "Fetches https://shrippen.github.io/versions.json once a day, without parameters or cookies."
+msgstr "每天获取一次 https://shrippen.github.io/versions.json，不带参数或 Cookie。"
 
 msgid "Few"
 msgstr "少"
@@ -742,6 +766,9 @@ msgstr "可放入 %1–%2"
 
 msgid "Flag"
 msgstr "旗帜"
+
+msgid "Focus"
+msgstr "专注"
 
 msgid "Fold"
 msgstr "折叠"
@@ -823,6 +850,9 @@ msgstr "家"
 
 msgid "Hours a day holds in the week view: appointments plus estimated task time beyond it mark the day as full."
 msgstr "周视图中一天可容纳的时长：日程与任务预计用时超过它时，该天标记为已满。"
+
+msgid "How do you work?"
+msgstr "你习惯怎样工作？"
 
 msgid "How tasks are ordered in this view. Leave at Default to use Priority → Due → Title."
 msgstr "此视图中任务的排序方式。“默认”按 优先级 → 截止 → 标题 排序。"
@@ -922,6 +952,9 @@ msgstr "标签是 Akonadi 中的任务类别。隐藏的标签仍保留在任务
 
 msgid "Later"
 msgstr "更晚"
+
+msgid "Layout"
+msgstr "布局"
 
 msgid "Leaking tap in the kitchen, ask for Thursday morning."
 msgstr "厨房水龙头漏水，约周四上午。"
@@ -1061,8 +1094,8 @@ msgstr "名称："
 msgid "Needs action"
 msgstr "需要处理"
 
-msgid "Neither Merkuro nor KOrganizer is installed; install one of them first."
-msgstr "Merkuro 和 KOrganizer 均未安装；请先安装其中一个。"
+msgid "Neither Merkuro nor KOrganizer was found; install one of them first."
+msgstr "未找到 Merkuro 或 KOrganizer；请先安装其中一个。"
 
 msgid "New"
 msgstr "重新输入"
@@ -1249,6 +1282,9 @@ msgstr "仅显示符合所有已启用规则的任务。筛选保持“任意”
 
 msgid "Only the custom column"
 msgstr "仅自定义列"
+
+msgid "Only what is due now"
+msgstr "只看当前要做的"
 
 msgid "Only with Shift or Ctrl held"
 msgstr "仅在按住 Shift 或 Ctrl 时"
@@ -1490,6 +1526,9 @@ msgstr "相对日期（今天、明天）"
 msgid "Release"
 msgstr "发布"
 
+msgid "Release notes"
+msgstr "发行说明"
+
 msgid "Reload"
 msgstr "重新加载"
 
@@ -1540,6 +1579,9 @@ msgstr "重新打开"
 
 msgid "Repeat"
 msgstr "重复"
+
+msgid "Reschedule"
+msgstr "改期"
 
 msgid "Reset this page"
 msgstr "重置此页"
@@ -1657,6 +1699,9 @@ msgstr "设置保密性“%1”"
 
 msgid "Set status “%1”"
 msgstr "设置状态“%1”"
+
+msgid "Settings"
+msgstr "设置"
 
 msgid "Show All"
 msgstr "全部显示"
@@ -1937,6 +1982,9 @@ msgstr "重试"
 msgid "Tu"
 msgstr "二"
 
+msgid "Type to add a task or find one"
+msgstr "输入以添加或查找任务"
+
 msgid "Undo"
 msgstr "撤销"
 
@@ -1982,6 +2030,9 @@ msgstr "看板以标签为列时，“无标签”视图不适用。"
 msgid "Unscheduled"
 msgstr "未安排"
 
+msgid "Updates"
+msgstr "更新"
+
 msgid "Use a specific project"
 msgstr "使用指定项目"
 
@@ -1996,6 +2047,9 @@ msgstr "详细日志"
 
 msgid "Version"
 msgstr "版本"
+
+msgid "Version %1 is available."
+msgstr "版本 %1 已可用。"
 
 msgid "View mode"
 msgstr "视图模式"
@@ -2089,6 +2143,9 @@ msgstr "空闲 %1–%2 · %3"
 
 msgid "high priority"
 msgstr "高优先级"
+
+msgid "j/k: move · x: complete · t: tomorrow · e: edit · /: field"
+msgstr "j/k：移动 · x：完成 · t：明天 · e：编辑 · /：输入框"
 
 msgid "overdue"
 msgstr "已逾期"

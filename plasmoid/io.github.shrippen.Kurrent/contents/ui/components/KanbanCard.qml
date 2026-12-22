@@ -146,7 +146,10 @@ Kirigami.AbstractCard {
     }
     TapHandler {
         enabled: !root.interactionsSuspended
-        onTapped: root.activate(tapCount)
+        onTapped: {
+            focusFrame.click()
+            root.activate(tapCount)
+        }
     }
 
     activeFocusOnTab: !interactionsSuspended || activeFocus // Qt refuses false while focused
@@ -156,7 +159,7 @@ Kirigami.AbstractCard {
     Accessible.onPressAction: activate(1)
     Keys.onReturnPressed: function(event) { CardAccess.enter(root, event) }
     Keys.onEnterPressed: function(event) { CardAccess.enter(root, event) }
-    CardFocusFrame { shown: root.visualFocus }
+    CardFocusFrame { id: focusFrame }
 
     readonly property bool inspectorOn: !!(dragHost && dragHost.inspectorActive)
     readonly property bool inspected: inspectorOn && task && dragHost.inspectedItemId === task.itemId

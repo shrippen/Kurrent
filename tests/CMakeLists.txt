@@ -14,6 +14,7 @@ add_executable(kurrent-tasklogic-test
     ${CMAKE_SOURCE_DIR}/plugin/quickdates.cpp
     ${CMAKE_SOURCE_DIR}/plugin/quickmatch.cpp
     ${CMAKE_SOURCE_DIR}/plugin/quickrepeat.cpp
+    ${CMAKE_SOURCE_DIR}/plugin/quicksuggest.cpp
 )
 target_include_directories(kurrent-tasklogic-test PRIVATE ${CMAKE_SOURCE_DIR}/plugin)
 target_link_libraries(kurrent-tasklogic-test PRIVATE Qt6::Core Qt6::Gui Qt6::Test)
@@ -26,6 +27,7 @@ add_executable(kurrent-quickadd-test
     ${CMAKE_SOURCE_DIR}/plugin/quickdates.cpp
     ${CMAKE_SOURCE_DIR}/plugin/quickmatch.cpp
     ${CMAKE_SOURCE_DIR}/plugin/quickrepeat.cpp
+    ${CMAKE_SOURCE_DIR}/plugin/quicksuggest.cpp
 )
 target_include_directories(kurrent-quickadd-test PRIVATE ${CMAKE_SOURCE_DIR}/plugin)
 target_link_libraries(kurrent-quickadd-test PRIVATE Qt6::Core Qt6::Gui Qt6::Test)
@@ -39,6 +41,7 @@ add_executable(kurrent-quickrepeat-test
     ${CMAKE_SOURCE_DIR}/plugin/quickdates.cpp
     ${CMAKE_SOURCE_DIR}/plugin/quickmatch.cpp
     ${CMAKE_SOURCE_DIR}/plugin/quickrepeat.cpp
+    ${CMAKE_SOURCE_DIR}/plugin/quicksuggest.cpp
 )
 target_include_directories(kurrent-quickrepeat-test PRIVATE ${CMAKE_SOURCE_DIR}/plugin)
 target_link_libraries(kurrent-quickrepeat-test PRIVATE Qt6::Core Qt6::Gui Qt6::Test KF6::CalendarCore KF6::I18n)
@@ -54,6 +57,7 @@ add_executable(kurrent-boardlogic-test
     ${CMAKE_SOURCE_DIR}/plugin/quickdates.cpp
     ${CMAKE_SOURCE_DIR}/plugin/quickmatch.cpp
     ${CMAKE_SOURCE_DIR}/plugin/quickrepeat.cpp
+    ${CMAKE_SOURCE_DIR}/plugin/quicksuggest.cpp
 )
 target_include_directories(kurrent-boardlogic-test PRIVATE ${CMAKE_SOURCE_DIR}/plugin)
 target_link_libraries(kurrent-boardlogic-test PRIVATE Qt6::Core Qt6::Gui Qt6::Test KF6::CalendarCore KF6::I18n)
@@ -68,6 +72,7 @@ add_executable(kurrent-agendalogic-test
     ${CMAKE_SOURCE_DIR}/plugin/quickdates.cpp
     ${CMAKE_SOURCE_DIR}/plugin/quickmatch.cpp
     ${CMAKE_SOURCE_DIR}/plugin/quickrepeat.cpp
+    ${CMAKE_SOURCE_DIR}/plugin/quicksuggest.cpp
 )
 target_include_directories(kurrent-agendalogic-test PRIVATE ${CMAKE_SOURCE_DIR}/plugin)
 target_link_libraries(kurrent-agendalogic-test PRIVATE Qt6::Core Qt6::Gui Qt6::Test)
@@ -82,10 +87,21 @@ add_executable(kurrent-focusorder-test
     ${CMAKE_SOURCE_DIR}/plugin/quickdates.cpp
     ${CMAKE_SOURCE_DIR}/plugin/quickmatch.cpp
     ${CMAKE_SOURCE_DIR}/plugin/quickrepeat.cpp
+    ${CMAKE_SOURCE_DIR}/plugin/quicksuggest.cpp
 )
 target_include_directories(kurrent-focusorder-test PRIVATE ${CMAKE_SOURCE_DIR}/plugin)
 target_link_libraries(kurrent-focusorder-test PRIVATE Qt6::Core Qt6::Gui Qt6::Test)
 add_test(NAME kurrent-focusorder COMMAND kurrent-focusorder-test)
+
+add_executable(kurrent-taskpalette-test
+    taskpalette_test.cpp
+    ${CMAKE_SOURCE_DIR}/plugin/taskpalette.cpp
+    ${CMAKE_SOURCE_DIR}/plugin/taskpalette.h
+    ${CMAKE_SOURCE_DIR}/plugin/quickmatch.cpp
+)
+target_include_directories(kurrent-taskpalette-test PRIVATE ${CMAKE_SOURCE_DIR}/plugin)
+target_link_libraries(kurrent-taskpalette-test PRIVATE Qt6::Core Qt6::Gui Qt6::Test)
+add_test(NAME kurrent-taskpalette COMMAND kurrent-taskpalette-test)
 
 add_executable(kurrent-sharedsettings-test
     sharedsettings_test.cpp
@@ -114,6 +130,7 @@ add_executable(kurrent-models-test
     ${CMAKE_SOURCE_DIR}/plugin/quickdates.cpp
     ${CMAKE_SOURCE_DIR}/plugin/quickmatch.cpp
     ${CMAKE_SOURCE_DIR}/plugin/quickrepeat.cpp
+    ${CMAKE_SOURCE_DIR}/plugin/quicksuggest.cpp
 )
 target_include_directories(kurrent-models-test PRIVATE ${CMAKE_SOURCE_DIR}/plugin)
 target_link_libraries(kurrent-models-test PRIVATE
@@ -211,6 +228,7 @@ set(KURRENT_CONTROLLER_TEST_SOURCES
     ${CMAKE_SOURCE_DIR}/plugin/sessionhooks.cpp
     ${CMAKE_SOURCE_DIR}/plugin/taskagenda.cpp
     ${CMAKE_SOURCE_DIR}/plugin/taskentry.cpp
+    ${CMAKE_SOURCE_DIR}/plugin/taskpalette.cpp
     ${CMAKE_SOURCE_DIR}/plugin/focusorder.cpp
     ${CMAKE_SOURCE_DIR}/plugin/taskreminders.cpp
     ${CMAKE_SOURCE_DIR}/plugin/digest.cpp
@@ -226,6 +244,7 @@ set(KURRENT_CONTROLLER_TEST_SOURCES
     ${CMAKE_SOURCE_DIR}/plugin/quickdates.cpp
     ${CMAKE_SOURCE_DIR}/plugin/quickmatch.cpp
     ${CMAKE_SOURCE_DIR}/plugin/quickrepeat.cpp
+    ${CMAKE_SOURCE_DIR}/plugin/quicksuggest.cpp
     ${CMAKE_SOURCE_DIR}/plugin/taskcalendar.cpp
     ${CMAKE_SOURCE_DIR}/plugin/tasklistmodel.cpp
     ${CMAKE_SOURCE_DIR}/plugin/collectionlistmodel.cpp
@@ -274,6 +293,9 @@ add_test(NAME kurrent-taskcontroller-store COMMAND kurrent-taskcontroller-store-
 add_test(NAME kurrent-devbuild-marker
     COMMAND ${CMAKE_COMMAND} -DMARKER=${CMAKE_BINARY_DIR}/DevBuildMarker.qml
             -DEXPECTED=${_kurrent_expect_dev_qml} -P ${CMAKE_CURRENT_SOURCE_DIR}/check_devbuild_marker.cmake)
+add_test(NAME kurrent-update-flag
+    COMMAND ${CMAKE_COMMAND} -DROOT=${CMAKE_SOURCE_DIR} -DMARKER=${CMAKE_BINARY_DIR}/DevBuildMarker.qml
+            -DEXPECTED=${KURRENT_UPDATE_CHECK_BOOL} -P ${CMAKE_CURRENT_SOURCE_DIR}/check_update_flag.cmake)
 set_tests_properties(kurrent-taskcontroller-store PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
 )
@@ -470,6 +492,7 @@ if(KURRENT_BUILD_BENCH)
         ${CMAKE_SOURCE_DIR}/plugin/sessionhooks.cpp
         ${CMAKE_SOURCE_DIR}/plugin/taskagenda.cpp
         ${CMAKE_SOURCE_DIR}/plugin/taskentry.cpp
+        ${CMAKE_SOURCE_DIR}/plugin/taskpalette.cpp
         ${CMAKE_SOURCE_DIR}/plugin/focusorder.cpp
         ${CMAKE_SOURCE_DIR}/plugin/taskreminders.cpp
         ${CMAKE_SOURCE_DIR}/plugin/digest.cpp
@@ -485,6 +508,7 @@ if(KURRENT_BUILD_BENCH)
         ${CMAKE_SOURCE_DIR}/plugin/quickdates.cpp
         ${CMAKE_SOURCE_DIR}/plugin/quickmatch.cpp
         ${CMAKE_SOURCE_DIR}/plugin/quickrepeat.cpp
+        ${CMAKE_SOURCE_DIR}/plugin/quicksuggest.cpp
         ${CMAKE_SOURCE_DIR}/plugin/taskcalendar.cpp
         ${CMAKE_SOURCE_DIR}/plugin/tasklistmodel.cpp
         ${CMAKE_SOURCE_DIR}/plugin/collectionlistmodel.cpp
@@ -511,6 +535,7 @@ set(_kurrent_test_targets
     kurrent-agendalogic-test
     kurrent-boardlogic-test
     kurrent-focusorder-test
+    kurrent-taskpalette-test
     kurrent-sharedsettings-test
     kurrent-models-test
     kurrent-calendar-test

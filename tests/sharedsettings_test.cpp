@@ -12,6 +12,36 @@
 #include <QXmlStreamReader>
 #include <QtTest>
 
+// Plasmoid.configuration in short (KConfigPropertyMap): what C++ inserts lives in memory until
+// writeConfig(); a reload brings back what is on disk.
+class WidgetConfig : public QQmlPropertyMap
+{
+    Q_OBJECT
+
+public:
+    explicit WidgetConfig(const QVariantHash &onDisk)
+        : QQmlPropertyMap(this, nullptr)
+        , m_onDisk(onDisk)
+    {
+        reload();
+    }
+
+    Q_INVOKABLE void writeConfig()
+    {
+        for (const QString &key : keys()) {
+            m_onDisk.insert(key, value(key));
+        }
+    }
+
+    void reload()
+    {
+        insert(m_onDisk);
+    }
+
+private:
+    QVariantHash m_onDisk;
+};
+
 class SharedSettingsTest : public QObject
 {
     Q_OBJECT
@@ -28,6 +58,8 @@ private Q_SLOTS:
     void persistsReminderSearchAndColors();
     void persistsSortModeKeys();
     void persistsViewModeAndSmartViews();
+    void sharesUpdateCheckKeys();
+    void survivesConfigReload();
     void seedsMissingKeysOnly();
     void storesTypedKnownKeys();
     void defaultsMatchMainXml();
@@ -311,6 +343,43 @@ void SharedSettingsTest::persistsViewModeAndSmartViews()
     QCOMPARE(target.value(QStringLiteral("kanbanColumnSource")).toString(), QStringLiteral("due"));
     QCOMPARE(target.value(QStringLiteral("multiSelectEnabled")).toBool(), true);
     QVERIFY(target.value(QStringLiteral("smartViews")).toString().contains(QStringLiteral("x")));
+}
+
+// The switch is a setting, the last answer is not: a reset or "Apply" leaves it alone.
+void SharedSettingsTest::sharesUpdateCheckKeys()
+{
+    const QString fileName = m_dir.filePath(QStringLiteral("kurrent-shared-update"));
+    SharedSettings store(fileName);
+    QCOMPARE(store.defaults().value(QStringLiteral("updateCheck")).toBool(), true);
+
+    QQmlPropertyMap desktop;
+    desktop.insert(QStringLiteral("updateCheck"), false);
+    store.copyFrom(&desktop);
+    store.setUpdateMemory(QStringLiteral("{\"at\":1}"));
+
+    QQmlPropertyMap panel;
+    SharedSettings(fileName).applyTo(&panel);
+    QCOMPARE(panel.value(QStringLiteral("updateCheck")).toBool(), false);
+    QVERIFY(!store.keys().contains(QStringLiteral("updateMemory")));
+    store.resetToDefaults();
+    QCOMPARE(SharedSettings(fileName).updateMemory(), QStringLiteral("{\"at\":1}"));
+}
+
+// Switched off in one widget, a second widget must not switch it on again when Plasma reloads
+// its configuration.
+void SharedSettingsTest::survivesConfigReload()
+{
+    SharedSettings store(m_dir.filePath(QStringLiteral("kurrent-shared-reload")));
+    store.store(QStringLiteral("updateCheck"), false);
+    store.store(QStringLiteral("catchUpDays"), 3);
+
+    WidgetConfig widget({{QStringLiteral("updateCheck"), true}, {QStringLiteral("catchUpDays"), 14}});
+    store.applyTo(&widget);
+    widget.reload();
+    store.copyFrom(&widget);
+
+    QCOMPARE(store.values().value(QStringLiteral("updateCheck")).toBool(), false);
+    QCOMPARE(store.values().value(QStringLiteral("catchUpDays")).toInt(), 3);
 }
 
 void SharedSettingsTest::seedsMissingKeysOnly()

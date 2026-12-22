@@ -19,10 +19,13 @@ add_library(kurrentcore STATIC
     agendalogic.h
     focusorder.cpp
     focusorder.h
+    taskpalette.cpp
+    taskpalette.h
     quickadd.cpp
     quickdates.cpp
     quickmatch.cpp
     quickrepeat.cpp
+    quicksuggest.cpp
     quickdates.h
     taskcalendar.cpp
     taskcalendar.h

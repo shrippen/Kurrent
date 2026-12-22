@@ -174,6 +174,22 @@ Item {
             }
         }
 
+        // X or Delete after a click act on the clicked card, not on the one focused before.
+        function test_clickTakesTheFocus_data() {
+            return [{ tag: "board", scene: kanbanScene }, { tag: "agenda", scene: agendaCardScene },
+                    { tag: "agenda row", scene: agendaRowScene }, { tag: "timeline", scene: timelineScene }]
+        }
+
+        function test_clickTakesTheFocus(data) {
+            const s = createTemporaryObject(data.scene, scene)
+            const card = s.card || findBlock(s.timeline)
+            waitForRendering(card)
+            s.before.forceActiveFocus()
+            mouseClick(card, card.width / 2, card.height - 3)
+            verify(card.activeFocus)
+            compare(frames(card), 0, "no frame after a click")
+        }
+
         function test_kanbanCard() {
             const s = createTemporaryObject(kanbanScene, scene)
             compare(s.card.Accessible.role, Accessible.ListItem)
