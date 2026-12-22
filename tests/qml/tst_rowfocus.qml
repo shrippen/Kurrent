@@ -62,6 +62,7 @@ Item {
             width: 500; height: 300
             reuseItems: true
             model: rows
+            onRowFocused: itemId => host.selectedItemId = itemId
             delegate: TaskDelegate {
                 width: 500
                 controller: fakeController
@@ -156,8 +157,35 @@ Item {
             click(1)
             list.itemAtIndex(rowOf(4)).forceActiveFocus(Qt.TabFocusReason)
             compare(press([Qt.Key_T, Qt.Key_E, Qt.Key_Delete]), ["tomorrow 4", "edit row 4", "delete 4"])
+        }
+
+        // A dialog, the palette or the editor takes the focus and may not give it back to the row.
+        function test_dialogKeepsTheRow() {
+            click(1)
+            list.itemAtIndex(rowOf(4)).forceActiveFocus(Qt.TabFocusReason)
+            press([Qt.Key_T])
             other.forceActiveFocus()
-            compare(press([Qt.Key_X]).slice(3), ["done 1"])
+            press([Qt.Key_T])
+            list.forceActiveFocus()
+            compare(press([Qt.Key_Delete]), ["tomorrow 4", "tomorrow 4", "delete 4"])
+        }
+
+        // The focus on a button in the row counts as the row.
+        function test_buttonInMovedRow() {
+            const row = list.itemAtIndex(rowOf(3))
+            const button = focusable(row)
+            verify(button, "a button in the row")
+            button.forceActiveFocus(Qt.TabFocusReason)
+            compare(press([Qt.Key_T, Qt.Key_T, Qt.Key_Delete]), ["tomorrow 3", "tomorrow 3", "delete 3"])
+        }
+        function focusable(item) {
+            for (const child of item.children) {
+                const found = child.activeFocusOnTab ? child : focusable(child)
+                if (found) {
+                    return found
+                }
+            }
+            return null
         }
     }
 }
