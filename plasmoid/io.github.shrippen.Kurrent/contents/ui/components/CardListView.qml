@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls as QQC2
 import "../cardaccess.js" as CardAccess
 import "../focus.js" as Focus
 
@@ -8,13 +9,38 @@ import "../focus.js" as Focus
 ListView {
     id: root
 
-    /** The focus came to this task's row or a button in it. */
+    /** The focus came to this task's row or a button in it; -1: to a row nobody chose. */
     signal rowFocused(var itemId)
 
-    readonly property Item focusedCard: CardAccess.cardOf(Window.activeFocusItem)
-    onFocusedCardChanged: {
-        if (focusedCard && Focus.inside(focusedCard, root)) {
-            rowFocused(focusedCard.task.itemId)
+    readonly property Item focusItem: Window.activeFocusItem
+    property Item lastCard: null
+    property var lastId: -1
+
+    onFocusItemChanged: {
+        const card = CardAccess.cardOf(focusItem)
+        if (!card || !Focus.inside(card, root)) {
+            // The way back from a popup may lead over the window itself.
+            const popup = !focusItem || focusItem === Window.contentItem
+                    || Focus.inside(focusItem, QQC2.Overlay.overlay)
+            lastCard = popup ? lastCard : null
+            return
+        }
+        // Rows are used again. A closing popup gives the focus back to its row, which may show
+        // another task by now: refuse it, until the user comes to the row.
+        if (card === lastCard && card.task.itemId !== lastId) {
+            rowFocused(-1)
+            Qt.callLater(refuse, card) // Qt and the palette both give it back
+            return
+        }
+        lastCard = card
+        lastId = card.task.itemId
+        rowFocused(lastId)
+    }
+
+    function refuse(card) {
+        lastCard = null
+        if (Focus.inside(focusItem, card)) {
+            focusItem.focus = false
         }
     }
 
