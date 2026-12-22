@@ -187,21 +187,12 @@ Item {
         sequence: "Ctrl+N"
         onActivated: taskList.focusNewTask()
     }
-    Shortcut {
-        sequence: "1"; onActivated: controller.currentView = "inbox"
-    }
-    Shortcut {
-        sequence: "2"; onActivated: controller.currentView = "today"
-    }
-    Shortcut {
-        sequence: "3"; onActivated: controller.currentView = "overdue"
-    }
-    Shortcut {
-        sequence: "4"; onActivated: controller.currentView = "tomorrow"
-    }
-    Shortcut {
-        sequence: "5"; onActivated: controller.currentView = "scheduled"
-    }
+    Shortcut { sequence: "Ctrl+K"; enabled: !taskFullEditor.visible; onActivated: taskPalette.open() }
+    Shortcut { sequence: "1"; onActivated: controller.currentView = "inbox" }
+    Shortcut { sequence: "2"; onActivated: controller.currentView = "today" }
+    Shortcut { sequence: "3"; onActivated: controller.currentView = "overdue" }
+    Shortcut { sequence: "4"; onActivated: controller.currentView = "tomorrow" }
+    Shortcut { sequence: "5"; onActivated: controller.currentView = "scheduled" }
     Shortcut {
         sequence: "E"
         enabled: taskList.selectedItemId >= 0
@@ -2035,6 +2026,14 @@ Item {
                 }
             }
         }
+    }
+
+    // Modal: the single-letter shortcuts above stay quiet while it is open.
+    TaskPalette {
+        id: taskPalette
+        host: fullRoot
+        controller: fullRoot.controller
+        hiddenProjects: Plasmoid.configuration.hiddenProjects || ""
     }
 
     TaskEditorSheet {

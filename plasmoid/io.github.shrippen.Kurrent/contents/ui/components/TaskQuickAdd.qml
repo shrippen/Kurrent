@@ -29,6 +29,15 @@ Item {
     signal escaped()
     /** See QuickAddField.takesEscape. */
     property bool takesEscape: false
+    /** Enter is reported as `entered` instead of saving; the command palette then acts on its
+     *  selection and calls submit() itself. */
+    property bool ownsEnter: false
+    signal entered()
+    /** See QuickAddField.takesDown. */
+    property alias takesDown: field.takesDown
+    signal downPressed()
+    readonly property alias parsed: field.parsed
+    readonly property alias whenHint: field.whenHint
 
     property string pendingText: ""
     property var askProjects: []
@@ -97,7 +106,8 @@ Item {
         controller: root.controller
         projects: root.writableProjects
         popupHost: root.popupHost || root
-        onAccepted: root.submit()
+        onAccepted: root.ownsEnter ? root.entered() : root.submit()
+        onDownPressed: root.downPressed()
         takesEscape: root.takesEscape
         onEscaped: root.escaped()
     }

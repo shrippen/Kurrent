@@ -87,6 +87,16 @@ target_include_directories(kurrent-focusorder-test PRIVATE ${CMAKE_SOURCE_DIR}/p
 target_link_libraries(kurrent-focusorder-test PRIVATE Qt6::Core Qt6::Gui Qt6::Test)
 add_test(NAME kurrent-focusorder COMMAND kurrent-focusorder-test)
 
+add_executable(kurrent-taskpalette-test
+    taskpalette_test.cpp
+    ${CMAKE_SOURCE_DIR}/plugin/taskpalette.cpp
+    ${CMAKE_SOURCE_DIR}/plugin/taskpalette.h
+    ${CMAKE_SOURCE_DIR}/plugin/quickmatch.cpp
+)
+target_include_directories(kurrent-taskpalette-test PRIVATE ${CMAKE_SOURCE_DIR}/plugin)
+target_link_libraries(kurrent-taskpalette-test PRIVATE Qt6::Core Qt6::Gui Qt6::Test)
+add_test(NAME kurrent-taskpalette COMMAND kurrent-taskpalette-test)
+
 add_executable(kurrent-sharedsettings-test
     sharedsettings_test.cpp
     ${CMAKE_SOURCE_DIR}/plugin/sharedsettings.cpp
@@ -211,6 +221,8 @@ set(KURRENT_CONTROLLER_TEST_SOURCES
     ${CMAKE_SOURCE_DIR}/plugin/sessionhooks.cpp
     ${CMAKE_SOURCE_DIR}/plugin/taskagenda.cpp
     ${CMAKE_SOURCE_DIR}/plugin/taskentry.cpp
+    ${CMAKE_SOURCE_DIR}/plugin/taskpalette.cpp
+    ${CMAKE_SOURCE_DIR}/plugin/focusorder.cpp
     ${CMAKE_SOURCE_DIR}/plugin/taskreminders.cpp
     ${CMAKE_SOURCE_DIR}/plugin/digest.cpp
     ${CMAKE_SOURCE_DIR}/plugin/taskundo.cpp
@@ -444,6 +456,8 @@ if(KURRENT_BUILD_BENCH)
         ${CMAKE_SOURCE_DIR}/plugin/sessionhooks.cpp
         ${CMAKE_SOURCE_DIR}/plugin/taskagenda.cpp
         ${CMAKE_SOURCE_DIR}/plugin/taskentry.cpp
+        ${CMAKE_SOURCE_DIR}/plugin/taskpalette.cpp
+        ${CMAKE_SOURCE_DIR}/plugin/focusorder.cpp
         ${CMAKE_SOURCE_DIR}/plugin/taskreminders.cpp
         ${CMAKE_SOURCE_DIR}/plugin/digest.cpp
         ${CMAKE_SOURCE_DIR}/plugin/taskundo.cpp
@@ -484,6 +498,7 @@ set(_kurrent_test_targets
     kurrent-agendalogic-test
     kurrent-boardlogic-test
     kurrent-focusorder-test
+    kurrent-taskpalette-test
     kurrent-sharedsettings-test
     kurrent-models-test
     kurrent-calendar-test
