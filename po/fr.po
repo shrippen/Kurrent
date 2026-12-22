@@ -149,8 +149,17 @@ msgstr "Ajouter l’étiquette « %1 »"
 msgid "Add location"
 msgstr "Ajouter un lieu"
 
+msgid "Add or search tasks in Kurrent"
+msgstr "Ajouter ou rechercher des tâches dans Kurrent"
+
+msgid "Add or search todos in Kurrent"
+msgstr "Ajouter ou rechercher des tâches dans Kurrent"
+
 msgid "Add task for this day"
 msgstr "Ajouter une tâche pour ce jour"
+
+msgid "Add task “%1”"
+msgstr "Ajouter la tâche « %1 »"
 
 msgid "Advanced"
 msgstr "Avancé"
@@ -168,6 +177,9 @@ msgid "Akonadi is not available."
 msgstr "Akonadi n’est pas disponible."
 
 msgid "Akonadi is not running"
+msgstr "Akonadi n’est pas lancé"
+
+msgid "Akonadi not running"
 msgstr "Akonadi n’est pas lancé"
 
 msgid "Akonadi offline"
@@ -467,6 +479,9 @@ msgstr "Impossible de charger les tâches"
 msgid "Counts"
 msgstr "Compteurs"
 
+msgid "Create a new task in Kurrent"
+msgstr "Créer une tâche dans Kurrent"
+
 msgid "Create label “%1”"
 msgstr "Créer l’étiquette « %1 »"
 
@@ -739,6 +754,9 @@ msgstr "Général"
 
 msgid "Give tasks a due or start date to see them planned by project and period."
 msgstr "Donnez une date d’échéance ou de début aux tâches pour les voir planifiées par projet et par période."
+
+msgid "Go through overdue"
+msgstr "Passer les retards en revue"
 
 msgid "Go to today (H)"
 msgstr "Aller à aujourd’hui (H)"
@@ -1043,6 +1061,9 @@ msgstr "Nouvelle tâche"
 msgid "New task, Enter saves"
 msgstr "Nouvelle tâche, Entrée enregistre"
 
+msgid "New task:"
+msgstr "Nouvelle tâche :"
+
 msgid "New tasks"
 msgstr "Nouvelles tâches"
 
@@ -1096,6 +1117,9 @@ msgstr "Aucune tâche correspondante"
 
 msgid "No open tasks"
 msgstr "Aucune tâche ouverte"
+
+msgid "No open tasks. Press a to add one."
+msgstr "Aucune tâche ouverte. Appuyez sur a pour en ajouter une."
 
 msgid "No overdue tasks"
 msgstr "Aucune tâche en retard"
@@ -1154,6 +1178,9 @@ msgstr "Rien à échéance aujourd’hui"
 msgid "Nothing on this day."
 msgstr "Rien ce jour-là."
 
+msgid "Nothing overdue."
+msgstr "Rien en retard."
+
 msgid "Nothing planned."
 msgstr "Rien de prévu."
 
@@ -1165,6 +1192,9 @@ msgstr "Les notifications fonctionnent."
 
 msgid "Notify when a task reminder is due"
 msgstr "Notifier lorsqu’un rappel de tâche est dû"
+
+msgid "Now"
+msgstr "Maintenant"
 
 msgid "Number"
 msgstr "Nombre"
@@ -1211,6 +1241,12 @@ msgstr "Ouvrir / Rejoindre"
 msgid "Open GitHub"
 msgstr "Ouvrir GitHub"
 
+msgid "Open Kurrent"
+msgstr "Ouvrir Kurrent"
+
+msgid "Open Kurrent with this search"
+msgstr "Ouvrir Kurrent avec cette recherche"
+
 msgid "Open day"
 msgstr "Ouvrir le jour"
 
@@ -1240,6 +1276,9 @@ msgstr "Ouvrir l’éditeur complet"
 
 msgid "Open the inline editor"
 msgstr "Ouvrir l’éditeur en ligne"
+
+msgid "Open “%1”"
+msgstr "Ouvrir « %1 »"
 
 msgid "Organize"
 msgstr "Organiser"
@@ -1517,6 +1556,9 @@ msgstr "Rechercher ou définir un lieu…"
 msgid "Search parent task…"
 msgstr "Rechercher une tâche parente…"
 
+msgid "Search tasks for “%1”"
+msgstr "Rechercher « %1 » dans les tâches"
+
 msgid "Search tasks…"
 msgstr "Rechercher des tâches…"
 
@@ -1525,6 +1567,12 @@ msgstr "Texte recherché :"
 
 msgid "Search titles only"
 msgstr "Rechercher uniquement les titres"
+
+msgid "Search:"
+msgstr "Recherche :"
+
+msgid "Search: %1 (Esc clears)"
+msgstr "Recherche : %1 (Échap efface)"
 
 msgid "Second sort"
 msgstr "Deuxième tri"
@@ -1622,6 +1670,9 @@ msgstr "Afficher les suggestions pour ce jour"
 msgid "Show task counts"
 msgstr "Afficher les compteurs de tâches"
 
+msgid "Show the task widget"
+msgstr "Afficher le widget des tâches"
+
 msgid "Show this label in the sidebar filter"
 msgstr "Afficher cette étiquette dans le filtre de la barre latérale"
 
@@ -1654,6 +1705,12 @@ msgstr "Test fumée"
 
 msgid "Snoozing only moves the reminder, not the due date."
 msgstr "Répéter ne déplace que le rappel, pas l’échéance."
+
+msgid "Someday"
+msgstr "Un jour"
+
+msgid "Soon"
+msgstr "Bientôt"
 
 msgid "Sort by:"
 msgstr "Trier par :"
@@ -1720,6 +1777,9 @@ msgstr "Options des couloirs"
 
 msgid "Swimlanes"
 msgstr "Couloirs"
+
+msgid "Switch Kurrent to the “%1” view"
+msgstr "Passer Kurrent à la vue « %1 »"
 
 msgid "Sync now"
 msgstr "Synchroniser maintenant"
@@ -2039,6 +2099,12 @@ msgstr "hier"
 msgid "“%1” becomes a task of its own at %2–%3. The series keeps its time and goes on with its next occurrence. Undo brings both back."
 msgstr "« %1 » devient une tâche à part de %2 à %3. La série garde son heure et continue avec l’occurrence suivante. Annuler rétablit les deux."
 
+msgid "↑ done|← tomorrow          → today|↓ someday"
+msgstr "↑ fait|← demain          → aujourd’hui|↓ un jour"
+
+msgid "↑↓ move · x done · t today · m tomorrow · d someday · a add · / search · g go through overdue · q quit"
+msgstr "↑↓ déplacer · x fait · t aujourd’hui · m demain · d un jour · a ajouter · / chercher · g passer les retards en revue · q quitter"
+
 msgid "%1 open task"
 msgid_plural "%1 open tasks"
 msgstr[0] "%1 tâche ouverte"
@@ -2158,3 +2224,13 @@ msgid "Undo moving %1 task"
 msgid_plural "Undo moving %1 tasks"
 msgstr[0] "Annuler le déplacement de %1 tâche"
 msgstr[1] "Annuler le déplacement de %1 tâches"
+
+msgid "1 day overdue"
+msgid_plural "%1 days overdue"
+msgstr[0] "1 jour de retard"
+msgstr[1] "%1 jours de retard"
+
+msgid "1 day late"
+msgid_plural "%1 days late"
+msgstr[0] "depuis 1 j"
+msgstr[1] "depuis %1 j"

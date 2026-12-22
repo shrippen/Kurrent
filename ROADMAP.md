@@ -351,7 +351,7 @@ Kurrent in a terminal: over SSH into one's own session, in tiling setups. Same l
 
 - **Split (built):** `plugin/` builds `kurrentcore` (static lib: TaskLogic, Quick Add, TaskController, stores) and the thin QML plugin on it. `TaskController::setSessionServices(Off)` leaves the D-Bus name and global shortcuts to the widget.
 - **`kurrent-tui` (built):** a `QCoreApplication` with the core. Views: `focus` sections (Now / Soon / Someday) and `stack` triage; `a` adds with Quick Add, `/` searches; x/t/m/d act on the selected task. Screens are pure functions with tests (`tui/screens.cpp`).
-- **Open:** week table, editing beyond due and done, translations of the new strings.
+- **Open:** week table, editing beyond due and done.
 - **Rules:** needs a running Akonadi (the user's session); headless servers without one are out of scope. No features of its own. Shipped as its own binary, not in the Store package.
 - **Open:** library (FTXUI vs. plain ANSI), demo mode via `MemoryTaskStore` for screenshots.
 

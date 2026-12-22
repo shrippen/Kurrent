@@ -10,6 +10,9 @@ target_link_libraries(kurrentrunner PRIVATE
     Qt6::Gui
 )
 
+# The widget's catalog: KRunner's process has its own application domain.
+target_compile_definitions(kurrentrunner PRIVATE TRANSLATION_DOMAIN="${KURRENT_TRANSLATION_DOMAIN}")
+
 set_target_properties(kurrentrunner PROPERTIES
     AUTOMOC ON
     LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib/kf6/krunner"

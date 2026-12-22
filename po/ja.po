@@ -149,8 +149,17 @@ msgstr "ラベル「%1」を追加"
 msgid "Add location"
 msgstr "場所を追加"
 
+msgid "Add or search tasks in Kurrent"
+msgstr "Kurrent でタスクを追加・検索"
+
+msgid "Add or search todos in Kurrent"
+msgstr "Kurrent でタスクを追加・検索"
+
 msgid "Add task for this day"
 msgstr "この日にタスクを追加"
+
+msgid "Add task “%1”"
+msgstr "タスク「%1」を追加"
 
 msgid "Advanced"
 msgstr "詳細"
@@ -168,6 +177,9 @@ msgid "Akonadi is not available."
 msgstr "Akonadi を利用できません。"
 
 msgid "Akonadi is not running"
+msgstr "Akonadi が実行されていません"
+
+msgid "Akonadi not running"
 msgstr "Akonadi が実行されていません"
 
 msgid "Akonadi offline"
@@ -467,6 +479,9 @@ msgstr "タスクを読み込めませんでした"
 msgid "Counts"
 msgstr "件数"
 
+msgid "Create a new task in Kurrent"
+msgstr "Kurrent に新しいタスクを作成"
+
 msgid "Create label “%1”"
 msgstr "ラベル「%1」を作成"
 
@@ -739,6 +754,9 @@ msgstr "一般"
 
 msgid "Give tasks a due or start date to see them planned by project and period."
 msgstr "期限日または開始日を設定すると、プロジェクトと期間ごとの計画に表示されます。"
+
+msgid "Go through overdue"
+msgstr "期限切れを順に確認"
 
 msgid "Go to today (H)"
 msgstr "今日へ移動 (H)"
@@ -1043,6 +1061,9 @@ msgstr "新しいタスク"
 msgid "New task, Enter saves"
 msgstr "新しいタスク、Enter で保存"
 
+msgid "New task:"
+msgstr "新しいタスク:"
+
 msgid "New tasks"
 msgstr "新しいタスク"
 
@@ -1096,6 +1117,9 @@ msgstr "一致するタスクはありません"
 
 msgid "No open tasks"
 msgstr "未完了のタスクはありません"
+
+msgid "No open tasks. Press a to add one."
+msgstr "未完了のタスクはありません。a で追加します。"
 
 msgid "No overdue tasks"
 msgstr "期限超過のタスクはありません"
@@ -1154,6 +1178,9 @@ msgstr "今日は期限なし"
 msgid "Nothing on this day."
 msgstr "この日は何もありません。"
 
+msgid "Nothing overdue."
+msgstr "期限切れはありません。"
+
 msgid "Nothing planned."
 msgstr "予定はありません。"
 
@@ -1165,6 +1192,9 @@ msgstr "通知は正常に動作しています。"
 
 msgid "Notify when a task reminder is due"
 msgstr "タスクリマインダーの期限時に通知"
+
+msgid "Now"
+msgstr "今"
 
 msgid "Number"
 msgstr "数字"
@@ -1211,6 +1241,12 @@ msgstr "開く / 参加"
 msgid "Open GitHub"
 msgstr "GitHub を開く"
 
+msgid "Open Kurrent"
+msgstr "Kurrent を開く"
+
+msgid "Open Kurrent with this search"
+msgstr "この検索で Kurrent を開く"
+
 msgid "Open day"
 msgstr "日を開く"
 
@@ -1240,6 +1276,9 @@ msgstr "フルエディターを開く"
 
 msgid "Open the inline editor"
 msgstr "インラインエディターを開く"
+
+msgid "Open “%1”"
+msgstr "「%1」を開く"
 
 msgid "Organize"
 msgstr "整理"
@@ -1517,6 +1556,9 @@ msgstr "場所を検索または設定…"
 msgid "Search parent task…"
 msgstr "親タスクを検索…"
 
+msgid "Search tasks for “%1”"
+msgstr "タスクから「%1」を検索"
+
 msgid "Search tasks…"
 msgstr "タスクを検索…"
 
@@ -1525,6 +1567,12 @@ msgstr "検索文字列:"
 
 msgid "Search titles only"
 msgstr "タイトルのみ検索"
+
+msgid "Search:"
+msgstr "検索:"
+
+msgid "Search: %1 (Esc clears)"
+msgstr "検索: %1 (Esc で解除)"
 
 msgid "Second sort"
 msgstr "第2ソート"
@@ -1622,6 +1670,9 @@ msgstr "この日の提案を表示"
 msgid "Show task counts"
 msgstr "タスク件数を表示"
 
+msgid "Show the task widget"
+msgstr "タスクウィジェットを表示"
+
 msgid "Show this label in the sidebar filter"
 msgstr "このラベルをサイドバーのフィルターに表示"
 
@@ -1654,6 +1705,12 @@ msgstr "スモークテスト"
 
 msgid "Snoozing only moves the reminder, not the due date."
 msgstr "スヌーズで動くのはリマインダーだけで、期限は変わりません。"
+
+msgid "Someday"
+msgstr "いつか"
+
+msgid "Soon"
+msgstr "近いうち"
 
 msgid "Sort by:"
 msgstr "並べ替え:"
@@ -1720,6 +1777,9 @@ msgstr "スイムレーンのオプション"
 
 msgid "Swimlanes"
 msgstr "スイムレーン"
+
+msgid "Switch Kurrent to the “%1” view"
+msgstr "Kurrent を「%1」ビューに切り替え"
 
 msgid "Sync now"
 msgstr "今すぐ同期"
@@ -2039,6 +2099,12 @@ msgstr "昨日"
 msgid "“%1” becomes a task of its own at %2–%3. The series keeps its time and goes on with its next occurrence. Undo brings both back."
 msgstr "「%1」は %2–%3 の独立したタスクになります。シリーズは時刻を保ったまま次の回に進みます。元に戻すと両方が戻ります。"
 
+msgid "↑ done|← tomorrow          → today|↓ someday"
+msgstr "↑ 完了|← 明日          → 今日|↓ いつか"
+
+msgid "↑↓ move · x done · t today · m tomorrow · d someday · a add · / search · g go through overdue · q quit"
+msgstr "↑↓ 移動 · x 完了 · t 今日 · m 明日 · d いつか · a 追加 · / 検索 · g 期限切れを順に確認 · q 終了"
+
 msgid "%1 open task"
 msgid_plural "%1 open tasks"
 msgstr[0] "%1 件の未完了タスク"
@@ -2134,3 +2200,11 @@ msgstr[0] "他 %1 件"
 msgid "Undo moving %1 task"
 msgid_plural "Undo moving %1 tasks"
 msgstr[0] "%1 件のタスクの移動を元に戻す"
+
+msgid "1 day overdue"
+msgid_plural "%1 days overdue"
+msgstr[0] "%1 日超過"
+
+msgid "1 day late"
+msgid_plural "%1 days late"
+msgstr[0] "%1 日超過"

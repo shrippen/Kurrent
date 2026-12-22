@@ -339,6 +339,23 @@ if(TARGET kurrent-translations)
     add_dependencies(kurrent-core-i18n-test kurrent-translations)
 endif()
 
+# The KRunner plugin as built: catches a plugin without TRANSLATION_DOMAIN.
+if(TARGET kurrentrunner)
+    find_package(KF6 REQUIRED COMPONENTS Runner CoreAddons)
+    add_executable(kurrent-krunner-i18n-test krunner_i18n_test.cpp)
+    target_compile_definitions(kurrent-krunner-i18n-test PRIVATE
+        KURRENT_RUNNER_FILE="$<TARGET_FILE:kurrentrunner>"
+        KURRENT_TEST_DOMAIN="${KURRENT_TRANSLATION_DOMAIN}"
+        KURRENT_TEST_LOCALE_DIR="${CMAKE_BINARY_DIR}/locale")
+    target_link_libraries(kurrent-krunner-i18n-test PRIVATE KF6::Runner KF6::CoreAddons KF6::I18n Qt6::Test)
+    add_dependencies(kurrent-krunner-i18n-test kurrentrunner)
+    if(TARGET kurrent-translations)
+        add_dependencies(kurrent-krunner-i18n-test kurrent-translations)
+    endif()
+    add_test(NAME kurrent-krunner-i18n COMMAND kurrent-krunner-i18n-test)
+    set_tests_properties(kurrent-krunner-i18n PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+endif()
+
 # Performance benchmark (tests/perf_bench.cpp); not run by ctest.
 option(KURRENT_BUILD_BENCH "Build the task-list performance benchmark" OFF)
 if(KURRENT_BUILD_BENCH)
@@ -437,6 +454,10 @@ add_test(NAME kurrent-plasmoidviewer
 set_tests_properties(kurrent-plasmoidviewer PROPERTIES
     SKIP_RETURN_CODE 77
 )
+
+if(TARGET kurrent-krunner-i18n-test)
+    list(APPEND _kurrent_test_targets kurrent-krunner-i18n-test)
+endif()
 
 add_custom_target(kurrent-check ALL
     # -C only with a configuration: without CMAKE_BUILD_TYPE "-C" would get no value and fail.

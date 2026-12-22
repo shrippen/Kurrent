@@ -4,15 +4,23 @@
 
 ### English
 
+#### Improved
+- The terminal program and the entries in KRunner now speak your language instead of English only.
+
 #### Fixed
 - The dialog for a task changed in two places at once was in English only and wrote dates in English form. It now speaks your language, dates included.
 - The panel tooltip ("3 due today") and the bar for several selected tasks were in English in every language.
+- Terminal program: Chinese, Japanese and Korean characters counted as one column instead of two, so long titles broke the lines.
 
 ### Deutsch
+
+#### Verbessert
+- Das Terminalprogramm und die Einträge in KRunner sprechen jetzt deine Sprache statt nur Englisch.
 
 #### Behoben
 - Der Dialog für eine gleichzeitig an zwei Stellen geänderte Aufgabe war nur englisch und schrieb Daten in englischer Form. Er spricht jetzt deine Sprache, auch bei Datumsangaben.
 - Der Tooltip in der Leiste („3 heute fällig“) und die Leiste für mehrere ausgewählte Aufgaben waren in jeder Sprache englisch.
+- Terminalprogramm: Chinesische, japanische und koreanische Zeichen zählten als eine Spalte statt als zwei, lange Titel brachen darum die Zeilen um.
 
 ## [0.9.0] — 2026-11-19
 

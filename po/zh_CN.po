@@ -149,8 +149,17 @@ msgstr "添加标签“%1”"
 msgid "Add location"
 msgstr "添加地点"
 
+msgid "Add or search tasks in Kurrent"
+msgstr "在 Kurrent 中添加或搜索任务"
+
+msgid "Add or search todos in Kurrent"
+msgstr "在 Kurrent 中添加或搜索任务"
+
 msgid "Add task for this day"
 msgstr "为这一天添加任务"
+
+msgid "Add task “%1”"
+msgstr "添加任务“%1”"
 
 msgid "Advanced"
 msgstr "高级"
@@ -168,6 +177,9 @@ msgid "Akonadi is not available."
 msgstr "Akonadi 不可用。"
 
 msgid "Akonadi is not running"
+msgstr "Akonadi 未运行"
+
+msgid "Akonadi not running"
 msgstr "Akonadi 未运行"
 
 msgid "Akonadi offline"
@@ -467,6 +479,9 @@ msgstr "无法加载任务"
 msgid "Counts"
 msgstr "计数"
 
+msgid "Create a new task in Kurrent"
+msgstr "在 Kurrent 中创建新任务"
+
 msgid "Create label “%1”"
 msgstr "创建标签“%1”"
 
@@ -739,6 +754,9 @@ msgstr "常规"
 
 msgid "Give tasks a due or start date to see them planned by project and period."
 msgstr "为任务设置截止或开始日期，即可按项目和时间段查看计划。"
+
+msgid "Go through overdue"
+msgstr "逐个处理逾期任务"
 
 msgid "Go to today (H)"
 msgstr "转到今天 (H)"
@@ -1043,6 +1061,9 @@ msgstr "新任务"
 msgid "New task, Enter saves"
 msgstr "新任务，回车保存"
 
+msgid "New task:"
+msgstr "新任务："
+
 msgid "New tasks"
 msgstr "新任务"
 
@@ -1096,6 +1117,9 @@ msgstr "没有匹配的任务"
 
 msgid "No open tasks"
 msgstr "没有未完成任务"
+
+msgid "No open tasks. Press a to add one."
+msgstr "没有未完成的任务。按 a 添加。"
 
 msgid "No overdue tasks"
 msgstr "没有逾期任务"
@@ -1154,6 +1178,9 @@ msgstr "今天无到期任务"
 msgid "Nothing on this day."
 msgstr "这一天没有内容。"
 
+msgid "Nothing overdue."
+msgstr "没有逾期任务。"
+
 msgid "Nothing planned."
 msgstr "没有计划。"
 
@@ -1165,6 +1192,9 @@ msgstr "通知正常。"
 
 msgid "Notify when a task reminder is due"
 msgstr "任务提醒到期时通知"
+
+msgid "Now"
+msgstr "现在"
 
 msgid "Number"
 msgstr "数字"
@@ -1211,6 +1241,12 @@ msgstr "打开 / 加入"
 msgid "Open GitHub"
 msgstr "打开 GitHub"
 
+msgid "Open Kurrent"
+msgstr "打开 Kurrent"
+
+msgid "Open Kurrent with this search"
+msgstr "用此搜索打开 Kurrent"
+
 msgid "Open day"
 msgstr "打开这一天"
 
@@ -1240,6 +1276,9 @@ msgstr "打开完整编辑器"
 
 msgid "Open the inline editor"
 msgstr "打开内联编辑器"
+
+msgid "Open “%1”"
+msgstr "打开“%1”"
 
 msgid "Organize"
 msgstr "整理"
@@ -1517,6 +1556,9 @@ msgstr "搜索或设置地点…"
 msgid "Search parent task…"
 msgstr "搜索父任务…"
 
+msgid "Search tasks for “%1”"
+msgstr "在任务中搜索“%1”"
+
 msgid "Search tasks…"
 msgstr "搜索任务…"
 
@@ -1525,6 +1567,12 @@ msgstr "搜索文本："
 
 msgid "Search titles only"
 msgstr "仅搜索标题"
+
+msgid "Search:"
+msgstr "搜索："
+
+msgid "Search: %1 (Esc clears)"
+msgstr "搜索：%1（Esc 清除）"
 
 msgid "Second sort"
 msgstr "第二排序"
@@ -1622,6 +1670,9 @@ msgstr "显示这一天的建议"
 msgid "Show task counts"
 msgstr "显示任务计数"
 
+msgid "Show the task widget"
+msgstr "显示任务小部件"
+
 msgid "Show this label in the sidebar filter"
 msgstr "在侧栏筛选中显示此标签"
 
@@ -1654,6 +1705,12 @@ msgstr "冒烟测试"
 
 msgid "Snoozing only moves the reminder, not the due date."
 msgstr "稍后提醒只推迟提醒，不改截止日期。"
+
+msgid "Someday"
+msgstr "将来"
+
+msgid "Soon"
+msgstr "近期"
 
 msgid "Sort by:"
 msgstr "排序方式："
@@ -1720,6 +1777,9 @@ msgstr "泳道选项"
 
 msgid "Swimlanes"
 msgstr "泳道"
+
+msgid "Switch Kurrent to the “%1” view"
+msgstr "将 Kurrent 切换到“%1”视图"
 
 msgid "Sync now"
 msgstr "立即同步"
@@ -2039,6 +2099,12 @@ msgstr "昨天"
 msgid "“%1” becomes a task of its own at %2–%3. The series keeps its time and goes on with its next occurrence. Undo brings both back."
 msgstr "“%1”将成为 %2–%3 的独立任务。系列保持其时间，并继续下一次重复。撤销会同时恢复两者。"
 
+msgid "↑ done|← tomorrow          → today|↓ someday"
+msgstr "↑ 完成|← 明天          → 今天|↓ 将来"
+
+msgid "↑↓ move · x done · t today · m tomorrow · d someday · a add · / search · g go through overdue · q quit"
+msgstr "↑↓ 移动 · x 完成 · t 今天 · m 明天 · d 将来 · a 添加 · / 搜索 · g 逐个处理逾期 · q 退出"
+
 msgid "%1 open task"
 msgid_plural "%1 open tasks"
 msgstr[0] "%1 个未完成任务"
@@ -2134,3 +2200,11 @@ msgstr[0] "另有 %1 个"
 msgid "Undo moving %1 task"
 msgid_plural "Undo moving %1 tasks"
 msgstr[0] "撤销移动 %1 个任务"
+
+msgid "1 day overdue"
+msgid_plural "%1 days overdue"
+msgstr[0] "逾期 %1 天"
+
+msgid "1 day late"
+msgid_plural "%1 days late"
+msgstr[0] "逾期 %1 天"

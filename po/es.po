@@ -149,8 +149,17 @@ msgstr "Añadir etiqueta “%1”"
 msgid "Add location"
 msgstr "Añadir ubicación"
 
+msgid "Add or search tasks in Kurrent"
+msgstr "Añadir o buscar tareas en Kurrent"
+
+msgid "Add or search todos in Kurrent"
+msgstr "Añadir o buscar tareas en Kurrent"
+
 msgid "Add task for this day"
 msgstr "Añadir tarea para este día"
+
+msgid "Add task “%1”"
+msgstr "Añadir la tarea «%1»"
 
 msgid "Advanced"
 msgstr "Avanzado"
@@ -168,6 +177,9 @@ msgid "Akonadi is not available."
 msgstr "Akonadi no está disponible."
 
 msgid "Akonadi is not running"
+msgstr "Akonadi no está en ejecución"
+
+msgid "Akonadi not running"
 msgstr "Akonadi no está en ejecución"
 
 msgid "Akonadi offline"
@@ -467,6 +479,9 @@ msgstr "No se pudieron cargar las tareas"
 msgid "Counts"
 msgstr "Recuentos"
 
+msgid "Create a new task in Kurrent"
+msgstr "Crear una tarea nueva en Kurrent"
+
 msgid "Create label “%1”"
 msgstr "Crear etiqueta «%1»"
 
@@ -739,6 +754,9 @@ msgstr "General"
 
 msgid "Give tasks a due or start date to see them planned by project and period."
 msgstr "Asigna una fecha de vencimiento o de inicio a las tareas para verlas planificadas por proyecto y período."
+
+msgid "Go through overdue"
+msgstr "Repasar vencidas"
 
 msgid "Go to today (H)"
 msgstr "Ir a hoy (H)"
@@ -1043,6 +1061,9 @@ msgstr "Nueva tarea"
 msgid "New task, Enter saves"
 msgstr "Nueva tarea, Intro guarda"
 
+msgid "New task:"
+msgstr "Tarea nueva:"
+
 msgid "New tasks"
 msgstr "Tareas nuevas"
 
@@ -1096,6 +1117,9 @@ msgstr "No hay tareas coincidentes"
 
 msgid "No open tasks"
 msgstr "No hay tareas abiertas"
+
+msgid "No open tasks. Press a to add one."
+msgstr "No hay tareas abiertas. Pulsa a para añadir una."
 
 msgid "No overdue tasks"
 msgstr "No hay tareas vencidas"
@@ -1154,6 +1178,9 @@ msgstr "Nada vence hoy"
 msgid "Nothing on this day."
 msgstr "Nada este día."
 
+msgid "Nothing overdue."
+msgstr "Nada vencido."
+
 msgid "Nothing planned."
 msgstr "Nada planificado."
 
@@ -1165,6 +1192,9 @@ msgstr "Las notificaciones funcionan."
 
 msgid "Notify when a task reminder is due"
 msgstr "Notificar cuando venza un recordatorio de tarea"
+
+msgid "Now"
+msgstr "Ahora"
 
 msgid "Number"
 msgstr "Número"
@@ -1211,6 +1241,12 @@ msgstr "Abrir / Unirse"
 msgid "Open GitHub"
 msgstr "Abrir GitHub"
 
+msgid "Open Kurrent"
+msgstr "Abrir Kurrent"
+
+msgid "Open Kurrent with this search"
+msgstr "Abrir Kurrent con esta búsqueda"
+
 msgid "Open day"
 msgstr "Abrir día"
 
@@ -1240,6 +1276,9 @@ msgstr "Abrir el editor completo"
 
 msgid "Open the inline editor"
 msgstr "Abrir el editor en línea"
+
+msgid "Open “%1”"
+msgstr "Abrir «%1»"
 
 msgid "Organize"
 msgstr "Organizar"
@@ -1517,6 +1556,9 @@ msgstr "Buscar o fijar ubicación…"
 msgid "Search parent task…"
 msgstr "Buscar tarea principal…"
 
+msgid "Search tasks for “%1”"
+msgstr "Buscar «%1» en las tareas"
+
 msgid "Search tasks…"
 msgstr "Buscar tareas…"
 
@@ -1525,6 +1567,12 @@ msgstr "Texto de búsqueda:"
 
 msgid "Search titles only"
 msgstr "Buscar solo títulos"
+
+msgid "Search:"
+msgstr "Buscar:"
+
+msgid "Search: %1 (Esc clears)"
+msgstr "Búsqueda: %1 (Esc la borra)"
 
 msgid "Second sort"
 msgstr "Segundo orden"
@@ -1622,6 +1670,9 @@ msgstr "Mostrar sugerencias para este día"
 msgid "Show task counts"
 msgstr "Mostrar recuentos de tareas"
 
+msgid "Show the task widget"
+msgstr "Mostrar el widget de tareas"
+
 msgid "Show this label in the sidebar filter"
 msgstr "Mostrar esta etiqueta en el filtro de la barra lateral"
 
@@ -1654,6 +1705,12 @@ msgstr "Prueba de humo"
 
 msgid "Snoozing only moves the reminder, not the due date."
 msgstr "Posponer solo mueve el recordatorio, no el vencimiento."
+
+msgid "Someday"
+msgstr "Algún día"
+
+msgid "Soon"
+msgstr "Pronto"
 
 msgid "Sort by:"
 msgstr "Ordenar por:"
@@ -1720,6 +1777,9 @@ msgstr "Opciones de carriles"
 
 msgid "Swimlanes"
 msgstr "Carriles"
+
+msgid "Switch Kurrent to the “%1” view"
+msgstr "Cambiar Kurrent a la vista «%1»"
 
 msgid "Sync now"
 msgstr "Sincronizar ahora"
@@ -2039,6 +2099,12 @@ msgstr "ayer"
 msgid "“%1” becomes a task of its own at %2–%3. The series keeps its time and goes on with its next occurrence. Undo brings both back."
 msgstr "«%1» será una tarea propia de %2 a %3. La serie mantiene su hora y continúa con la siguiente repetición. Deshacer revierte ambas cosas."
 
+msgid "↑ done|← tomorrow          → today|↓ someday"
+msgstr "↑ hecha|← mañana          → hoy|↓ algún día"
+
+msgid "↑↓ move · x done · t today · m tomorrow · d someday · a add · / search · g go through overdue · q quit"
+msgstr "↑↓ mover · x hecha · t hoy · m mañana · d algún día · a añadir · / buscar · g repasar vencidas · q salir"
+
 msgid "%1 open task"
 msgid_plural "%1 open tasks"
 msgstr[0] "%1 tarea abierta"
@@ -2158,3 +2224,13 @@ msgid "Undo moving %1 task"
 msgid_plural "Undo moving %1 tasks"
 msgstr[0] "Deshacer mover %1 tarea"
 msgstr[1] "Deshacer mover %1 tareas"
+
+msgid "1 day overdue"
+msgid_plural "%1 days overdue"
+msgstr[0] "Vencida hace 1 día"
+msgstr[1] "Vencida hace %1 días"
+
+msgid "1 day late"
+msgid_plural "%1 days late"
+msgstr[0] "hace 1 día"
+msgstr[1] "hace %1 días"

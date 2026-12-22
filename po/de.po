@@ -149,8 +149,17 @@ msgstr "Label „%1“ hinzufügen"
 msgid "Add location"
 msgstr "Ort hinzufügen"
 
+msgid "Add or search tasks in Kurrent"
+msgstr "Aufgaben in Kurrent anlegen oder suchen"
+
+msgid "Add or search todos in Kurrent"
+msgstr "Aufgaben in Kurrent anlegen oder suchen"
+
 msgid "Add task for this day"
 msgstr "Aufgabe für diesen Tag anlegen"
+
+msgid "Add task “%1”"
+msgstr "Aufgabe „%1“ anlegen"
 
 msgid "Advanced"
 msgstr "Erweitert"
@@ -168,6 +177,9 @@ msgid "Akonadi is not available."
 msgstr "Akonadi ist nicht verfügbar."
 
 msgid "Akonadi is not running"
+msgstr "Akonadi läuft nicht"
+
+msgid "Akonadi not running"
 msgstr "Akonadi läuft nicht"
 
 msgid "Akonadi offline"
@@ -467,6 +479,9 @@ msgstr "Aufgaben konnten nicht geladen werden"
 msgid "Counts"
 msgstr "Zähler"
 
+msgid "Create a new task in Kurrent"
+msgstr "Eine neue Aufgabe in Kurrent anlegen"
+
 msgid "Create label “%1”"
 msgstr "Label „%1“ anlegen"
 
@@ -739,6 +754,9 @@ msgstr "Allgemein"
 
 msgid "Give tasks a due or start date to see them planned by project and period."
 msgstr "Gib Aufgaben ein Fälligkeits- oder Startdatum, um sie nach Projekt und Zeitraum geplant zu sehen."
+
+msgid "Go through overdue"
+msgstr "Überfällige durchgehen"
 
 msgid "Go to today (H)"
 msgstr "Zu heute (H)"
@@ -1043,6 +1061,9 @@ msgstr "Neue Aufgabe"
 msgid "New task, Enter saves"
 msgstr "Neue Aufgabe, Enter speichert"
 
+msgid "New task:"
+msgstr "Neue Aufgabe:"
+
 msgid "New tasks"
 msgstr "Neue Aufgaben"
 
@@ -1096,6 +1117,9 @@ msgstr "Keine passenden Aufgaben"
 
 msgid "No open tasks"
 msgstr "Keine offenen Aufgaben"
+
+msgid "No open tasks. Press a to add one."
+msgstr "Keine offenen Aufgaben. Mit a eine anlegen."
 
 msgid "No overdue tasks"
 msgstr "Keine überfälligen Aufgaben"
@@ -1154,6 +1178,9 @@ msgstr "Heute nichts fällig"
 msgid "Nothing on this day."
 msgstr "An diesem Tag nichts."
 
+msgid "Nothing overdue."
+msgstr "Nichts überfällig."
+
 msgid "Nothing planned."
 msgstr "Nichts geplant."
 
@@ -1165,6 +1192,9 @@ msgstr "Benachrichtigungen funktionieren."
 
 msgid "Notify when a task reminder is due"
 msgstr "Benachrichtigen, wenn eine Aufgabenerinnerung fällig ist"
+
+msgid "Now"
+msgstr "Jetzt"
 
 msgid "Number"
 msgstr "Zahl"
@@ -1211,6 +1241,12 @@ msgstr "Öffnen / Beitreten"
 msgid "Open GitHub"
 msgstr "GitHub öffnen"
 
+msgid "Open Kurrent"
+msgstr "Kurrent öffnen"
+
+msgid "Open Kurrent with this search"
+msgstr "Kurrent mit dieser Suche öffnen"
+
 msgid "Open day"
 msgstr "Tag öffnen"
 
@@ -1240,6 +1276,9 @@ msgstr "Vollständigen Editor öffnen"
 
 msgid "Open the inline editor"
 msgstr "Inline-Editor öffnen"
+
+msgid "Open “%1”"
+msgstr "„%1“ öffnen"
 
 msgid "Organize"
 msgstr "Organisieren"
@@ -1517,6 +1556,9 @@ msgstr "Ort suchen oder setzen…"
 msgid "Search parent task…"
 msgstr "Übergeordnete Aufgabe suchen …"
 
+msgid "Search tasks for “%1”"
+msgstr "Aufgaben nach „%1“ durchsuchen"
+
 msgid "Search tasks…"
 msgstr "Aufgaben suchen …"
 
@@ -1525,6 +1567,12 @@ msgstr "Suchtext:"
 
 msgid "Search titles only"
 msgstr "Nur Titel durchsuchen"
+
+msgid "Search:"
+msgstr "Suche:"
+
+msgid "Search: %1 (Esc clears)"
+msgstr "Suche: %1 (Esc leert)"
 
 msgid "Second sort"
 msgstr "Zweite Sortierung"
@@ -1622,6 +1670,9 @@ msgstr "Vorschläge für diesen Tag zeigen"
 msgid "Show task counts"
 msgstr "Aufgabenzähler anzeigen"
 
+msgid "Show the task widget"
+msgstr "Das Aufgaben-Widget anzeigen"
+
 msgid "Show this label in the sidebar filter"
 msgstr "Dieses Label im Seitenleistenfilter anzeigen"
 
@@ -1654,6 +1705,12 @@ msgstr "Smoke-Test"
 
 msgid "Snoozing only moves the reminder, not the due date."
 msgstr "Schlummern verschiebt nur die Erinnerung, nicht die Fälligkeit."
+
+msgid "Someday"
+msgstr "Irgendwann"
+
+msgid "Soon"
+msgstr "Bald"
 
 msgid "Sort by:"
 msgstr "Sortieren nach:"
@@ -1720,6 +1777,9 @@ msgstr "Swimlane-Optionen"
 
 msgid "Swimlanes"
 msgstr "Swimlanes"
+
+msgid "Switch Kurrent to the “%1” view"
+msgstr "In Kurrent zur Ansicht „%1“ wechseln"
 
 msgid "Sync now"
 msgstr "Jetzt synchronisieren"
@@ -2039,6 +2099,12 @@ msgstr "gestern"
 msgid "“%1” becomes a task of its own at %2–%3. The series keeps its time and goes on with its next occurrence. Undo brings both back."
 msgstr "„%1“ wird eine eigene Aufgabe von %2 bis %3. Die Serie behält ihre Uhrzeit und geht mit dem nächsten Vorkommen weiter. Rückgängig nimmt beides zurück."
 
+msgid "↑ done|← tomorrow          → today|↓ someday"
+msgstr "↑ erledigt|← morgen          → heute|↓ irgendwann"
+
+msgid "↑↓ move · x done · t today · m tomorrow · d someday · a add · / search · g go through overdue · q quit"
+msgstr "↑↓ bewegen · x erledigt · t heute · m morgen · d irgendwann · a neu · / suchen · g Überfällige durchgehen · q beenden"
+
 msgid "%1 open task"
 msgid_plural "%1 open tasks"
 msgstr[0] "%1 offene Aufgabe"
@@ -2158,3 +2224,13 @@ msgid "Undo moving %1 task"
 msgid_plural "Undo moving %1 tasks"
 msgstr[0] "Verschieben von %1 Aufgabe rückgängig machen"
 msgstr[1] "Verschieben von %1 Aufgaben rückgängig machen"
+
+msgid "1 day overdue"
+msgid_plural "%1 days overdue"
+msgstr[0] "1 Tag überfällig"
+msgstr[1] "%1 Tage überfällig"
+
+msgid "1 day late"
+msgid_plural "%1 days late"
+msgstr[0] "seit 1 Tag"
+msgstr[1] "seit %1 Tagen"

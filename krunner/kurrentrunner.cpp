@@ -10,6 +10,26 @@
 #include <QDBusMessage>
 #include <QIcon>
 
+namespace
+{
+struct View {
+    QString id;
+    QString name;
+};
+
+// The views the runner opens, named as in the widget's sidebar.
+QList<View> views()
+{
+    return {
+        {QStringLiteral("today"), i18n("Today")},
+        {QStringLiteral("inbox"), i18n("Inbox")},
+        {QStringLiteral("overdue"), i18n("Overdue")},
+        {QStringLiteral("tomorrow"), i18n("Tomorrow")},
+        {QStringLiteral("scheduled"), i18n("Scheduled")},
+    };
+}
+}
+
 class KurrentRunner : public KRunner::AbstractRunner
 {
     Q_OBJECT
@@ -55,20 +75,13 @@ public:
             addMatch(QStringLiteral("show"), i18n("Open Kurrent"), i18n("Show the task widget"), QStringLiteral("show"));
         }
 
-        const QStringList viewIds = {
-            QStringLiteral("today"),
-            QStringLiteral("inbox"),
-            QStringLiteral("overdue"),
-            QStringLiteral("tomorrow"),
-            QStringLiteral("scheduled"),
-        };
-        for (const QString &viewId : viewIds) {
-            if (lower == QStringLiteral("task ") + viewId || lower == QStringLiteral("kurrent ") + viewId) {
-                addMatch(QStringLiteral("view-") + viewId,
-                         i18n("Open %1", viewId),
-                         i18n("Switch Kurrent to the %1 view", viewId),
+        for (const View &view : views()) {
+            if (lower == QStringLiteral("task ") + view.id || lower == QStringLiteral("kurrent ") + view.id) {
+                addMatch(QStringLiteral("view-") + view.id,
+                         i18n("Open “%1”", view.name),
+                         i18n("Switch Kurrent to the “%1” view", view.name),
                          QStringLiteral("openView"),
-                         viewId);
+                         view.id);
             }
         }
 
