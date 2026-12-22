@@ -53,6 +53,9 @@ msgstr "%1 px"
 msgid "%1 to %2: nothing planned"
 msgstr "Du %1 au %2 : rien de prévu"
 
+msgid "%1, %2"
+msgstr "%1, %2"
+
 msgid "%1: nothing planned"
 msgstr "%1 : rien de prévu"
 
@@ -1016,6 +1019,9 @@ msgstr "Plus…"
 msgid "Morning"
 msgstr "Matin"
 
+msgid "Morning summary"
+msgstr "Résumé du matin"
+
 msgid "Most important first. Click a day on the right to pick it; drag onto a green gap to give a time."
 msgstr "Le plus important d’abord. Cliquez sur un jour à droite pour le choisir ; faites glisser sur un créneau vert pour fixer une heure."
 
@@ -1192,6 +1198,9 @@ msgstr "Notifications"
 
 msgid "Notifications work."
 msgstr "Les notifications fonctionnent."
+
+msgid "Notify once a day about tasks due today and overdue"
+msgstr "Notifier une fois par jour les tâches dues aujourd’hui et en retard"
 
 msgid "Notify when a task reminder is due"
 msgstr "Notifier lorsqu’un rappel de tâche est dû"

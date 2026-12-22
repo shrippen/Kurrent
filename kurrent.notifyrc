@@ -8,3 +8,8 @@ Name=Task reminder
 Comment=A task reminder is due
 Action=Popup|Sound
 Sound=message-new-instant
+
+[Event/morningDigest]
+Name=Morning summary
+Comment=Tasks due today and overdue
+Action=Popup

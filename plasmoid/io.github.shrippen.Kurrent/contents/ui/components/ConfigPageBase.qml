@@ -154,6 +154,10 @@ KCM.SimpleKCM {
     property bool cfg_suppressRemindersDuringEventsDefault
     property string cfg_busyCalendarIds
     property string cfg_busyCalendarIdsDefault
+    property bool cfg_digestEnabled
+    property bool cfg_digestEnabledDefault
+    property int cfg_digestTime
+    property int cfg_digestTimeDefault
     property string cfg_mainPaneMode
     property string cfg_mainPaneModeDefault
     property string cfg_smartViews

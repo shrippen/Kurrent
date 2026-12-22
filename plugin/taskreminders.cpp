@@ -1,6 +1,10 @@
 #include "taskreminders.h"
 
+#include "akonadiloader.h"
+#include "digest.h"
+#include "sharedsettings.h"
 #include "taskcalendar.h"
+#include "taskentry.h"
 #include "tasklogic.h"
 
 #include <KLocalizedString>
@@ -16,6 +20,8 @@ constexpr int kScanIntervalMs = 30000;
 // First scan: look this far back, so a reminder due just before start still fires.
 constexpr int kFirstScanBackSecs = 45;
 constexpr int kLastHour = 23;
+const QString kDigestEnabled = QStringLiteral("digestEnabled");
+const QString kDigestTime = QStringLiteral("digestTime");
 }
 
 TaskReminders::TaskReminders(SharedTasks &shared, Host host, QObject *parent)
@@ -23,6 +29,19 @@ TaskReminders::TaskReminders(SharedTasks &shared, Host host, QObject *parent)
     , m_shared(shared)
     , m_host(std::move(host))
 {
+    if (!m_host.now) {
+        m_host.now = [] { return QDateTime::currentDateTime(); };
+    }
+    if (!m_host.loaded) {
+        m_host.loaded = [] {
+            const AkonadiLoader &loader = AkonadiLoader::instance();
+            return loader.loaded() && !loader.loading();
+        };
+    }
+    if (!m_host.announce) {
+        m_host.announce = [this](int today, int overdue) { announceDigest(today, overdue); };
+    }
+
     m_timer.setInterval(kScanIntervalMs);
     m_timer.setSingleShot(false);
     connect(&m_timer, &QTimer::timeout, this, &TaskReminders::check);
@@ -99,7 +118,7 @@ void TaskReminders::check()
     if (!m_enabled || !m_host.available()) {
         return;
     }
-    const QDateTime now = QDateTime::currentDateTime();
+    const QDateTime now = m_host.now();
     if (TaskLogic::inQuietHours(now.time(), m_quietStart, m_quietEnd,
         m_quietEnabled ? TaskLogic::QuietHoursMode::Enabled : TaskLogic::QuietHoursMode::Disabled)) {
         return;
@@ -107,6 +126,7 @@ void TaskReminders::check()
     if (inBusyEvent(now)) {
         return;
     }
+    checkDigest(now);
     const QDateTime from = m_lastScan.isValid() ? m_lastScan : now.addSecs(-kFirstScanBackSecs);
     for (auto it = m_shared.tasks().cbegin(); it != m_shared.tasks().cend(); ++it) {
         if (!it->todo || it->todo->isCompleted()) {
@@ -120,6 +140,65 @@ void TaskReminders::check()
         notify(it.key(), it->todo->summary(), when);
     }
     m_lastScan = now;
+}
+
+// The morning summary. Quiet hours and events (see check) only delay it to a later scan.
+void TaskReminders::checkDigest(const QDateTime &now)
+{
+    SharedSettings *settings = SharedSettings::instance();
+    const QVariantMap values = settings->values();
+    if (!m_host.widget() || !values.value(kDigestEnabled).toBool() || !m_host.loaded()) {
+        return;
+    }
+    // digestDay() reads the file: another widget or process may just have sent it.
+    if (Digest::decide(now, values.value(kDigestTime).toInt(), settings->digestDay()) != Digest::Decision::Send) {
+        return;
+    }
+    // Marked before sending, also with nothing due: one summary (or none) per day.
+    settings->setDigestDay(now.date());
+
+    // Counted by the sidebar's rule, without its filters and without completed tasks.
+    QList<TaskEntry> tasks;
+    for (auto it = m_shared.tasks().cbegin(); it != m_shared.tasks().cend(); ++it) {
+        if (it->todo) {
+            tasks.append(TaskEntries::fromShared(m_shared, it.value(), 0, false));
+        }
+    }
+    const QVariantMap counts = TaskLogic::computeCounts(tasks, {}, {}, now.date()).viewCounts;
+    const int today = counts.value(TaskLogic::ViewId::Today).toInt();
+    const int overdue = counts.value(TaskLogic::ViewId::Overdue).toInt();
+    if (today == 0 && overdue == 0) {
+        return;
+    }
+    m_host.announce(today, overdue);
+}
+
+void TaskReminders::announceDigest(int today, int overdue)
+{
+#ifdef KURRENT_HAS_NOTIFICATIONS
+    const QString dueText = i18np("%1 due today", "%1 due today", today);
+    const QString overdueText = i18n("%1 overdue", overdue);
+    QString text = i18n("%1, %2", dueText, overdueText);
+    if (today == 0) {
+        text = overdueText;
+    } else if (overdue == 0) {
+        text = dueText;
+    }
+
+    auto *notification = new KNotification(QStringLiteral("morningDigest"), KNotification::CloseOnTimeout, this);
+    // Inside plasmashell the default component is not ours; kurrent.notifyrc holds the event.
+    notification->setComponentName(QStringLiteral("kurrent"));
+    notification->setTitle(i18n("Today"));
+    notification->setText(text);
+    KNotificationAction *open = notification->addDefaultAction(i18n("Show Kurrent"));
+    connect(open, &KNotificationAction::activated, this, [this]() {
+        m_host.show();
+    });
+    notification->sendEvent();
+#else
+    Q_UNUSED(today);
+    Q_UNUSED(overdue);
+#endif
 }
 
 bool TaskReminders::sendTest(const QString &title, const QString &text)

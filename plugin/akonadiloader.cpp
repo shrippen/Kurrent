@@ -195,6 +195,11 @@ AkonadiLoader::FetchStats AkonadiLoader::fetchStats() const
     return stats;
 }
 
+bool AkonadiLoader::loaded() const
+{
+    return m_loaded;
+}
+
 void AkonadiLoader::setAvailable(bool available)
 {
     if (m_available == available) {
@@ -233,6 +238,7 @@ void AkonadiLoader::resetForTest(bool available)
     m_fetchSeenIds.clear();
     m_fetchOkCollections.clear();
     m_stats = FetchStats();
+    m_loaded = false;
     m_pendingBusyFetchJobs = 0;
     m_busyFetchIntervals.clear();
     m_enabledIds.clear();
@@ -595,6 +601,8 @@ void AkonadiLoader::onItemsFetched(const Akonadi::Item::List &items, const QStri
         return;
     }
     m_pendingFetchJobs = 0;
+    // Read before pruneAfterWave clears the list of read collections.
+    m_loaded = m_loaded || !m_fetchOkCollections.isEmpty();
     pruneAfterWave();
 
     setLoading(false);

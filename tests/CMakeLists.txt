@@ -193,6 +193,15 @@ set_tests_properties(kurrent-taskstore PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
 )
 
+add_executable(kurrent-digest-test
+    digest_test.cpp
+    ${CMAKE_SOURCE_DIR}/plugin/digest.cpp
+    ${CMAKE_SOURCE_DIR}/plugin/digest.h
+)
+target_include_directories(kurrent-digest-test PRIVATE ${CMAKE_SOURCE_DIR}/plugin)
+target_link_libraries(kurrent-digest-test PRIVATE Qt6::Core Qt6::Test)
+add_test(NAME kurrent-digest COMMAND kurrent-digest-test)
+
 # TaskController + MemoryTaskStore: compile sources into the test binary because
 # kurrentplugin hides symbols (-fvisibility=hidden).
 find_package(KF6 REQUIRED COMPONENTS I18n)
@@ -203,6 +212,7 @@ set(KURRENT_CONTROLLER_TEST_SOURCES
     ${CMAKE_SOURCE_DIR}/plugin/taskagenda.cpp
     ${CMAKE_SOURCE_DIR}/plugin/taskentry.cpp
     ${CMAKE_SOURCE_DIR}/plugin/taskreminders.cpp
+    ${CMAKE_SOURCE_DIR}/plugin/digest.cpp
     ${CMAKE_SOURCE_DIR}/plugin/taskundo.cpp
     ${CMAKE_SOURCE_DIR}/plugin/taskwriter.cpp
     ${CMAKE_SOURCE_DIR}/plugin/settingsbridge.cpp
@@ -370,6 +380,31 @@ target_link_libraries(kurrent-taskcontroller-multi-test PRIVATE
 add_test(NAME kurrent-taskcontroller-multi COMMAND kurrent-taskcontroller-multi-test)
 set_tests_properties(kurrent-taskcontroller-multi PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
+# The morning summary through the reminders of two controllers.
+add_executable(kurrent-taskcontroller-digest-test
+    taskcontroller_digest_test.cpp
+    ${KURRENT_CONTROLLER_TEST_SOURCES}
+)
+target_compile_definitions(kurrent-taskcontroller-digest-test PRIVATE
+    TRANSLATION_DOMAIN="${KURRENT_TRANSLATION_DOMAIN}"
+    KURRENT_WITH_DEMO
+    KURRENT_TEST_DEMO_WORLD="${CMAKE_SOURCE_DIR}/demo/world.json")
+target_include_directories(kurrent-taskcontroller-digest-test PRIVATE ${CMAKE_SOURCE_DIR}/plugin)
+target_link_libraries(kurrent-taskcontroller-digest-test PRIVATE
+    Qt6::Core
+    Qt6::Gui
+    Qt6::Qml
+    Qt6::DBus
+    Qt6::Concurrent
+    Qt6::Test
+    KF6::CalendarCore
+    KF6::I18n
+    KF6::ConfigCore
+    KPim6::AkonadiCore
+)
+add_test(NAME kurrent-taskcontroller-digest COMMAND kurrent-taskcontroller-digest-test)
+set_tests_properties(kurrent-taskcontroller-digest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
 # kurrentcore as built: catches a library that loses TRANSLATION_DOMAIN.
 add_executable(kurrent-core-i18n-test core_i18n_test.cpp)
 target_compile_definitions(kurrent-core-i18n-test PRIVATE
@@ -410,6 +445,7 @@ if(KURRENT_BUILD_BENCH)
         ${CMAKE_SOURCE_DIR}/plugin/taskagenda.cpp
         ${CMAKE_SOURCE_DIR}/plugin/taskentry.cpp
         ${CMAKE_SOURCE_DIR}/plugin/taskreminders.cpp
+        ${CMAKE_SOURCE_DIR}/plugin/digest.cpp
         ${CMAKE_SOURCE_DIR}/plugin/taskundo.cpp
         ${CMAKE_SOURCE_DIR}/plugin/taskwriter.cpp
         ${CMAKE_SOURCE_DIR}/plugin/settingsbridge.cpp
@@ -460,6 +496,8 @@ set(_kurrent_test_targets
     kurrent-akonadiloader-test
     kurrent-core-i18n-test
     kurrent-tui-screens-test
+    kurrent-digest-test
+    kurrent-taskcontroller-digest-test
 )
 
 find_package(Qt6 COMPONENTS QuickTest Qml Quick)

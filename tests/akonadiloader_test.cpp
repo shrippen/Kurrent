@@ -30,6 +30,7 @@ private Q_SLOTS:
     void init();
     void cleanup();
 
+    void loadedAfterFetchedWave();
     void takesNewItem();
     void rejectsOlderRevision();
     void takesNewerRevision();
@@ -113,6 +114,18 @@ void AkonadiLoaderTest::cleanup()
 {
     shared().reset();
     loader().resetForTest(false);
+}
+
+// An empty list counts as read; a failed fetch does not.
+void AkonadiLoaderTest::loadedAfterFetchedWave()
+{
+    loader().m_pendingFetchJobs = 1;
+    loader().onItemsFetched({}, QStringLiteral("boom"), kInbox);
+    QVERIFY(!loader().loaded());
+
+    loader().m_pendingFetchJobs = 1;
+    loader().onItemsFetched({}, QString(), kInbox);
+    QVERIFY(loader().loaded());
 }
 
 void AkonadiLoaderTest::takesNewItem()

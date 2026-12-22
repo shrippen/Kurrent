@@ -83,7 +83,10 @@ ConfigPageBase {
         selectCombo(tooltipCombo, cfg_panelTooltip || "open")
         selectCombo(quietStartCombo, String(cfg_quietHoursStart))
         selectCombo(quietEndCombo, String(cfg_quietHoursEnd))
+        selectCombo(digestCombo, String(Math.floor(cfg_digestTime / root.minutesPerHour)))
     }
+
+    readonly property int minutesPerHour: 60
 
     readonly property var hourModel: (function() {
         var rows = []
@@ -270,6 +273,28 @@ ConfigPageBase {
                 text: i18n("Only opaque (busy) events count. Transparent events are ignored.")
             }
 
+            QQC2.CheckBox {
+                id: digestCheck
+                Kirigami.FormData.label: i18n("Morning summary")
+                text: i18n("Notify once a day about tasks due today and overdue")
+                enabled: notifyCheck.checked
+                checked: root.cfg_digestEnabled
+                onCheckedChanged: root.cfg_digestEnabled = checked
+            }
+
+            RowLayout {
+                enabled: notifyCheck.checked && digestCheck.checked
+                spacing: Kirigami.Units.smallSpacing
+                QQC2.Label { text: i18n("From") }
+                QQC2.ComboBox {
+                    id: digestCombo
+                    textRole: "text"
+                    model: root.hourModel
+                    onActivated: root.cfg_digestTime = Number(model[currentIndex].value) * root.minutesPerHour
+                    Component.onCompleted: selectCombo(digestCombo, String(Math.floor((plasmoid.configuration.digestTime !== undefined ? plasmoid.configuration.digestTime : 480) / root.minutesPerHour)))
+                }
+            }
+
         }
 
         Kirigami.Heading {
@@ -364,7 +389,9 @@ ConfigPageBase {
                 "quietHoursStart",
                 "quietHoursEnd",
                 "suppressRemindersDuringEvents",
-                "busyCalendarIds"
+                "busyCalendarIds",
+                "digestEnabled",
+                "digestTime"
             ]
         }
     }

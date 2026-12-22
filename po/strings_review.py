@@ -5,6 +5,8 @@ Each row: msgid (as written in QML, escapes kept), de, es, fr, ja, zh_CN. None =
 
 _ROWS = [
     ('Due %1', 'Fällig %1', 'Vence %1', 'Échéance %1', '期限 %1', '到期 %1'),
+    ('Notify once a day about tasks due today and overdue', 'Einmal am Tag über heute fällige und überfällige Aufgaben benachrichtigen', 'Notificar una vez al día las tareas que vencen hoy y las atrasadas', 'Notifier une fois par jour les tâches dues aujourd’hui et en retard', '今日が期限のタスクと期限切れのタスクを1日1回通知する', '每天通知一次今天到期和已逾期的任务'),
+    ('Morning summary', 'Morgen-Zusammenfassung', 'Resumen matutino', 'Résumé du matin', '朝のまとめ', '早间摘要'),
     ('Link', 'Link', 'Enlace', 'Lien', 'リンク', '链接'),
     ('%1 %2 on %3', '%1 %2 am %3', '%1 %2 el %3', '%1 %2 le %3', '%3: %1 %2', '%3：%1 %2'),
     ('0 = show all time periods', '0 = alle Zeiträume anzeigen', '0 = mostrar todos los periodos', '0 = afficher toutes les périodes', '0 = すべての期間を表示', '0 = 显示所有时间段'),

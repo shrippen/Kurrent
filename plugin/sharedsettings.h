@@ -5,6 +5,7 @@
 #include <KConfigWatcher>
 #include <KSharedConfig>
 
+#include <QDate>
 #include <QObject>
 #include <QString>
 #include <QStringList>
@@ -36,6 +37,10 @@ public:
     Q_INVOKABLE void storeString(const QString &key, const QString &value);
     /** Writes one known key (typed like its spec) and emits changed() when it differs. */
     void store(const QString &key, const QVariant &value);
+    /** The day of the last morning summary, read from disk; invalid before the first. */
+    QDate digestDay();
+    /** Written at once, so other processes see it. Not a setting: never reset or mirrored. */
+    void setDigestDay(const QDate &day);
 
 Q_SIGNALS:
     void changed();
@@ -62,6 +67,7 @@ private:
     static void writeConfigProperty(QObject *configuration, const QString &key, const QVariant &value);
     static bool sameValue(const QVariant &left, const QVariant &right, ValueType type);
     static QVariant typedValue(const QVariant &value, ValueType type);
+    static const KeySpec kSpecs[];
     static const KeySpec *specs();
     static const KeySpec *specFor(const QString &key);
     static int specCount();

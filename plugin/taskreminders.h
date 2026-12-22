@@ -11,12 +11,14 @@
 
 /**
  * The reminder topic of one controller: the notification settings, the timer that scans
- * the tasks for due reminders, and the notification with its snooze actions.
+ * the tasks for due reminders, the notification with its snooze actions, and the morning
+ * summary ("3 due today, 2 overdue"), once a day across all controllers and processes.
  *
- *   QML ── controller ──> TaskReminders ── reads ──> SharedTasks, TaskCalendar, TaskLogic
- *                              │
+ *   QML ── controller ──> TaskReminders ── reads ──> SharedTasks, TaskCalendar, TaskLogic,
+ *                              │                     Digest, SharedSettings (summary)
  *                              ├── Host.available ──> controller (is Akonadi reachable)
- *                              └── Host.snooze ─────> controller (a write, with undo)
+ *                              ├── Host.snooze ─────> controller (a write, with undo)
+ *                              └── Host.widget, show ─> controller (who sends, open it)
  *
  * Without KNotifications at build time it sends nothing.
  */
@@ -29,6 +31,13 @@ public:
     struct Host {
         std::function<bool()> available;
         std::function<void(qint64, const QString &)> snooze;
+        /// True for a widget on the desktop or panel; settings pages and terminal send no summary.
+        std::function<bool()> widget;
+        std::function<void()> show;
+        // Left empty by the controller, filled with the real ones; tests replace them.
+        std::function<QDateTime()> now = {};
+        std::function<bool()> loaded = {};
+        std::function<void(int today, int overdue)> announce = {};
     };
 
     TaskReminders(SharedTasks &shared, Host host, QObject *parent);
@@ -57,6 +66,8 @@ Q_SIGNALS:
 
 private:
     void check();
+    void checkDigest(const QDateTime &now);
+    void announceDigest(int today, int overdue);
     void notify(qint64 itemId, const QString &summary, const QDateTime &when);
     bool inBusyEvent(const QDateTime &when) const;
 
@@ -71,4 +82,6 @@ private:
     int m_quietStart = 22;
     int m_quietEnd = 7;
     bool m_suppressDuringEvents = false;
+
+    friend class TaskDigestTest; // tests/taskcontroller_digest_test.cpp sets the clock and scans
 };

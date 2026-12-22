@@ -3,6 +3,7 @@ messages, reminders and global shortcuts (TaskController)."""
 
 CONTROLLER = {
     "de": {
+        "%1, %2": "%1, %2",
         "1 hour": "1 Stunde",
         "15 minutes": "15 Minuten",
         "A task cannot be its own parent.": "Eine Aufgabe kann nicht ihre eigene Oberaufgabe sein.",
@@ -28,6 +29,7 @@ CONTROLLER = {
         "This project cannot accept tasks.": "Dieses Projekt kann keine Aufgaben aufnehmen.",
     },
     "es": {
+        "%1, %2": "%1, %2",
         "1 hour": "1 hora",
         "15 minutes": "15 minutos",
         "A task cannot be its own parent.": "Una tarea no puede ser su propia tarea principal.",
@@ -53,6 +55,7 @@ CONTROLLER = {
         "This project cannot accept tasks.": "Este proyecto no admite tareas.",
     },
     "fr": {
+        "%1, %2": "%1, %2",
         "1 hour": "1 heure",
         "15 minutes": "15 minutes",
         "A task cannot be its own parent.": "Une tâche ne peut pas être sa propre tâche parente.",
@@ -78,6 +81,7 @@ CONTROLLER = {
         "This project cannot accept tasks.": "Ce projet ne peut pas recevoir de tâches.",
     },
     "ja": {
+        "%1, %2": "%1、%2",
         "1 hour": "1 時間",
         "15 minutes": "15 分",
         "A task cannot be its own parent.": "タスクを自分自身の親にすることはできません。",
@@ -103,6 +107,7 @@ CONTROLLER = {
         "This project cannot accept tasks.": "このプロジェクトにはタスクを追加できません。",
     },
     "zh_CN": {
+        "%1, %2": "%1，%2",
         "1 hour": "1 小时",
         "15 minutes": "15 分钟",
         "A task cannot be its own parent.": "任务不能成为自己的父任务。",

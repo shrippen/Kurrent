@@ -224,6 +224,13 @@
         <entry name="busyCalendarIds" type="String">
             <default></default>
         </entry>
+        <entry name="digestEnabled" type="Bool">
+            <default>true</default>
+        </entry>
+        <!-- Morning summary: minutes after midnight, 480 = 08:00 -->
+        <entry name="digestTime" type="Int">
+            <default>480</default>
+        </entry>
         <entry name="mainPaneMode" type="String">
             <default>list</default>
         </entry>

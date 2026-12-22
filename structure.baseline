@@ -30,7 +30,6 @@ plugin/quickadd.cpp	-	lines=878
 plugin/quickadd.cpp	TaskLogic::datePhrasesFor	length=89
 plugin/quickadd.cpp	TaskLogic::parseQuickAdd	ccn=32 length=115
 plugin/quickadd.cpp	TaskLogic::suggestQuickAdd	ccn=19 length=105
-plugin/sharedsettings.cpp	SharedSettings::specs	length=100
 plugin/taskagenda.cpp	TaskAgenda::agendaDays	ccn=20 length=127
 plugin/taskagenda.cpp	TaskAgenda::agendaTasksForRange	ccn=18
 plugin/taskcalendar.cpp	TaskCalendar::appendBusyIntervals	ccn=19

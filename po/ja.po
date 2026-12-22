@@ -53,6 +53,9 @@ msgstr "%1 px"
 msgid "%1 to %2: nothing planned"
 msgstr "%1〜%2：予定なし"
 
+msgid "%1, %2"
+msgstr "%1、%2"
+
 msgid "%1: nothing planned"
 msgstr "%1：予定なし"
 
@@ -1016,6 +1019,9 @@ msgstr "詳細…"
 msgid "Morning"
 msgstr "朝"
 
+msgid "Morning summary"
+msgstr "朝のまとめ"
+
 msgid "Most important first. Click a day on the right to pick it; drag onto a green gap to give a time."
 msgstr "重要なものから順に表示します。右の日付をクリックすると選択、緑の空き時間にドラッグすると時刻が決まります。"
 
@@ -1192,6 +1198,9 @@ msgstr "通知"
 
 msgid "Notifications work."
 msgstr "通知は正常に動作しています。"
+
+msgid "Notify once a day about tasks due today and overdue"
+msgstr "今日が期限のタスクと期限切れのタスクを1日1回通知する"
 
 msgid "Notify when a task reminder is due"
 msgstr "タスクリマインダーの期限時に通知"

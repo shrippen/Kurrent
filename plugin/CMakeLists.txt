@@ -49,6 +49,8 @@ add_library(kurrentcore STATIC
     akonaditaskstore.h
     boardlogic.cpp
     boardlogic.h
+    digest.cpp
+    digest.h
     sessionhooks.cpp
     sessionhooks.h
     taskagenda.cpp

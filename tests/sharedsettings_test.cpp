@@ -31,6 +31,7 @@ private Q_SLOTS:
     void seedsMissingKeysOnly();
     void storesTypedKnownKeys();
     void defaultsMatchMainXml();
+    void digestDayFromDisk();
 
 private:
     QTemporaryDir m_dir;
@@ -383,6 +384,26 @@ void SharedSettingsTest::defaultsMatchMainXml()
         QVERIFY2(actual == expected,
                  qPrintable(QStringLiteral("%1: SharedSettings '%2', main.xml '%3'").arg(it.key(), actual, expected)));
     }
+}
+
+// Another process writes the day: read it from disk, and no settings reset touches it.
+void SharedSettingsTest::digestDayFromDisk()
+{
+    const QString fileName = m_dir.filePath(QStringLiteral("kurrent-shared-digest"));
+    SharedSettings store(fileName);
+    QVERIFY(!store.digestDay().isValid());
+
+    KConfig other(fileName, KConfig::SimpleConfig);
+    other.group(QStringLiteral("State")).writeEntry("digestLastDay", QStringLiteral("2026-12-22"));
+    other.sync();
+    QCOMPARE(store.digestDay(), QDate(2026, 12, 22));
+
+    store.resetToDefaults();
+    QCOMPARE(store.digestDay(), QDate(2026, 12, 22));
+
+    store.setDigestDay(QDate(2026, 12, 23));
+    other.reparseConfiguration();
+    QCOMPARE(other.group(QStringLiteral("State")).readEntry("digestLastDay", QString()), QStringLiteral("2026-12-23"));
 }
 
 QTEST_MAIN(SharedSettingsTest)

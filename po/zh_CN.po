@@ -53,6 +53,9 @@ msgstr "%1 像素"
 msgid "%1 to %2: nothing planned"
 msgstr "%1 至 %2：无计划"
 
+msgid "%1, %2"
+msgstr "%1，%2"
+
 msgid "%1: nothing planned"
 msgstr "%1：无计划"
 
@@ -1016,6 +1019,9 @@ msgstr "更多…"
 msgid "Morning"
 msgstr "上午"
 
+msgid "Morning summary"
+msgstr "早间摘要"
+
 msgid "Most important first. Click a day on the right to pick it; drag onto a green gap to give a time."
 msgstr "最重要的排在前面。点击右侧的某一天来选择它；拖到绿色空档即可设定时间。"
 
@@ -1192,6 +1198,9 @@ msgstr "通知"
 
 msgid "Notifications work."
 msgstr "通知正常。"
+
+msgid "Notify once a day about tasks due today and overdue"
+msgstr "每天通知一次今天到期和已逾期的任务"
 
 msgid "Notify when a task reminder is due"
 msgstr "任务提醒到期时通知"

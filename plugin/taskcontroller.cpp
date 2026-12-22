@@ -248,11 +248,11 @@ TaskController::TaskController(QObject *parent)
 // Reminders; they ask whether Akonadi is up and snooze through this controller's write path.
 void TaskController::createReminders()
 {
-    m_reminders = new TaskReminders(
-        m_shared,
+    m_reminders = new TaskReminders(m_shared,
         {[this] { return m_akonadiAvailable; },
-         [this](qint64 itemId, const QString &preset) { snoozeTask(itemId, preset); }},
-        this);
+         [this](qint64 itemId, const QString &preset) { snoozeTask(itemId, preset); },
+         [this] { return m_session && s_sessionServices == SessionServices::On; },
+         [] { broadcastDbusShow(); }}, this);
     connect(m_reminders, &TaskReminders::enabledChanged, this, &TaskController::notificationsEnabledChanged);
     connect(m_reminders, &TaskReminders::defaultMinutesChanged, this, &TaskController::defaultReminderMinutesChanged);
     connect(m_reminders, &TaskReminders::quietHoursChanged, this, &TaskController::quietHoursChanged);
