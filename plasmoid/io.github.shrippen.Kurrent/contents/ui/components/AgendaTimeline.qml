@@ -337,7 +337,10 @@ Item {
             }
             TapHandler {
                 enabled: block.isTask && !grid.interactionsSuspended
-                onTapped: grid.blockClicked(block.modelData)
+                onTapped: {
+                    focusFrame.click()
+                    grid.blockClicked(block.modelData)
+                }
                 onDoubleTapped: block.openEditor()
             }
 
@@ -351,7 +354,7 @@ Item {
             Accessible.onPressAction: activate()
             Keys.onReturnPressed: function(event) { CardAccess.enter(block, event) }
             Keys.onEnterPressed: function(event) { CardAccess.enter(block, event) }
-            CardFocusFrame {}
+            CardFocusFrame { id: focusFrame }
 
             AgendaTaskDrag {
                 task: block.modelData

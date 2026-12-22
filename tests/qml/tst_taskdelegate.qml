@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtTest
 import "../../plasmoid/io.github.shrippen.Kurrent/contents/ui/components"
+import "../../plasmoid/io.github.shrippen.Kurrent/contents/ui/cardaccess.js" as CardAccess
 
 // A task row builds its reschedule menu when it is asked for, not with the row: about 30 rows
 // are on screen, each carried a menu of five items it rarely opens.
@@ -101,6 +102,30 @@ Item {
             compare(scene.toggled, [7], "Ctrl+click selects one more")
             compare(s.expanded, [7])
             fakeList.multiSelectEnabled = false
+        }
+
+        // Delete took the row the focus was left in, not the one just clicked.
+        function test_clickTakesTheFocus() {
+            const s = createTemporaryObject(focusScene, scene)
+            const other = createTemporaryObject(rowScene, scene, { y: 100 })
+            waitForRendering(s.row)
+            other.forceActiveFocus()
+            mouseClick(s.row, s.row.width / 2, 12)
+            compare(CardAccess.cardOf(scene.Window.activeFocusItem), s.row)
+            verify(!frameOf(s.row).shown, "no frame after a click")
+
+            s.before.forceActiveFocus()
+            keyClick(Qt.Key_Tab)
+            verify(frameOf(s.row).shown, "a frame for the keyboard")
+        }
+
+        function frameOf(row) {
+            for (const child of row.children) {
+                if (child instanceof CardFocusFrame) {
+                    return child
+                }
+            }
+            fail("no frame")
         }
 
         function test_keyboard() {
