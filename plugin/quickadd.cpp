@@ -548,7 +548,8 @@ bool isCertain(QList<Tok> &toks, const QuickRepeat::Repeat &repeat, const TimeRe
     }
     const int next = repeat.index + repeat.count;
     const int timeAt = time.spans.isEmpty() ? -1 : tokenAt(toks, time.spans.first().start);
-    if (timeAt > next && kAt.contains(toks.at(timeAt - 1).folded)) {
+    // Not the name in "Vitamin A 8:00".
+    if (timeAt > next && kAt.contains(toks.at(timeAt - 1).folded) && toks.at(timeAt - 1).raw != QLatin1String("A")) {
         toks[timeAt - 1].used = true; // "jeden Montag um 18 Uhr"
     }
     const int dateAt = date.spans.isEmpty() ? 0 : tokenAt(toks, date.spans.first().start);

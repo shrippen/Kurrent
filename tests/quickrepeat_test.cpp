@@ -42,6 +42,19 @@ const QList<std::pair<QString, QStringList>> kLimited = {
          QStringLiteral("Every Monday and Thursday gym"),
          QStringLiteral("Yoga weekdays every day"),
          QStringLiteral("Biweekly bins every Monday"),
+         QStringLiteral("Every day Mon–Fri standup"),
+         QStringLiteral("Every year Feb taxes"),
+         QStringLiteral("Every Monday 1/4-1/25 class"),
+         QStringLiteral("Class 1/4-1/25 every Monday"),
+         QStringLiteral("Class (until 1/25) every Monday"),
+         QStringLiteral("Until Easter class every Monday"),
+         QStringLiteral("1/25 last class every Monday"),
+         QStringLiteral("Every day workdays standup"),
+         QStringLiteral("Every day M-F standup"),
+         QStringLiteral("Every Monday excluding holidays bins"),
+         QStringLiteral("Every Monday during summer swim class"),
+         QStringLiteral("Every 1st and 3rd Monday bins"),
+         QStringLiteral("Rent on the twenty-fifth every month"),
      }},
     {QStringLiteral("de_DE"),
      {
@@ -78,6 +91,21 @@ const QList<std::pair<QString, QStringList>> kLimited = {
          QStringLiteral("Jeden Montag Kurs 3x"),
          QStringLiteral("Jeden Montag Kurs ausgenommen Ferien"),
          QStringLiteral("Kurs 10 mal jeden Montag"),
+         QStringLiteral("Miete am fünfundzwanzigsten jeden Monat"),
+         QStringLiteral("Miete jeden Monat fünfundzwanzigsten"),
+         QStringLiteral("Stand-up Mo–Fr jeden Tag"),
+         QStringLiteral("TÜV Feb jedes Jahr"),
+         QStringLiteral("Kurs vom 4.1. bis 25.1. jeden Montag"),
+         QStringLiteral("Kurs 4.1.-25.1. jeden Montag"),
+         QStringLiteral("Kurs (bis 25.1.) jeden Montag"),
+         QStringLiteral("Kurs bis 1.3.28 jeden Montag"),
+         QStringLiteral("Kurs bis Ostern jeden Montag"),
+         QStringLiteral("25.1. letzter Kurs jeden Montag"),
+         QStringLiteral("Arbeitstags Stand-up jeden Tag"),
+         QStringLiteral("Jeden Montag ohne Feiertage Müll"),
+         QStringLiteral("Müll jeden Montag ferien"),
+         QStringLiteral("Müll jeden ersten und dritten Montag"),
+         QStringLiteral("Jeden 1. und 3. Montag Müll"),
      }},
     {QStringLiteral("es_ES"),
      {
@@ -90,6 +118,8 @@ const QList<std::pair<QString, QStringList>> kLimited = {
          QStringLiteral("Pastillas cada día por medio"),
          QStringLiteral("Basura cada lunes semanas alternas"),
          QStringLiteral("Basura cada quinto lunes"),
+         QStringLiteral("Alquiler el veinticinco cada mes"),
+         QStringLiteral("Basura cada primer y tercer lunes"),
      }},
     {QStringLiteral("fr_FR"),
      {
@@ -101,6 +131,9 @@ const QList<std::pair<QString, QStringList>> kLimited = {
          QStringLiteral("Poubelles chaque lundi semaine paire"),
          QStringLiteral("Semaine paire poubelles chaque lundi"),
          QStringLiteral("Poubelles chaque cinquième lundi"),
+         QStringLiteral("Chaque lundi, un sur deux, poubelles"),
+         QStringLiteral("Chaque lundi, hors vacances, piscine"),
+         QStringLiteral("Poubelles chaque premier et troisième lundi"),
      }},
     {QStringLiteral("ja_JP"),
      {
@@ -110,6 +143,9 @@ const QList<std::pair<QString, QStringList>> kLimited = {
          QStringLiteral("毎月 十五日 家賃"),
          QStringLiteral("家賃 毎月 末日"),
          QStringLiteral("薬 毎日 二週間"),
+         QStringLiteral("毎月 下旬 請求書"),
+         QStringLiteral("毎日 土日以外 ジョギング"),
+         QStringLiteral("毎日 月〜金 ジョギング"),
      }},
     {QStringLiteral("zh_CN"),
      {
@@ -122,6 +158,10 @@ const QList<std::pair<QString, QStringList>> kLimited = {
          QStringLiteral("吃药 每天 一周"),
          QStringLiteral("报税 每年 3月"),
          QStringLiteral("每周一 单周 倒垃圾"),
+         QStringLiteral("每月 月底 交房租"),
+         QStringLiteral("月底 交房租 每月"),
+         QStringLiteral("每周 一三五 健身"),
+         QStringLiteral("每周 三 开会"),
      }},
 };
 
@@ -141,6 +181,7 @@ private Q_SLOTS:
     void limits();
     void passedTimeStartsNextWeek();
     void timeWithItsWord();
+    void nameBeforeTheTime();
     void labelsAndPriorityStillCount();
     void spanCoversThePhrase();
     void noSuggestionInTheRule();
@@ -359,6 +400,15 @@ void QuickRepeatTest::timeWithItsWord()
     const TaskLogic::QuickAdd us = parse(QStringLiteral("Bins every Monday at 6pm"), QStringLiteral("en_US"));
     QCOMPARE(us.summary, QStringLiteral("Bins"));
     QCOMPARE(us.due, QDateTime(QDate(2026, 12, 28), QTime(18, 0)));
+}
+
+// The "A" of a name stays, "a las 8:00" goes with the time.
+void QuickRepeatTest::nameBeforeTheTime()
+{
+    const QString us = QStringLiteral("en_US");
+    QCOMPARE(parse(QStringLiteral("Every day take vitamin A 8:00"), us).summary, QStringLiteral("take vitamin A"));
+    QCOMPARE(parse(QStringLiteral("Jeden Tag Vitamin A 8:00"), QStringLiteral("de_DE")).summary, QStringLiteral("Vitamin A"));
+    QCOMPARE(parse(QStringLiteral("Poubelles chaque lundi à 8h"), QStringLiteral("fr_FR")).summary, QStringLiteral("Poubelles"));
 }
 
 void QuickRepeatTest::labelsAndPriorityStillCount()
