@@ -1677,23 +1677,14 @@ Item {
                 onShowOverdue: fullRoot.pickView("overdue")
             }
 
-            Kirigami.InlineMessage {
-                id: conflictMessage
+            ConflictBanner {
                 Layout.fillWidth: true
-                visible: controller.conflictItemId >= 0
-                type: Kirigami.MessageType.Warning
-                text: i18n("This task was changed on the server. Reload to discard your edit.")
-                KanteMessageSkin { message: conflictMessage }
-                actions: [
-                    Kirigami.Action {
-                        text: i18n("Reload")
-                        onTriggered: controller.reloadTask(controller.conflictItemId)
-                    },
-                    Kirigami.Action {
-                        text: i18n("Dismiss")
-                        onTriggered: controller.dismissConflict()
-                    }
-                ]
+                controller: fullRoot.controller
+            }
+
+            UpdateHintLoader {
+                Layout.fillWidth: true
+                controller: fullRoot.controller
             }
 
             BulkActionBar {

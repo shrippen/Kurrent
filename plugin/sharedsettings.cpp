@@ -119,6 +119,8 @@ const SharedSettings::KeySpec SharedSettings::kSpecs[] = {
     {"multiSelectEnabled", ValueType::Bool, false},
     {"verboseJournalLogging", ValueType::Bool, false},
     {"infoJournalLogging", ValueType::Bool, true},
+    {"updateCheck", ValueType::Bool, true},
+    {"updateMemory", ValueType::String, QString()},
     {nullptr, ValueType::String, {}},
 };
 
@@ -445,6 +447,7 @@ void SharedSettings::applyTo(QObject *configuration)
         return;
     }
     m_syncing = true;
+    bool dirty = false;
     const KeySpec *keySpecs = specs();
     for (int i = 0; i < specCount(); ++i) {
         const QString name = QLatin1String(keySpecs[i].name);
@@ -453,6 +456,12 @@ void SharedSettings::applyTo(QObject *configuration)
             continue;
         }
         writeConfigProperty(configuration, name, stored);
+        dirty = true;
+    }
+    // Plasma keeps inserted values in memory only: its next reload brought the old ones back,
+    // and copyFrom() then took them for an edit.
+    if (dirty && configuration->metaObject()->indexOfMethod("writeConfig()") >= 0) {
+        QMetaObject::invokeMethod(configuration, "writeConfig", Qt::DirectConnection);
     }
     m_syncing = false;
 }

@@ -36,6 +36,7 @@ program on the same core and a KRunner plug-in that reaches the widget over D-Bu
 | `ui/views/` | One file per view (list, board, swimlanes, plan, heatmap, agenda day, week, month), the sidebar, the editor, the inspector, the management of projects and labels. |
 | `ui/components/` | Parts several views share: rows, cards, pickers (with `PopupAbove`, which places their list), bars, the parts of the settings pages, `SidebarSection` (one filter section of the sidebar: header, "All", rows; used seven times); `ViewLoader`, which loads a view asynchronously except in the smoke test. |
 | `ui/Design.qml` | The sizes and tokens of the interface at run time. |
+| `ui/UpdateChecker.qml`, `components/UpdateHint*.qml`, `BuildMarker.qml` | The hint for a newer release, only in builds with `KURRENT_UPDATE_CHECK`: one check per process, the hint and its loader, the build's flags. |
 | `ui/*.js` | Logic of the user interface without QML, with tests in `tests/qml/`: dates and their input mask, clock and day helpers (`daymath.js`), the combo box selection of the settings pages, colours and priority names, the editor's recurrence choice, the sidebar's height distribution, agenda helpers, focus, taps, keyboard and screen reader behaviour of task cards (`cardaccess.js`). |
 | `ui/config*.qml`, `contents/config/` | The settings pages and the description of the widget's settings with their defaults (`main.xml`). |
 | `ui/Kante/`, `ui/KantePlasma/` | Synced copies of the design system. Never edited here. |

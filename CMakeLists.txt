@@ -10,6 +10,15 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 option(KURRENT_DEV_BUILD "Show developer-only debug info in the plasmoid UI." OFF)
 
+# Only for installs nothing else updates (the GitHub release tarball); distributions
+# and the KDE Store announce updates themselves.
+option(KURRENT_UPDATE_CHECK "Let the widget ask for a newer release." OFF)
+if(KURRENT_UPDATE_CHECK)
+    set(KURRENT_UPDATE_CHECK_BOOL "true")
+else()
+    set(KURRENT_UPDATE_CHECK_BOOL "false")
+endif()
+
 # Dev build counter: increments once per build invocation.
 set(_KURRENT_COUNTER_FILE "${CMAKE_BINARY_DIR}/kurrent_build_counter.txt")
 if(EXISTS "${_KURRENT_COUNTER_FILE}")

@@ -347,6 +347,9 @@ msgstr "Catégorie"
 msgid "Check again"
 msgstr "Vérifier à nouveau"
 
+msgid "Check for a newer release"
+msgstr "Rechercher une nouvelle version"
+
 msgid "Checkmark"
 msgstr "Coche"
 
@@ -703,6 +706,9 @@ msgstr "Impossible de charger les tâches."
 
 msgid "Fetch, monitor and collection details"
 msgstr "Détails de récupération, de suivi et de collections"
+
+msgid "Fetches https://shrippen.github.io/versions.json once a day, without parameters or cookies."
+msgstr "Récupère https://shrippen.github.io/versions.json une fois par jour, sans paramètres ni cookies."
 
 msgid "Few"
 msgstr "Peu"
@@ -1490,6 +1496,9 @@ msgstr "Dates relatives (Aujourd’hui, Demain)"
 msgid "Release"
 msgstr "Version"
 
+msgid "Release notes"
+msgstr "Notes de version"
+
 msgid "Reload"
 msgstr "Recharger"
 
@@ -1982,6 +1991,9 @@ msgstr "La vue « Sans étiquette » ne s’applique pas si le Kanban utilise le
 msgid "Unscheduled"
 msgstr "Non planifiées"
 
+msgid "Updates"
+msgstr "Mises à jour"
+
 msgid "Use a specific project"
 msgstr "Utiliser un projet précis"
 
@@ -1996,6 +2008,9 @@ msgstr "Journal détaillé"
 
 msgid "Version"
 msgstr "Version"
+
+msgid "Version %1 is available."
+msgstr "La version %1 est disponible."
 
 msgid "View mode"
 msgstr "Mode d’affichage"

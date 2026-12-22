@@ -292,5 +292,11 @@
         <entry name="infoJournalLogging" type="Bool">
             <default>true</default>
         </entry>
+        <entry name="updateCheck" type="Bool">
+            <default>true</default>
+        </entry>
+        <entry name="updateMemory" type="String">
+            <default></default>
+        </entry>
     </group>
 </kcfg>

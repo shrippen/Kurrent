@@ -4,6 +4,11 @@ Each row: msgid (as written in QML, escapes kept), de, es, fr, ja, zh_CN. None =
 """
 
 _ROWS = [
+    ('Fetches https://shrippen.github.io/versions.json once a day, without parameters or cookies.', 'Ruft einmal am Tag https://shrippen.github.io/versions.json ab, ohne Parameter oder Cookies.', 'Descarga https://shrippen.github.io/versions.json una vez al día, sin parámetros ni cookies.', 'Récupère https://shrippen.github.io/versions.json une fois par jour, sans paramètres ni cookies.', '1日1回 https://shrippen.github.io/versions.json を取得します。パラメータや Cookie は送りません。', '每天获取一次 https://shrippen.github.io/versions.json，不带参数或 Cookie。'),
+    ('Check for a newer release', 'Nach neuer Version suchen', 'Buscar una versión nueva', 'Rechercher une nouvelle version', '新しいバージョンを確認する', '检查新版本'),
+    ('Updates', 'Updates', 'Actualizaciones', 'Mises à jour', 'アップデート', '更新'),
+    ('Release notes', 'Versionshinweise', 'Notas de la versión', 'Notes de version', 'リリースノート', '发行说明'),
+    ('Version %1 is available.', 'Version %1 ist verfügbar.', 'La versión %1 está disponible.', 'La version %1 est disponible.', 'バージョン %1 が利用できます。', '版本 %1 已可用。'),
     ('Check again', 'Erneut prüfen', 'Comprobar de nuevo', 'Vérifier à nouveau', '再確認', '重新检查'),
     ('Neither Merkuro nor KOrganizer was found; install one of them first.', 'Weder Merkuro noch KOrganizer wurde gefunden; installiere zuerst eines davon.', 'No se ha encontrado Merkuro ni KOrganizer; instala primero uno de ellos.', 'Ni Merkuro ni KOrganizer n’a été trouvé ; installez d’abord l’un des deux.', 'MerkuroもKOrganizerも見つかりません。まずどちらかをインストールしてください。', '未找到 Merkuro 或 KOrganizer；请先安装其中一个。'),
     ('Kurrent needs a calendar that can hold tasks; it has no login of its own.', 'Kurrent braucht einen Kalender, der Aufgaben aufnimmt; eine eigene Anmeldung hat es nicht.', 'Kurrent necesita un calendario que admita tareas; no tiene inicio de sesión propio.', 'Kurrent a besoin d’un calendrier qui accepte les tâches ; il n’a pas de connexion propre.', 'Kurrentにはタスクを保存できるカレンダーが必要です。Kurrent自体にログイン機能はありません。', 'Kurrent 需要一个可存放任务的日历；它本身没有登录功能。'),

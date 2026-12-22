@@ -92,6 +92,14 @@ kpackagetool6 -t Plasma/Applet -i io.github.shrippen.Kurrent-X.Y.Z.plasmoid
 
 The Akonadi backend is a compiled QML plugin. The `.plasmoid` from the KDE Store is only the widget UI — if you install that alone, Kurrent shows how to get the plugin instead of a QML error. Full task access needs the one-liner, `./install.sh`, or a distro package so `libkurrentplugin.so` is on the QML import path. The prebuilt tarball is linked against Arch’s Plasma 6 / KDE PIM; on other distros the installer falls back to compiling from source.
 
+## Update check
+
+The widget from the GitHub release (the one-liner above) says when a newer release exists. At most once a day it fetches `https://shrippen.github.io/versions.json` (without a network it tries again an hour later): a plain GET without parameters or cookies, nothing about you or your tasks. The server sees what any web request shows, such as the IP address. It downloads and installs nothing.
+
+Switch it off under **Configure Kurrent → General → Check for a newer release**.
+
+The KDE Store `.plasmoid`, distribution packages and builds from source (`./install.sh`, `--from-source`) have no update check.
+
 ## Features
 
 - Panel and desktop widget (compact icon + full view)

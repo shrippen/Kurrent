@@ -347,6 +347,9 @@ msgstr "类别"
 msgid "Check again"
 msgstr "重新检查"
 
+msgid "Check for a newer release"
+msgstr "检查新版本"
+
 msgid "Checkmark"
 msgstr "勾号"
 
@@ -703,6 +706,9 @@ msgstr "无法加载任务。"
 
 msgid "Fetch, monitor and collection details"
 msgstr "获取、监视与集合详情"
+
+msgid "Fetches https://shrippen.github.io/versions.json once a day, without parameters or cookies."
+msgstr "每天获取一次 https://shrippen.github.io/versions.json，不带参数或 Cookie。"
 
 msgid "Few"
 msgstr "少"
@@ -1490,6 +1496,9 @@ msgstr "相对日期（今天、明天）"
 msgid "Release"
 msgstr "发布"
 
+msgid "Release notes"
+msgstr "发行说明"
+
 msgid "Reload"
 msgstr "重新加载"
 
@@ -1982,6 +1991,9 @@ msgstr "看板以标签为列时，“无标签”视图不适用。"
 msgid "Unscheduled"
 msgstr "未安排"
 
+msgid "Updates"
+msgstr "更新"
+
 msgid "Use a specific project"
 msgstr "使用指定项目"
 
@@ -1996,6 +2008,9 @@ msgstr "详细日志"
 
 msgid "Version"
 msgstr "版本"
+
+msgid "Version %1 is available."
+msgstr "版本 %1 已可用。"
 
 msgid "View mode"
 msgstr "视图模式"
