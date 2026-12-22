@@ -141,7 +141,10 @@ Rectangle {
 
     TapHandler {
         enabled: !row.interactionsSuspended
-        onTapped: row.activate(tapCount)
+        onTapped: {
+            focusFrame.click()
+            row.activate(tapCount)
+        }
     }
 
     // The meta line as shown, else the due day.
@@ -157,7 +160,7 @@ Rectangle {
     Accessible.onPressAction: activate(1)
     Keys.onReturnPressed: function(event) { CardAccess.enter(row, event) }
     Keys.onEnterPressed: function(event) { CardAccess.enter(row, event) }
-    CardFocusFrame {}
+    CardFocusFrame { id: focusFrame }
 
     AgendaTaskDrag {
         task: row.task
