@@ -6,8 +6,8 @@
 
 #### New
 - The inspector beside the list also shows a task's meeting link with "Open / Join", its assignees and "Open map".
-- Task rows and cards in the list, the board and the Agenda can be reached with Tab and opened with Enter, and a screen reader reads their title, due date, state and priority.
-- Quick Add understands written dates: "in 3 days", "in 2 weeks", "12/24" or "24.12.", in the order your language writes them. A tooltip at the field names the day before you press Enter; in doubt ("Version 2.1") the number stays in the title.
+- Task rows and cards in the list, the board and the Agenda (day and week) can be reached with Tab and opened with Enter, and a screen reader reads their title, due date, state and priority. E, X, T and Delete act on the card the keyboard is on.
+- Quick Add understands written dates: "in 3 days", "in 2 weeks", "12/24" or "24.12.", in the order your system writes dates. A tooltip at the field names the day before you press Enter; in doubt ("Version 2.1") the number stays in the title.
 - Quick Add understands repetitions: "every day", "every Monday", "every month", "every year". The editor shows them under "Repeat". What has no such rule ("every 2 weeks", "every Monday until …") stays in the title.
 - Once a day, after 8:00 or the hour you choose, a notification says how many tasks are due today and overdue. Settings → Notifications → "Morning summary" switches it off; quiet hours and events delay it.
 
@@ -24,9 +24,9 @@
 
 #### Neu
 - Der Inspektor neben der Liste zeigt auch den Meeting-Link einer Aufgabe mit „Öffnen / Beitreten“, die Zuständigen und „Karte öffnen“.
-- Aufgabenzeilen und Karten in Liste, Board und Agenda sind mit Tab erreichbar und öffnen sich mit Enter; ein Screenreader liest Titel, Fälligkeit, Zustand und Priorität vor.
-- Die Schnelleingabe versteht geschriebene Daten: „in 3 Tagen“, „in 2 Wochen“, „24.12.“, so wie deine Sprache sie schreibt. Ein Tooltip am Feld nennt den Tag, bevor du Enter drückst; im Zweifel („Version 2.1“) bleibt die Zahl im Titel.
-- Die Schnelleingabe versteht Wiederholungen: „jeden Tag“, „jeden Montag“, „jeden Monat“, „jedes Jahr“. Der Editor zeigt sie unter „Wiederholen“. Was keine solche Regel ist („alle 2 Wochen“, „jeden Montag bis …“), bleibt im Titel.
+- Aufgabenzeilen und Karten in Liste, Board und Agenda (Tag und Woche) sind mit Tab erreichbar und öffnen sich mit Enter; ein Screenreader liest Titel, Fälligkeit, Zustand und Priorität vor. E, X, T und Entf treffen die Karte, auf der die Tastatur steht.
+- Die Schnelleingabe versteht geschriebene Daten: „in 3 Tagen“, „in 2 Wochen“, „24.12.“, so wie dein System Daten schreibt. Ein Tooltip am Feld nennt den Tag, bevor du Enter drückst; im Zweifel („Version 2.1“) bleibt die Zahl im Titel.
+- Die Schnelleingabe versteht Wiederholungen: „jeden Tag“, „jeden Montag“, „jeden Monat“, „jedes Jahr“. Der Editor zeigt sie unter „Wiederholung“. Was keine solche Regel ist („alle 2 Wochen“, „jeden Montag bis …“), bleibt im Titel.
 - Einmal am Tag, ab 8:00 oder der Uhrzeit deiner Wahl, sagt eine Benachrichtigung, wie viele Aufgaben heute fällig und wie viele überfällig sind. Einstellungen → Benachrichtigungen → „Morgen-Zusammenfassung“ schaltet sie ab; Ruhezeiten und Termine verschieben sie.
 
 #### Verbessert

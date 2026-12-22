@@ -15,7 +15,8 @@
  * summary ("3 due today, 2 overdue"), once a day across all controllers and processes.
  *
  *   QML ── controller ──> TaskReminders ── reads ──> SharedTasks, TaskCalendar, TaskLogic,
- *                              │                     Digest, SharedSettings (summary)
+ *                              │                     Digest, SharedSettings and
+ *                              │                     AkonadiLoader (summary: are the tasks loaded)
  *                              ├── Host.available ──> controller (is Akonadi reachable)
  *                              ├── Host.snooze ─────> controller (a write, with undo)
  *                              └── Host.widget, show ─> controller (who sends, open it)

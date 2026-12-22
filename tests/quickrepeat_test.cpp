@@ -19,6 +19,7 @@ private Q_SLOTS:
     void passedTimeStartsNextWeek();
     void labelsAndPriorityStillCount();
     void spanCoversThePhrase();
+    void noSuggestionInTheRule();
 
 private:
     static TaskLogic::QuickAdd parse(const QString &text, const QString &locale, const QTime &now = QTime(9, 0))
@@ -84,6 +85,11 @@ void QuickRepeatTest::rules_data()
     QTest::newRow("zh week") << "报告 每周" << zh << "报告" << today << weekly;
     QTest::newRow("zh monday") << "垃圾 每周一" << zh << "垃圾" << monday << weekly;
     QTest::newRow("zh sunday") << "电话 每星期天" << zh << "电话" << QDate(2026, 12, 27) << weekly;
+    // Numbers and words that say nothing about the rule.
+    QTest::newRow("en number") << "Learn 20 words every day" << us << "Learn 20 words" << today << daily;
+    QTest::newRow("en amount") << "Save 50 € every month" << us << "Save 50 €" << today << monthly;
+    QTest::newRow("en unit") << "Plan the week every Sunday" << us << "Plan the week" << QDate(2026, 12, 27) << weekly;
+    QTest::newRow("de all") << "Alle Pflanzen gießen jeden Montag" << de << "Alle Pflanzen gießen" << monday << weekly;
     QTest::newRow("zh year") << "报税 每年" << zh << "报税" << today << yearly;
 }
 
@@ -122,6 +128,10 @@ void QuickRepeatTest::titles_data()
 
     const QString de = QStringLiteral("de_DE");
     const QString us = QStringLiteral("en_US");
+    const QString es = QStringLiteral("es_ES");
+    const QString fr = QStringLiteral("fr_FR");
+    const QString ja = QStringLiteral("ja_JP");
+    const QString zh = QStringLiteral("zh_CN");
     QTest::newRow("de no time") << "Jeden Kunden anrufen" << de;
     QTest::newRow("en no time") << "Check every door" << us;
     QTest::newRow("de every morning") << "Jeden Morgen joggen" << de;
@@ -139,6 +149,39 @@ void QuickRepeatTest::titles_data()
     QTest::newRow("de idea") << "Idee für jeden Tag" << de;
     QTest::newRow("en two rules") << "Gym every Monday every month" << us;
     QTest::newRow("en adverb") << "Daily report" << us;
+
+    // The limit may stand before the rule.
+    QTest::newRow("de day before") << "Miete am 15. jeden Monat" << de;
+    QTest::newRow("en day before") << "Rent on the 15th every month" << us;
+    QTest::newRow("fr day before") << "Loyer le 15 chaque mois" << fr;
+    QTest::newRow("es day before") << "Alquiler el 15 cada mes" << es;
+    QTest::newRow("de bare day") << "Miete jeden Monat 15." << de;
+    QTest::newRow("de days before") << "Sport Montag und Donnerstag jede Woche" << de;
+    QTest::newRow("en days") << "Gym every week on Monday and Thursday" << us;
+    QTest::newRow("en span of days") << "Pills every day Monday to Friday" << us;
+    QTest::newRow("en weekday of the month") << "Report every month on the first Friday" << us;
+    QTest::newRow("de until before") << "Kurs bis 25.1. jeden Montag" << de;
+    QTest::newRow("de month") << "TÜV jedes Jahr im März" << de;
+    QTest::newRow("en end of the month") << "Report every month at the end" << us;
+
+    QTest::newRow("en for a week") << "Pills every day for a week" << us;
+    QTest::newRow("en this week") << "Pills every day this week" << us;
+    QTest::newRow("de one week") << "Tabletten jeden Tag für eine Woche" << de;
+    QTest::newRow("de weeks long") << "Tabletten jeden Tag 2 Wochen lang" << de;
+    QTest::newRow("de weeks long before") << "2 Wochen lang jeden Tag Tabletten" << de;
+
+    QTest::newRow("de every 2 weeks") << "Müll alle 2 Wochen Montag" << de;
+    QTest::newRow("de every 2 weeks with time") << "Alle 2 Wochen Müll 18:00" << de;
+    QTest::newRow("en every five weeks") << "Bins every five weeks Monday" << us;
+    QTest::newRow("en morning") << "Bins every Monday morning" << us;
+
+    QTest::newRow("ja day") << "家賃 毎月 15日" << ja;
+    QTest::newRow("zh day") << "房租 每月 15号" << zh;
+    QTest::newRow("ja days") << "ごみ 毎週月曜日 と 木曜日" << ja;
+    QTest::newRow("zh days") << "垃圾 每周一 和 周四" << zh;
+    QTest::newRow("zh until") << "垃圾 每周一 直到 1月25日" << zh;
+    QTest::newRow("ja until") << "薬 毎日 1月25日まで" << ja;
+    QTest::newRow("ja for weeks") << "薬 毎日 2週間" << ja;
     QTest::newRow("other language") << "Müll jeden Montag" << us;
 }
 
@@ -179,6 +222,15 @@ void QuickRepeatTest::spanCoversThePhrase()
     QCOMPARE(parsed.spans.first().start, 5);
     QCOMPARE(parsed.spans.first().length, 12);
     QCOMPARE(parsed.spans.first().kind, QStringLiteral("recurrence"));
+}
+
+// A suggestion takes Enter: "toutes les semaines" must be saved, not become "semaine prochaine".
+void QuickRepeatTest::noSuggestionInTheRule()
+{
+    TaskLogic::QuickAddContext context;
+    context.uiLanguage = QStringLiteral("fr_FR");
+    const QString text = QStringLiteral("Rapport toutes les semaines");
+    QCOMPARE(TaskLogic::suggestQuickAdd(text, text.size(), context).items.size(), 0);
 }
 
 QTEST_GUILESS_MAIN(QuickRepeatTest)

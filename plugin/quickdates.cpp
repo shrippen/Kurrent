@@ -38,7 +38,7 @@ const QList<RelativePattern> &relativePatterns()
         {"de", kRelativeWords, QRegularExpression(QStringLiteral("^in (\\d{1,3}|einem|einer) (?:(tag|tagen?)|(wochen?)|(monat|monaten?))$"))},
         {"es", kRelativeWords, QRegularExpression(QStringLiteral("^en (\\d{1,3}|una?) (?:(dias?)|(semanas?)|(mes|meses))$"))},
         {"fr", kRelativeWords, QRegularExpression(QStringLiteral("^dans (\\d{1,3}|une?) (?:(jours?)|(semaines?)|(mois))$"))},
-        {"ja", 1, QRegularExpression(QStringLiteral("^(\\d{1,3})(?:(日)|(週間)|([かヶカ]月))後$"))},
+        {"ja", 1, QRegularExpression(QStringLiteral("^(\\d{1,3})(?:(日)|(週間)|([かヵヶカ]月))後$"))},
         {"zh", 1, QRegularExpression(QStringLiteral("^(\\d{1,3})(?:(天)|(周|週|星期)|([个個]月))[后後]$"))},
     };
     return patterns;
@@ -134,6 +134,14 @@ bool isShare(const QRegularExpressionMatch &match)
             && match.captured(2).toInt() <= kLastFraction);
 }
 
+// The system's short date, which Plasma sets apart from the language: "5/4" is 5 April with
+// "dd/MM/yyyy". An ISO date (year first) says nothing about "5/4", there the language decides.
+QString shortDateOf(const QuickDates::Reading &reading)
+{
+    const bool tells = !reading.shortDate.isEmpty() && !reading.shortDate.startsWith(QLatin1Char('y'));
+    return tells ? reading.shortDate : QLocale(reading.locale).dateFormat(QLocale::ShortFormat);
+}
+
 /*
  * Day, month and year as the locale writes them; month 0 = not a date.
  *
@@ -142,7 +150,7 @@ bool isShare(const QRegularExpressionMatch &match)
  *   slashed (en, es, fr …)  12/24  12/24/26  12/24/2026, day first where the locale does so
  *   ja, zh        12月24日  2026年12月24日
  */
-Fields fieldsOf(const QString &word, const QString &localeName)
+Fields fieldsOf(const QString &word, const QuickDates::Reading &reading)
 {
     static const QRegularExpression kIso(QStringLiteral("^(\\d{4})([-/])(\\d{1,2})\\2(\\d{1,2})$"));
     static const QRegularExpression kDottedFull(QStringLiteral("^(\\d{1,2})\\.(\\d{1,2})\\.(\\d{4})\\.?$"));
@@ -159,7 +167,7 @@ Fields fieldsOf(const QString &word, const QString &localeName)
         return inOrder(Order::DayFirst, match.captured(1).toInt(), match.captured(2).toInt(), match.captured(3).toInt());
     }
 
-    const QString format = QLocale(localeName).dateFormat(QLocale::ShortFormat);
+    const QString format = shortDateOf(reading);
     const Order order = format.indexOf(QLatin1Char('M')) < format.indexOf(QLatin1Char('d')) ? Order::MonthFirst
                                                                                             : Order::DayFirst;
     match = kDotted.match(word);
@@ -171,7 +179,7 @@ Fields fieldsOf(const QString &word, const QString &localeName)
         return inOrder(order, match.captured(1).toInt(), match.captured(2).toInt(), match.captured(3).toInt());
     }
     match = kIdeographs.match(word);
-    const QString language = languageOf(localeName);
+    const QString language = languageOf(reading.locale);
     if (match.hasMatch() && (language == QLatin1String("ja") || language == QLatin1String("zh"))) {
         return {match.captured(1).toInt(), match.captured(2).toInt(), match.captured(3).toInt()};
     }
@@ -202,9 +210,9 @@ QDate resolve(Fields fields, const QDate &today)
     return date.isValid() && date >= today ? date : QDate();
 }
 
-QDate writtenDate(const QString &word, const QString &locale, const QDate &today)
+QDate writtenDate(const QString &word, const QuickDates::Reading &reading, const QDate &today)
 {
-    const Fields fields = fieldsOf(withoutComma(word), locale);
+    const Fields fields = fieldsOf(withoutComma(word), reading);
     return fields.month == 0 ? QDate() : resolve(fields, today);
 }
 
@@ -228,25 +236,36 @@ bool isDayName(QString word, int dayOfWeek, const QString &locale)
     }
     return false;
 }
+
+// "vom 24.12. bis 27.12.": the end of a span whose start is no due date is none either.
+bool endsSpan(const QStringList &words, int index, const QuickDates::Reading &reading, const QDate &today)
+{
+    static const QStringList kTo = {
+        QStringLiteral("bis"), QStringLiteral("to"), QStringLiteral("until"), QStringLiteral("till"),
+        QStringLiteral("al"), QStringLiteral("a"), QStringLiteral("hasta"), QStringLiteral("au"),
+        QStringLiteral("-"), QStringLiteral("–"),
+    };
+    return index >= 2 && kTo.contains(words.at(index - 1)) && writtenDate(words.at(index - 2), reading, today).isValid();
+}
 }
 
-QuickDates::Hit QuickDates::dateAt(const QStringList &words, int index, const QString &locale, const QDate &today)
+QuickDates::Hit QuickDates::dateAt(const QStringList &words, int index, const Reading &reading, const QDate &today)
 {
     if (words.at(index).isEmpty()) {
         return {};
     }
-    const Hit relative = relativeAt(words, index, locale, today);
+    const Hit relative = relativeAt(words, index, reading.locale, today);
     if (relative.count > 0) {
         return relative;
     }
-    if (index > 0 && namesNumber(words.at(index - 1))) {
+    if (index > 0 && (namesNumber(words.at(index - 1)) || endsSpan(words, index, reading, today))) {
         return {};
     }
 
-    const QDate date = writtenDate(words.at(index), locale, today);
+    const QDate date = writtenDate(words.at(index), reading, today);
     if (date.isValid()) {
         // Still there although it fits: refused above, "since Thursday 12/24".
-        const bool refused = index > 0 && isDayName(words.at(index - 1), date.dayOfWeek(), locale);
+        const bool refused = index > 0 && isDayName(words.at(index - 1), date.dayOfWeek(), reading.locale);
         return refused ? Hit{} : Hit{1, date};
     }
 
@@ -254,8 +273,8 @@ QuickDates::Hit QuickDates::dateAt(const QStringList &words, int index, const QS
     if (index + 1 >= words.size()) {
         return {};
     }
-    const QDate next = writtenDate(words.at(index + 1), locale, today);
-    if (next.isValid() && isDayName(words.at(index), next.dayOfWeek(), locale)) {
+    const QDate next = writtenDate(words.at(index + 1), reading, today);
+    if (next.isValid() && isDayName(words.at(index), next.dayOfWeek(), reading.locale)) {
         return {2, next};
     }
     return {};

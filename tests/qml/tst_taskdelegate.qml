@@ -12,8 +12,10 @@ Item {
     QtObject {
         id: fakeController
         function setTaskCompleted(itemId, completed) { scene.completed.push(itemId) }
+        function toggleTaskSelection(itemId, additive, range) { scene.toggled.push(itemId) }
     }
     property var completed: []
+    property var toggled: []
 
     QtObject {
         id: fakeList
@@ -86,12 +88,26 @@ Item {
             verify(!name.includes(i18n("Overdue")), name)
         }
 
+        function test_mouse() {
+            const s = createTemporaryObject(focusScene, scene)
+            fakeList.multiSelectEnabled = false
+            waitForRendering(s.row)
+            mouseClick(s.row, s.row.width / 2, 12)
+            compare(s.expanded, [7], "a click opens the row")
+            compare(fakeList.selectedItemId, 7)
+
+            fakeList.multiSelectEnabled = true
+            mouseClick(s.row, s.row.width / 2, 12, Qt.LeftButton, Qt.ControlModifier)
+            compare(scene.toggled, [7], "Ctrl+click selects one more")
+            compare(s.expanded, [7])
+            fakeList.multiSelectEnabled = false
+        }
+
         function test_keyboard() {
             const s = createTemporaryObject(focusScene, scene)
             s.before.forceActiveFocus()
             keyClick(Qt.Key_Tab)
             verify(s.row.activeFocus, "Tab reaches the row")
-            compare(fakeList.selectedItemId, 7, "the list's shortcuts act on the focused row")
 
             keyClick(Qt.Key_Return)
             compare(s.expanded, [7], "Enter does what a click does (inline)")
