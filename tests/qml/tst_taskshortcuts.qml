@@ -24,7 +24,7 @@ Item {
         id: fakeList
         property var selectedItemId: 7
         function requestDelete(itemId) { scene.log.push("delete " + itemId) }
-        function openSelectedFullEditor() { scene.log.push("edit selected " + selectedItemId) }
+        function openRow(itemId) { scene.log.push("edit selected " + itemId) }
     }
 
     component Card: FocusScope {

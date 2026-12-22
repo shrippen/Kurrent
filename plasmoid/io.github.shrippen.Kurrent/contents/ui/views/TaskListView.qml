@@ -99,13 +99,13 @@ ColumnLayout {
         return ids
     }
 
-    function openSelectedFullEditor() {
-        if (selectedItemId < 0 || !dragHost || !dragHost.openFullEditor) {
+    function openRow(itemId) {
+        if (itemId < 0 || !dragHost || !dragHost.openFullEditor) {
             return
         }
         for (var i = 0; i < taskList.count; ++i) {
             var item = taskList.itemAtIndex(i)
-            if (item && item.task && item.task.itemId === selectedItemId) {
+            if (item && item.task && item.task.itemId === itemId) {
                 dragHost.openFullEditor(item.taskSnapshot ? item.taskSnapshot() : item.task)
                 return
             }
@@ -300,7 +300,7 @@ ColumnLayout {
         Layout.fillHeight: true
         implicitHeight: 0
 
-        ListView {
+        CardListView {
         id: taskList
         anchors.fill: parent
         implicitHeight: 0

@@ -1,0 +1,9 @@
+import QtQuick
+
+// A list of task rows or cards. It has no current row: a ListView gives the focus to that one as
+// soon as the focused row moves or goes, and E, X, T and Delete then took a task nobody chose.
+// The arrow keys would make a row current again; Tab reaches the rows.
+ListView {
+    currentIndex: -1
+    keyNavigationEnabled: false
+}
