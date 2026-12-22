@@ -32,10 +32,14 @@ Item {
         return focused && focused.visible ? focused : null
     }
     // T moves the row and X or Delete may remove it: the focus falls to the list, and the keys
-    // stay with that task until the user goes elsewhere.
+    // stay with that task until the user goes elsewhere; the palette, which gives the focus back
+    // (by way of the window), is not elsewhere.
     property var lastFocused: -1
     readonly property var focusItem: Window.activeFocusItem
     onFocusItemChanged: {
+        if (suspended || !focusItem || focusItem === Window.contentItem) {
+            return
+        }
         const focused = CardAccess.cardOf(focusItem)
         if (focused) {
             lastFocused = focused.task.itemId

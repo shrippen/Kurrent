@@ -68,6 +68,7 @@ Item {
     }
 
     TaskShortcuts {
+        id: shortcuts
         controller: fakeController
         host: host
         taskList: host
@@ -125,6 +126,19 @@ Item {
             compare(press([Qt.Key_T, Qt.Key_E, Qt.Key_Delete]), ["tomorrow 4", "edit row 4", "delete 4"])
             other.forceActiveFocus()
             compare(press([Qt.Key_X]).slice(3), ["done 1"])
+        }
+
+        // Opened and closed again, the palette gives the focus back to the list.
+        function test_lookIntoThePalette() {
+            click(1)
+            list.itemAtIndex(rowOf(4)).forceActiveFocus(Qt.TabFocusReason)
+            press([Qt.Key_T])
+            shortcuts.suspended = true
+            other.forceActiveFocus()
+            other.focus = false
+            shortcuts.suspended = false
+            list.forceActiveFocus()
+            compare(press([Qt.Key_Delete]), ["tomorrow 4", "delete 4"])
         }
     }
 }
