@@ -12,6 +12,7 @@ Item {
     width: 700; height: 500
 
     property var log: []
+    property var matches: []
 
     QtObject {
         id: fake
@@ -21,9 +22,15 @@ Item {
         function suggestQuickAdd() { return { items: [] } }
         function writableProjects() { return [] }
         function newTaskTarget() { return { ask: false, collectionId: 10 } }
-        function paletteMatches() { return { tasks: [], exists: false } }
+        function paletteMatches() { return { tasks: scene.matches, exists: false } }
         function toggleTaskSelection() {}
-        function setTaskCompleted(itemId) { scene.log.push("done " + itemId) }
+        function setTaskCompleted(itemId) {
+            scene.log.push("done " + itemId)
+            if (palette.visible) {
+                scene.matches = []
+                rows.remove(3)
+            }
+        }
         function deleteTask(itemId) { scene.log.push("delete " + itemId) }
         function rescheduleTask(itemId, when) {
             scene.log.push(when + " " + itemId)
@@ -77,9 +84,10 @@ Item {
 
         function init() {
             rows.clear()
-            for (let i = 1; i <= 6; ++i) {
+            for (let i = 1; i <= 40; ++i) { // more than the list keeps ready
                 rows.append({ itemId: i, summary: "Task " + i })
             }
+            list.positionViewAtBeginning()
             waitForRendering(list)
             Plasmoid.configuration.confirmDelete = false
             const clicked = list.itemAtIndex(0)
@@ -112,6 +120,24 @@ Item {
             look()
             press(Qt.Key_X)
             compare(scene.log, ["tomorrow 4", "done 4"])
+        }
+
+        // Done in the palette: its row shows another task when the focus comes back.
+        function test_doneInThePalette() {
+            scene.matches = [{ itemId: 4, summary: "Task 4", completed: false }]
+            palette.open()
+            tryCompare(palette, "opened", true)
+            keyClick(Qt.Key_4)
+            wait(300)
+            keyClick(Qt.Key_Down)
+            keyClick(Qt.Key_X)
+            compare(scene.log, ["done 4"])
+            waitForRendering(list, 50)
+            keyClick(Qt.Key_Escape)
+            tryCompare(palette, "visible", false)
+            press(Qt.Key_Delete)
+            press(Qt.Key_X)
+            compare(scene.log, ["done 4"])
         }
 
         function test_questionBeforeDelete() {
