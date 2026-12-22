@@ -5,6 +5,7 @@ import org.kde.kirigami 2.20 as Kirigami
 import org.kde.plasma.plasmoid 2.0
 import ".."
 import "../Kante"
+import "../focus.js" as Focus
 
 // First run: Akonadi answers, but has no task list. Says what is missing and what to do,
 // in every view mode. The lists appear by themselves once a calendar is added.
@@ -44,6 +45,16 @@ Item {
         boundsBehavior: Flickable.StopAtBounds
         clip: true
         QQC2.ScrollBar.vertical: QQC2.ScrollBar {}
+
+        // Follow the keyboard to a button below the edge.
+        readonly property Item focused: root.visible ? root.Window.activeFocusItem : null
+        onFocusedChanged: {
+            if (!focused || !Focus.inside(focused, column)) {
+                return
+            }
+            const top = focused.mapToItem(contentItem, 0, 0).y
+            contentY = Math.max(0, Math.min(top, Math.max(contentY, top + focused.height - height)))
+        }
 
         Item {
             width: view.contentWidth

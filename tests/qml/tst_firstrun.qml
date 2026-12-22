@@ -87,6 +87,11 @@ Item {
             const bottom = button.mapToItem(view.contentItem, 0, button.height).y
             verify(bottom > view.height, "needs scrolling: " + bottom)
             verify(bottom <= view.contentHeight, bottom + " of " + view.contentHeight)
+
+            // Tab may not leave the keyboard on a button nobody sees.
+            button.forceActiveFocus(Qt.TabFocusReason)
+            const y = button.mapToItem(view, 0, 0).y
+            verify(y >= 0 && y + button.height <= view.height, "focused at " + y)
             scene.width = 600
             scene.height = 500
         }
