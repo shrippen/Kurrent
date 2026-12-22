@@ -12,6 +12,7 @@ private Q_SLOTS:
     void fitPadsAndCuts();
     void wideCharactersTakeTwoColumns();
     void japaneseScreenStaysInTheTerminal();
+    void longHeaderIsCut();
     void focusScreenSectionsAndSelection();
     void stackScreenShowsTaskOrDone();
 
@@ -52,6 +53,19 @@ void TuiScreensTest::wideCharactersTakeTwoColumns()
     QCOMPARE(Screens::fit(QStringLiteral("予算を確認"), 6), QStringLiteral("予算… "));
     QCOMPARE(Screens::fit(QStringLiteral("a予算を"), 6), QStringLiteral("a予算…"));
     QCOMPARE(Screens::cells(QStringLiteral("a予…")), 4);
+    QCOMPARE(Screens::cells(QStringLiteral("✅⭐⚡❌⏰")), 10);
+}
+
+// A long date with a long state, as in Spanish: the state stays, the date is cut.
+void TuiScreensTest::longHeaderIsCut()
+{
+    const Screens::Size size{60, 14};
+    Screens::FocusModel focus;
+    focus.title = QStringLiteral("martes, 22 de diciembre de 2026");
+    focus.status = QStringLiteral("Akonadi no está en ejecución");
+    const QString header = plainLines(Screens::focusScreen(focus, size, words())).first();
+    QVERIFY2(Screens::cells(header) <= size.columns, qPrintable(header));
+    QVERIFY2(header.endsWith(focus.status), qPrintable(header));
 }
 
 // No line may be wider than the terminal: it would wrap and push the screen up.

@@ -28,6 +28,40 @@ struct Range {
 };
 constexpr Range kWide[] = {
     {0x1100, 0x115F}, // Hangul letters
+    // Signs drawn as emoji: ⌚ ⏰ ☔ ⚡ ⛔ ✅ ❌ ⭐ …
+    {0x231A, 0x231B},
+    {0x23E9, 0x23EC},
+    {0x23F0, 0x23F0},
+    {0x23F3, 0x23F3},
+    {0x25FD, 0x25FE},
+    {0x2614, 0x2615},
+    {0x2648, 0x2653},
+    {0x267F, 0x267F},
+    {0x2693, 0x2693},
+    {0x26A1, 0x26A1},
+    {0x26AA, 0x26AB},
+    {0x26BD, 0x26BE},
+    {0x26C4, 0x26C5},
+    {0x26CE, 0x26CE},
+    {0x26D4, 0x26D4},
+    {0x26EA, 0x26EA},
+    {0x26F2, 0x26F3},
+    {0x26F5, 0x26F5},
+    {0x26FA, 0x26FA},
+    {0x26FD, 0x26FD},
+    {0x2705, 0x2705},
+    {0x270A, 0x270B},
+    {0x2728, 0x2728},
+    {0x274C, 0x274C},
+    {0x274E, 0x274E},
+    {0x2753, 0x2755},
+    {0x2757, 0x2757},
+    {0x2795, 0x2797},
+    {0x27B0, 0x27B0},
+    {0x27BF, 0x27BF},
+    {0x2B1B, 0x2B1C},
+    {0x2B50, 0x2B50},
+    {0x2B55, 0x2B55},
     {0x2E80, 0xA4CF}, // CJK signs, kana, ideographs
     {0xAC00, 0xD7A3}, // Hangul syllables
     {0xF900, 0xFAFF}, // CJK compatibility
@@ -72,9 +106,9 @@ QString paint(const QString &style, const QString &text)
 
 QString header(const QString &title, const QString &status, int width)
 {
-    const QString left = QStringLiteral("KURRENT · ") + title;
-    const int gap = qMax(1, width - cells(left) - cells(status));
-    return paint(kBold + kPrimary, left) + QString(gap, QLatin1Char(' ')) + paint(kDim, status);
+    // The state stays whole, a long date is cut.
+    const int left = qMax(0, width - cells(status) - 1);
+    return paint(kBold + kPrimary, fit(QStringLiteral("KURRENT · ") + title, left)) + QLatin1Char(' ') + paint(kDim, status);
 }
 
 QString rule(int width)
