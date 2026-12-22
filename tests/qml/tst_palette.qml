@@ -29,11 +29,13 @@ Item {
         property var tasks: []
         property bool exists: false
         property var asked: []
+        property var due: null
         signal sidebarCountsChanged()
 
         // Stand-in for Quick Add: a trailing "tomorrow" is a token.
         function parseQuickAdd(text, language, projects) {
-            return { summary: text.replace(/ ?tomorrow$/, "").trim(), hasDate: false, priority: 0, labels: [] }
+            return { summary: text.replace(/ ?tomorrow$/, "").trim(), hasDate: false, priority: 0, labels: [],
+                     hasDue: !!due, due: due }
         }
         function suggestQuickAdd() { return { items: [] } }
         function writableProjects() { return [] }
@@ -209,6 +211,31 @@ Item {
             keyClick(Qt.Key_K, Qt.ControlModifier)
             compare(scene.asked, 1)
             compare(otherField.text, "Call mum")
+        }
+
+        // Deleted elsewhere: x must not hit the row that moved up.
+        function test_selectionStaysOnItsTask() {
+            fake.tasks = fake.tasks.concat([{ itemId: 3, summary: "Call dad", completed: false }])
+            type("call")
+            keyClick(Qt.Key_Down)
+            keyClick(Qt.Key_J)
+            fake.tasks = fake.tasks.filter(t => t.itemId !== 1)
+            fake.sidebarCountsChanged()
+            keyClick(Qt.Key_X)
+            compare(fake.calls, ["completed 2 true"])
+
+            // The chosen task itself is gone: nothing is chosen for you.
+            fake.tasks = fake.tasks.filter(t => t.itemId !== 2)
+            fake.sidebarCountsChanged()
+            compare(palette.current, palette.addRow)
+        }
+
+        // "Call 18:00" is due today or tomorrow; the add row says which.
+        function test_timeAloneIsNamed() {
+            fake.due = new Date(2026, 11, 23, 18, 0)
+            type("call")
+            fake.due = null
+            verify(palette.recognised().includes("18:00") || palette.recognised().includes("6:00"), palette.recognised())
         }
 
         function test_reopensEmpty() {

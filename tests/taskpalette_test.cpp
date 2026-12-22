@@ -59,6 +59,9 @@ void TaskPaletteTest::sameTitleIgnoresCaseAndAccents()
     QCOMPARE(found.tasks.size(), 1);
     QVERIFY(found.exists);
     QVERIFY(!TaskPalette::search({task(QStringLiteral("Müll rausbringen"))}, QStringLiteral("Müll")).exists);
+    // The marks on kana are no accents: a key (かぎ) is no oyster (かき).
+    QVERIFY(!TaskPalette::search({task(QStringLiteral("かき"))}, QStringLiteral("かぎ")).exists);
+    QVERIFY(TaskPalette::search({task(QStringLiteral("かぎ"))}, QStringLiteral("かぎ")).exists);
 }
 
 void TaskPaletteTest::completedIsNotTheSameTitle()
