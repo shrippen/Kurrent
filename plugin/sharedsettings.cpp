@@ -14,6 +14,7 @@ constexpr const char *kGroupName = "General";
 // What the programs remember, apart from the settings.
 constexpr const char *kStateGroupName = "State";
 constexpr const char *kDigestDayKey = "digestLastDay";
+constexpr const char *kUpdateMemoryKey = "updateMemory";
 constexpr const char *kDefaultFileName = "io.github.shrippen.Kurrent/kurrentrc";
 // Earlier homes of the file, newest first: the com.github id (up to 0.7.0), then plasma_*rc.
 constexpr const char *kLegacyFileNames[] = {
@@ -120,7 +121,6 @@ const SharedSettings::KeySpec SharedSettings::kSpecs[] = {
     {"verboseJournalLogging", ValueType::Bool, false},
     {"infoJournalLogging", ValueType::Bool, true},
     {"updateCheck", ValueType::Bool, true},
-    {"updateMemory", ValueType::String, QString()},
     {nullptr, ValueType::String, {}},
 };
 
@@ -498,5 +498,18 @@ void SharedSettings::setDigestDay(const QDate &day)
 {
     KConfigGroup state(m_config, QLatin1String(kStateGroupName));
     state.writeEntry(kDigestDayKey, day.toString(Qt::ISODate));
+    m_config->sync();
+}
+
+QString SharedSettings::updateMemory()
+{
+    m_config->reparseConfiguration();
+    return KConfigGroup(m_config, QLatin1String(kStateGroupName)).readEntry(kUpdateMemoryKey, QString());
+}
+
+void SharedSettings::setUpdateMemory(const QString &memory)
+{
+    KConfigGroup state(m_config, QLatin1String(kStateGroupName));
+    state.writeEntry(kUpdateMemoryKey, memory);
     m_config->sync();
 }

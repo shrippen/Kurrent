@@ -13,7 +13,6 @@ Item {
 
     component FakeSettings: QtObject {
         property bool updateCheck: true
-        property string updateMemory: ""
     }
     component FakeController: QtObject {
         property bool demoMode: false
@@ -21,17 +20,9 @@ Item {
         property string screenshotDir: ""
         property int conflictItemId: -1
 
-        // Like the real one: the value is stored and reaches every widget's configuration.
-        function storeSetting(key, value) {
-            if (!writesThrough) {
-                stored = value
-                return
-            }
-            desktopSettings[key] = value
-            panelSettings[key] = value
-        }
-        property bool writesThrough: true
         property string stored: ""
+        function updateMemory() { return stored }
+        function storeUpdateMemory(memory) { stored = memory }
     }
 
     FakeSettings { id: desktopSettings }
@@ -70,12 +61,10 @@ Item {
             fakeController.demoMode = false
             fakeController.smokeTest = false
             fakeController.screenshotDir = ""
-            fakeController.writesThrough = true
             // A fresh answer for this version: the checker has no reason to ask.
-            const memory = JSON.stringify({ at: Date.now(), from: "1.0.0", latest: null })
+            fakeController.stored = JSON.stringify({ at: Date.now(), from: "1.0.0", latest: null })
             for (const settings of [desktopSettings, panelSettings]) {
                 settings.updateCheck = true
-                settings.updateMemory = memory
             }
         }
 
@@ -91,7 +80,7 @@ Item {
             verify(hint.visible)
             compare(hint.text, i18n("Version %1 is available.", "1.1.0"))
             compare(String(hint.link.url), scene.releaseUrl)
-            verify(desktopSettings.updateMemory.indexOf("1.1.0") >= 0, "the answer is persisted")
+            verify(fakeController.stored.indexOf("1.1.0") >= 0, "the answer is persisted")
         }
 
         function test_sameOrOlderNotShown_data() {
@@ -111,14 +100,17 @@ Item {
             compare(String(hint.link.url), "")
         }
 
-        // Writing the configuration would reset the other settings: the controller stores.
-        function test_leavesStoringToController() {
-            createTemporaryObject(hintComponent, scene)
-            const before = desktopSettings.updateMemory
-            fakeController.writesThrough = false
-            answer("1.1.0", scene.releaseUrl)
-            compare(desktopSettings.updateMemory, before)
-            verify(fakeController.stored.indexOf("1.1.0") >= 0)
+        // The checker outlives the widgets: removed ones must not keep it asking.
+        function test_goneWithTheLastWidget() {
+            const desktop = createTemporaryObject(hintComponent, scene)
+            const panel = createTemporaryObject(hintComponent, scene, { configuration: panelSettings })
+            verify(UpdateChecker.enabled)
+            desktop.destroy()
+            wait(0)
+            verify(UpdateChecker.enabled)
+            panel.destroy()
+            wait(0)
+            verify(!UpdateChecker.enabled)
         }
 
         // Desktop and panel widget: one checker, and a dismissal reaches both settings.
@@ -129,8 +121,7 @@ Item {
             verify(desktop.shown && panel.shown)
             desktop.dismissed()
             verify(!desktop.shown && !panel.shown)
-            compare(JSON.parse(desktopSettings.updateMemory).dismissed, "1.1.0")
-            compare(JSON.parse(panelSettings.updateMemory).dismissed, "1.1.0")
+            compare(JSON.parse(fakeController.stored).dismissed, "1.1.0")
             answer("1.1.0", scene.releaseUrl)
             verify(!desktop.shown, "stays dismissed")
             answer("1.2.0", scene.releaseUrl)

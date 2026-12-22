@@ -2573,6 +2573,16 @@ void TaskController::storeSetting(const QString &key, const QVariant &value)
     persist(key, value);
 }
 
+QString TaskController::updateMemory() const
+{
+    return m_shared->updateMemory();
+}
+
+void TaskController::storeUpdateMemory(const QString &memory)
+{
+    m_shared->setUpdateMemory(memory);
+}
+
 void TaskController::refresh()
 {
     if (m_demo) {

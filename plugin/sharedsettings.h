@@ -41,6 +41,9 @@ public:
     QDate digestDay();
     /** Written at once, so other processes see it. Not a setting: never reset or mirrored. */
     void setDigestDay(const QDate &day);
+    /** The update check's last answer and dismissed version (JSON). Kept like the day above. */
+    QString updateMemory();
+    void setUpdateMemory(const QString &memory);
 
 Q_SIGNALS:
     void changed();

@@ -479,6 +479,9 @@ public:
     Q_INVOKABLE void selectMatrixHorizon(int periods);
     /** Persist a plain preference (e.g. "planShowUndated", "sidebarWidthUnits"). */
     Q_INVOKABLE void storeSetting(const QString &key, const QVariant &value);
+    /** What the update check remembers: no setting, so "Apply" cannot bring an old state back. */
+    Q_INVOKABLE QString updateMemory() const;
+    Q_INVOKABLE void storeUpdateMemory(const QString &memory);
     Q_INVOKABLE void refresh();
     Q_INVOKABLE void syncNow();
     Q_INVOKABLE void createTask(const QString &summary, qint64 collectionId);
