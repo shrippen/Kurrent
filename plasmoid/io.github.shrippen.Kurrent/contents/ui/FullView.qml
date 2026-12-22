@@ -104,7 +104,7 @@ Item {
     Connections {
         target: controller
         function onMergeConflictAvailable(fields, itemId) {
-            mergeDialog.openDialog(fields)
+            mergeDialog.openDialog(fields, itemId)
         }
     }
 
@@ -122,15 +122,10 @@ Item {
                 controller.dismissConflict()
             }
         }
-        onEditRequested: {
-            // Open FullEditor with the conflict task so user can edit manually.
-            if (controller && controller.conflictItemId >= 0) {
-                // Build a minimal task object from the controller for the editor
-                var taskObj = { itemId: controller.conflictItemId }
-                fullRoot.openFullEditor(taskObj)
-            } else {
-                // Fallback: just advance
-                mergeDialog.editorClosed()
+        onEditRequested: itemId => {
+            const task = controller.taskSnapshotById(itemId)
+            if (task.itemId > 0) {
+                fullRoot.openFullEditor(task)
             }
         }
     }
@@ -2063,11 +2058,6 @@ Item {
         hostPadBottom: (fullRoot.overlayHost && fullRoot.overlayHost !== fullRoot)
                        ? (fullRoot.overlayHost.bottomPadding || 0) : 0
         anchors.fill: parent
-        onVisibleChanged: {
-            if (!visible && mergeDialog.waitingForEditor) {
-                mergeDialog.editorClosed()
-            }
-        }
     }
 
     // BEGIN internal screenshots (removed by scripts/package-plasmoid.sh)

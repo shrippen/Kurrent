@@ -17,11 +17,12 @@ Item {
     property int currentIndex: 0
     property var resolution: ({})
     property Item overlayHost: null
-    property bool waitingForEditor: false
+    property var itemId: -1
 
     signal accepted(var resolution)
     signal dismissed()
-    signal editRequested()
+    /** Follows `accepted` when a field is to be entered anew. */
+    signal editRequested(var itemId)
 
     visible: false
     z: 2000
@@ -32,18 +33,17 @@ Item {
     readonly property int totalFields: fields.length
     readonly property bool hasMore: currentIndex < fields.length - 1
 
-    function openDialog(conflictFields) {
+    function openDialog(conflictFields, conflictItemId) {
+        itemId = conflictItemId === undefined ? -1 : conflictItemId
         fields = conflictFields || []
         resolution = {}
         currentIndex = 0
         valuesView.contentY = 0
-        waitingForEditor = false
         visible = true
     }
 
     function closeDialog() {
         visible = false
-        waitingForEditor = false
     }
 
     function advanceToNext() {
@@ -53,12 +53,11 @@ Item {
         } else {
             accepted(resolution)
             closeDialog()
+            // Last, so that the editor shows the values chosen here.
+            if (Object.values(resolution).includes("edit")) {
+                editRequested(itemId)
+            }
         }
-    }
-
-    function editorClosed() {
-        waitingForEditor = false
-        advanceToNext()
     }
 
     // Dim
@@ -148,23 +147,11 @@ Item {
                 }
             }
 
-            // Waiting overlay
-            PC3.Label {
-                Layout.fillWidth: true
-                Layout.bottomMargin: 16
-                visible: root.waitingForEditor
-                text: i18n("Editor is open. Close it to continue.")
-                color: Kirigami.Theme.disabledTextColor
-                font.italic: true
-                horizontalAlignment: Text.AlignHCenter
-            }
-
-            // Content (only when not waiting)
             ColumnLayout {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 spacing: 0
-                visible: !root.waitingForEditor && root.currentField
+                visible: root.currentField !== null
 
                 // The values scroll when the window is low; the choices below stay in view.
                 Flickable {
@@ -376,12 +363,11 @@ Item {
                         icon.name: "document-edit"
                         highlighted: root.currentField && root.resolution[(root.currentField || {}).key || ""] === "edit"
                         onClicked: {
-                            // Accept server value for current field, then open editor for manual changes
+                            // The server's value for now; the editor opens at the end.
                             var r = root.resolution
                             r[root.currentField.key] = "edit"
                             root.resolution = r
-                            root.waitingForEditor = true
-                            root.editRequested()
+                            root.advanceToNext()
                         }
                         Layout.fillWidth: true
                     }

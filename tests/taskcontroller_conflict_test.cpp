@@ -35,6 +35,7 @@ private Q_SLOTS:
     void resolveServerChoiceKeepsServerValue();
     void resolveEditChoiceDoesNotSubmit();
     void resolveUserChoiceSetsEachField();
+    void resolveEditKeepsTheOtherChoice();
     void refetchFailureSurfacesConflict();
     void reloadAppliesFreshItem();
     void reloadClearsConflict();
@@ -221,6 +222,21 @@ void TaskControllerConflictTest::resolveUserChoiceSetsEachField()
     const KCalendarCore::Todo::Ptr stored = m_store->item(kTaskId).payload<KCalendarCore::Todo::Ptr>();
     QCOMPARE(stored->summary(), QStringLiteral("alpha (edited)"));
     QCOMPARE(stored->priority(), kUserPriority);
+}
+
+// "Mine" for the title, "New" for the priority: the title is kept whatever the editor does.
+void TaskControllerConflictTest::resolveEditKeepsTheOtherChoice()
+{
+    m_controller->testMergeConflict();
+    QSignalSpy finished(m_store, &AbstractTaskStore::finished);
+
+    m_controller->resolveMergeConflict({{QStringLiteral("summary"), QStringLiteral("user")},
+                                        {QStringLiteral("priority"), QStringLiteral("edit")}});
+    waitFinished(finished, 1);
+
+    const KCalendarCore::Todo::Ptr stored = m_store->item(kTaskId).payload<KCalendarCore::Todo::Ptr>();
+    QCOMPARE(stored->summary(), QStringLiteral("alpha (edited)"));
+    QCOMPARE(stored->priority(), kServerPriority);
 }
 
 void TaskControllerConflictTest::refetchFailureSurfacesConflict()

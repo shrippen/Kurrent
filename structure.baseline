@@ -8,7 +8,7 @@ exclude	po/new_strings.py
 exclude	po/strings_*.py
 install-linux.sh	-	lines=1111
 krunner/kurrentrunner.cpp	KurrentRunner::match	ccn=19
-plasmoid/io.github.shrippen.Kurrent/contents/ui/FullView.qml	-	lines=2091
+plasmoid/io.github.shrippen.Kurrent/contents/ui/FullView.qml	-	lines=2081
 plasmoid/io.github.shrippen.Kurrent/contents/ui/FullView.qml	openNewTaskEditor	ccn=20
 plasmoid/io.github.shrippen.Kurrent/contents/ui/ScreenshotRunner.qml	buildQueue	nesting=5
 plasmoid/io.github.shrippen.Kurrent/contents/ui/ScreenshotRunner.qml	step	ccn=39 length=130

@@ -18,6 +18,8 @@ Item {
 
     SignalSpy { id: accepted; target: dialog; signalName: "accepted" }
 
+    SignalSpy { id: editor; target: dialog; signalName: "editRequested" }
+
     // Texts of all labels and buttons below `item`.
     function textsOf(item) {
         let found = item.text !== undefined ? [String(item.text)] : []
@@ -46,6 +48,7 @@ Item {
 
         function init() {
             accepted.clear()
+            editor.clear()
         }
 
         // A date goes through the locale, never through toString() ("Mon Mar 4 …").
@@ -110,6 +113,23 @@ Item {
             compare(accepted.count, 1)
             compare(accepted.signalArguments[0][0].summary, "user")
             compare(accepted.signalArguments[0][0].priority, "server")
+            compare(editor.count, 0)
+        }
+
+        // The editor comes last, for this task, so it opens with what was chosen before.
+        function test_newOpensTheEditorAtTheEnd() {
+            dialog.openDialog([
+                { key: "summary", label: "Summary", baseValue: "a", userValue: "b", serverValue: "c" },
+                { key: "priority", label: "Priority", baseValue: 5, userValue: 1, serverValue: 9 }], 42)
+            scene.buttonOf(dialog, i18n("New")).clicked()
+            compare(editor.count, 0)
+            scene.buttonOf(dialog, i18n("Mine")).clicked()
+            compare(accepted.count, 1)
+            compare(accepted.signalArguments[0][0].summary, "edit")
+            compare(accepted.signalArguments[0][0].priority, "user")
+            compare(editor.count, 1)
+            compare(editor.signalArguments[0][0], 42)
+            verify(!dialog.visible)
         }
     }
 }

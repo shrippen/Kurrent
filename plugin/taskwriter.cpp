@@ -455,6 +455,7 @@ void TaskWriter::resolveMergeConflict(const QVariantMap &resolution)
     // Start from the server's version; "server" keeps its value, "user" takes the user's.
     KCalendarCore::Todo::Ptr merged(new KCalendarCore::Todo(*m_pendingMergeFreshTodo));
     bool needsEditor = false;
+    bool keepsMine = false;
     for (auto choice = resolution.constBegin(); choice != resolution.constEnd(); ++choice) {
         const QString value = choice.value().toString();
         if (value == kChoiceEdit) {
@@ -464,6 +465,7 @@ void TaskWriter::resolveMergeConflict(const QVariantMap &resolution)
         const QVariantMap field = fieldOf(m_pendingMergeFields, choice.key());
         if (value == kChoiceUser && !field.isEmpty()) {
             applyUserValue(merged, choice.key(), field.value(QStringLiteral("userValue")));
+            keepsMine = true;
         }
     }
 
@@ -475,8 +477,9 @@ void TaskWriter::resolveMergeConflict(const QVariantMap &resolution)
     m_conflictItemId = -1;
     Q_EMIT conflictItemIdChanged();
 
-    // "edit" leaves the merged state to the editor, unsubmitted.
-    if (needsEditor) {
+    // "edit" waits for the editor, at the server's value. What was chosen besides is saved now,
+    // for the editor may be cancelled.
+    if (needsEditor && !keepsMine) {
         m_shared.notifyTasksChanged();
         return;
     }
