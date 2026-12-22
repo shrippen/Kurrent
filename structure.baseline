@@ -26,7 +26,7 @@ plasmoid/io.github.shrippen.Kurrent/contents/ui/views/AgendaDayView.qml	reasonsO
 plasmoid/io.github.shrippen.Kurrent/contents/ui/views/SidebarView.qml	-	lines=1131
 plasmoid/io.github.shrippen.Kurrent/contents/ui/views/TaskListView.qml	-	lines=849
 plugin/agendalogic.cpp	AgendaLogic::rankSuggestions	ccn=22
-plugin/quickadd.cpp	-	lines=902
+plugin/quickadd.cpp	-	lines=865
 plugin/quickadd.cpp	TaskLogic::datePhrasesFor	length=89
 plugin/quickadd.cpp	TaskLogic::parseQuickAdd	ccn=32 length=115
 plugin/quickadd.cpp	TaskLogic::suggestQuickAdd	ccn=18 length=101
