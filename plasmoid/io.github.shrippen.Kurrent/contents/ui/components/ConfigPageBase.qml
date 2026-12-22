@@ -198,4 +198,6 @@ KCM.SimpleKCM {
     property bool cfg_verboseJournalLoggingDefault
     property bool cfg_infoJournalLogging
     property bool cfg_infoJournalLoggingDefault
+    property bool cfg_updateCheck
+    property bool cfg_updateCheckDefault
 }

@@ -155,6 +155,9 @@ msgstr "Label „%1“ hinzufügen"
 msgid "Add location"
 msgstr "Ort hinzufügen"
 
+msgid "Add or find a task…"
+msgstr "Aufgabe anlegen oder finden…"
+
 msgid "Add or search tasks in Kurrent"
 msgstr "Aufgaben in Kurrent anlegen oder suchen"
 
@@ -166,6 +169,9 @@ msgstr "Aufgabe für diesen Tag anlegen"
 
 msgid "Add task “%1”"
 msgstr "Aufgabe „%1“ anlegen"
+
+msgid "Add: %1"
+msgstr "Anlegen: %1"
 
 msgid "Advanced"
 msgstr "Erweitert"
@@ -202,6 +208,9 @@ msgstr "Alle auf heute"
 
 msgid "All views"
 msgstr "Alle Ansichten"
+
+msgid "Already exists"
+msgstr "Gibt es schon"
 
 msgid "Already has no priority"
 msgstr "Bereits ohne Priorität"
@@ -346,6 +355,9 @@ msgstr "Kategorie"
 
 msgid "Check again"
 msgstr "Erneut prüfen"
+
+msgid "Check for a newer release"
+msgstr "Nach neuer Version suchen"
 
 msgid "Checkmark"
 msgstr "Häkchen"
@@ -602,6 +614,9 @@ msgstr "Erledigt"
 msgid "Dot"
 msgstr "Punkt"
 
+msgid "Down: results · Enter: apply · Esc: close"
+msgstr "↓: Ergebnisse · Enter: anwenden · Esc: schließen"
+
 msgid "Drag to change the end"
 msgstr "Ziehen ändert das Ende"
 
@@ -703,6 +718,9 @@ msgstr "Aufgaben konnten nicht geladen werden."
 
 msgid "Fetch, monitor and collection details"
 msgstr "Abruf-, Monitor- und Sammlungsdetails"
+
+msgid "Fetches https://shrippen.github.io/versions.json once a day, without parameters or cookies."
+msgstr "Ruft einmal am Tag https://shrippen.github.io/versions.json ab, ohne Parameter oder Cookies."
 
 msgid "Few"
 msgstr "Wenige"
@@ -1061,8 +1079,8 @@ msgstr "Name:"
 msgid "Needs action"
 msgstr "Handlungsbedarf"
 
-msgid "Neither Merkuro nor KOrganizer is installed; install one of them first."
-msgstr "Weder Merkuro noch KOrganizer ist installiert; installiere zuerst eines davon."
+msgid "Neither Merkuro nor KOrganizer was found; install one of them first."
+msgstr "Weder Merkuro noch KOrganizer wurde gefunden; installiere zuerst eines davon."
 
 msgid "New"
 msgstr "Neu eingeben"
@@ -1489,6 +1507,9 @@ msgstr "Relative Daten (Heute, Morgen)"
 
 msgid "Release"
 msgstr "Release"
+
+msgid "Release notes"
+msgstr "Versionshinweise"
 
 msgid "Reload"
 msgstr "Neu laden"
@@ -1937,6 +1958,9 @@ msgstr "Erneut versuchen"
 msgid "Tu"
 msgstr "Di"
 
+msgid "Type to add a task or find one"
+msgstr "Tippen, um eine Aufgabe anzulegen oder zu finden"
+
 msgid "Undo"
 msgstr "Rückgängig"
 
@@ -1982,6 +2006,9 @@ msgstr "Die Ansicht „Ohne Label“ greift nicht, wenn Kanban Labels als Spalte
 msgid "Unscheduled"
 msgstr "Ungeplant"
 
+msgid "Updates"
+msgstr "Updates"
+
 msgid "Use a specific project"
 msgstr "Bestimmtes Projekt"
 
@@ -1996,6 +2023,9 @@ msgstr "Ausführliches Journal"
 
 msgid "Version"
 msgstr "Version"
+
+msgid "Version %1 is available."
+msgstr "Version %1 ist verfügbar."
 
 msgid "View mode"
 msgstr "Ansichtsmodus"
@@ -2089,6 +2119,9 @@ msgstr "frei %1–%2 · %3"
 
 msgid "high priority"
 msgstr "hohe Priorität"
+
+msgid "j/k: move · x: complete · t: tomorrow · e: edit · /: field"
+msgstr "j/k: bewegen · x: erledigen · t: morgen · e: bearbeiten · /: Feld"
 
 msgid "overdue"
 msgstr "überfällig"

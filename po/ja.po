@@ -155,6 +155,9 @@ msgstr "ラベル「%1」を追加"
 msgid "Add location"
 msgstr "場所を追加"
 
+msgid "Add or find a task…"
+msgstr "タスクを追加または検索…"
+
 msgid "Add or search tasks in Kurrent"
 msgstr "Kurrent でタスクを追加・検索"
 
@@ -166,6 +169,9 @@ msgstr "この日にタスクを追加"
 
 msgid "Add task “%1”"
 msgstr "タスク「%1」を追加"
+
+msgid "Add: %1"
+msgstr "追加: %1"
 
 msgid "Advanced"
 msgstr "詳細"
@@ -202,6 +208,9 @@ msgstr "すべて今日へ"
 
 msgid "All views"
 msgstr "すべてのビュー"
+
+msgid "Already exists"
+msgstr "すでにあります"
 
 msgid "Already has no priority"
 msgstr "すでに優先度なし"
@@ -346,6 +355,9 @@ msgstr "カテゴリ"
 
 msgid "Check again"
 msgstr "再確認"
+
+msgid "Check for a newer release"
+msgstr "新しいバージョンを確認する"
 
 msgid "Checkmark"
 msgstr "チェックマーク"
@@ -602,6 +614,9 @@ msgstr "完了"
 msgid "Dot"
 msgstr "ドット"
 
+msgid "Down: results · Enter: apply · Esc: close"
+msgstr "↓: 結果 · Enter: 適用 · Esc: 閉じる"
+
 msgid "Drag to change the end"
 msgstr "ドラッグで終了時刻を変更"
 
@@ -703,6 +718,9 @@ msgstr "タスクを読み込めませんでした。"
 
 msgid "Fetch, monitor and collection details"
 msgstr "取得・監視・コレクションの詳細"
+
+msgid "Fetches https://shrippen.github.io/versions.json once a day, without parameters or cookies."
+msgstr "1日1回 https://shrippen.github.io/versions.json を取得します。パラメータや Cookie は送りません。"
 
 msgid "Few"
 msgstr "少"
@@ -1061,8 +1079,8 @@ msgstr "名前:"
 msgid "Needs action"
 msgstr "要対応"
 
-msgid "Neither Merkuro nor KOrganizer is installed; install one of them first."
-msgstr "MerkuroもKOrganizerもインストールされていません。まずどちらかをインストールしてください。"
+msgid "Neither Merkuro nor KOrganizer was found; install one of them first."
+msgstr "MerkuroもKOrganizerも見つかりません。まずどちらかをインストールしてください。"
 
 msgid "New"
 msgstr "新しく入力"
@@ -1489,6 +1507,9 @@ msgstr "相対日付（今日、明日）"
 
 msgid "Release"
 msgstr "リリース"
+
+msgid "Release notes"
+msgstr "リリースノート"
 
 msgid "Reload"
 msgstr "再読み込み"
@@ -1937,6 +1958,9 @@ msgstr "再試行"
 msgid "Tu"
 msgstr "火"
 
+msgid "Type to add a task or find one"
+msgstr "入力してタスクを追加または検索"
+
 msgid "Undo"
 msgstr "元に戻す"
 
@@ -1982,6 +2006,9 @@ msgstr "カンバンがラベルを列にしている場合、「ラベルなし
 msgid "Unscheduled"
 msgstr "未スケジュール"
 
+msgid "Updates"
+msgstr "アップデート"
+
 msgid "Use a specific project"
 msgstr "特定のプロジェクト"
 
@@ -1996,6 +2023,9 @@ msgstr "詳細ジャーナル"
 
 msgid "Version"
 msgstr "バージョン"
+
+msgid "Version %1 is available."
+msgstr "バージョン %1 が利用できます。"
 
 msgid "View mode"
 msgstr "表示モード"
@@ -2089,6 +2119,9 @@ msgstr "空き %1–%2 · %3"
 
 msgid "high priority"
 msgstr "優先度高"
+
+msgid "j/k: move · x: complete · t: tomorrow · e: edit · /: field"
+msgstr "j/k: 移動 · x: 完了 · t: 明日 · e: 編集 · /: 入力欄"
 
 msgid "overdue"
 msgstr "期限超過"

@@ -49,6 +49,16 @@ function enter(card, event) {
     card.activate(1, event.modifiers)
 }
 
+// The row, card or block with a task that holds `item` (itself or around it), or null.
+function cardOf(item) {
+    for (var card = item; card; card = card.parent) {
+        if (card.task && card.task.itemId >= 0 && typeof card.activate === "function") {
+            return card
+        }
+    }
+    return null
+}
+
 // The scroll position that shows [start, start + size]; unchanged when it already does.
 function scrolled(pos, start, size, viewSize, origin, contentSize) {
     if (start >= pos && start + size <= pos + viewSize) {

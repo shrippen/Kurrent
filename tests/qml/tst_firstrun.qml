@@ -72,6 +72,23 @@ Item {
             compare(card().visible, data.shown)
         }
 
+        // The smallest desktop widget: everything can be scrolled to.
+        function test_lowWidgetScrolls() {
+            fake.app = ""
+            scene.width = 216
+            scene.height = 136
+            const item = card()
+            const view = part(item, "scroller")
+            const button = part(item, "checkAgainButton")
+            waitForRendering(item)
+            verify(part(item, "noAppHint").mapToItem(view.contentItem, 0, 0).y > 0)
+            const bottom = button.mapToItem(view.contentItem, 0, button.height).y
+            verify(bottom > view.height, "needs scrolling: " + bottom)
+            verify(bottom <= view.contentHeight, bottom + " of " + view.contentHeight)
+            scene.width = 600
+            scene.height = 500
+        }
+
         function test_goesWhenAListAppears() {
             const item = card()
             verify(item.visible)

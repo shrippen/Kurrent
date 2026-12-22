@@ -14,6 +14,7 @@ constexpr const char *kGroupName = "General";
 // What the programs remember, apart from the settings.
 constexpr const char *kStateGroupName = "State";
 constexpr const char *kDigestDayKey = "digestLastDay";
+constexpr const char *kUpdateMemoryKey = "updateMemory";
 constexpr const char *kDefaultFileName = "io.github.shrippen.Kurrent/kurrentrc";
 // Earlier homes of the file, newest first: the com.github id (up to 0.7.0), then plasma_*rc.
 constexpr const char *kLegacyFileNames[] = {
@@ -119,6 +120,7 @@ const SharedSettings::KeySpec SharedSettings::kSpecs[] = {
     {"multiSelectEnabled", ValueType::Bool, false},
     {"verboseJournalLogging", ValueType::Bool, false},
     {"infoJournalLogging", ValueType::Bool, true},
+    {"updateCheck", ValueType::Bool, true},
     {nullptr, ValueType::String, {}},
 };
 
@@ -445,6 +447,7 @@ void SharedSettings::applyTo(QObject *configuration)
         return;
     }
     m_syncing = true;
+    bool dirty = false;
     const KeySpec *keySpecs = specs();
     for (int i = 0; i < specCount(); ++i) {
         const QString name = QLatin1String(keySpecs[i].name);
@@ -453,6 +456,12 @@ void SharedSettings::applyTo(QObject *configuration)
             continue;
         }
         writeConfigProperty(configuration, name, stored);
+        dirty = true;
+    }
+    // Plasma keeps inserted values in memory only: its next reload brought the old ones back,
+    // and copyFrom() then took them for an edit.
+    if (dirty && configuration->metaObject()->indexOfMethod("writeConfig()") >= 0) {
+        QMetaObject::invokeMethod(configuration, "writeConfig", Qt::DirectConnection);
     }
     m_syncing = false;
 }
@@ -489,5 +498,18 @@ void SharedSettings::setDigestDay(const QDate &day)
 {
     KConfigGroup state(m_config, QLatin1String(kStateGroupName));
     state.writeEntry(kDigestDayKey, day.toString(Qt::ISODate));
+    m_config->sync();
+}
+
+QString SharedSettings::updateMemory()
+{
+    m_config->reparseConfiguration();
+    return KConfigGroup(m_config, QLatin1String(kStateGroupName)).readEntry(kUpdateMemoryKey, QString());
+}
+
+void SharedSettings::setUpdateMemory(const QString &memory)
+{
+    KConfigGroup state(m_config, QLatin1String(kStateGroupName));
+    state.writeEntry(kUpdateMemoryKey, memory);
     m_config->sync();
 }

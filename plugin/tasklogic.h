@@ -123,6 +123,8 @@ struct QuickAddProject {
 
 struct QuickAddContext {
     QString uiLanguage;
+    /** The system's short date, "dd.MM.yy": how "5/4" is read. Empty = as the language writes it. */
+    QString shortDate;
     QList<QuickAddProject> projects;
     QStringList labels;
 };
@@ -210,6 +212,8 @@ QString joinUrl(const QString &description, const QString &location);
 
 QuickAdd parseQuickAdd(const QString &raw, const QDate &today, const QTime &now);
 QuickAdd parseQuickAdd(const QString &raw, const QDate &today, const QTime &now, const QuickAddContext &ctx);
+/** "Review every week" names no day: the series starts on the usual due day, else today. */
+void giveSeriesADay(QuickAdd &parsed, const QString &defaultDueMode, const QDate &today);
 QuickAddSuggestResult suggestQuickAdd(const QString &raw, int cursor, const QuickAddContext &ctx);
 
 bool matchesFilters(const TaskEntry &task, const FilterState &filters);
