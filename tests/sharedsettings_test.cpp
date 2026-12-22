@@ -345,7 +345,7 @@ void SharedSettingsTest::persistsViewModeAndSmartViews()
     QVERIFY(target.value(QStringLiteral("smartViews")).toString().contains(QStringLiteral("x")));
 }
 
-// Desktop and panel widget share the last answer, so only one of them asks.
+// The switch is a setting, the last answer is not: a reset or "Apply" leaves it alone.
 void SharedSettingsTest::sharesUpdateCheckKeys()
 {
     const QString fileName = m_dir.filePath(QStringLiteral("kurrent-shared-update"));
@@ -354,13 +354,15 @@ void SharedSettingsTest::sharesUpdateCheckKeys()
 
     QQmlPropertyMap desktop;
     desktop.insert(QStringLiteral("updateCheck"), false);
-    desktop.insert(QStringLiteral("updateMemory"), QStringLiteral("{\"at\":1}"));
     store.copyFrom(&desktop);
+    store.setUpdateMemory(QStringLiteral("{\"at\":1}"));
 
     QQmlPropertyMap panel;
     SharedSettings(fileName).applyTo(&panel);
     QCOMPARE(panel.value(QStringLiteral("updateCheck")).toBool(), false);
-    QCOMPARE(panel.value(QStringLiteral("updateMemory")).toString(), QStringLiteral("{\"at\":1}"));
+    QVERIFY(!store.keys().contains(QStringLiteral("updateMemory")));
+    store.resetToDefaults();
+    QCOMPARE(SharedSettings(fileName).updateMemory(), QStringLiteral("{\"at\":1}"));
 }
 
 // Switched off in one widget, a second widget must not switch it on again when Plasma reloads

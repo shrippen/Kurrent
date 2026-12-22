@@ -94,11 +94,11 @@ The Akonadi backend is a compiled QML plugin. The `.plasmoid` from the KDE Store
 
 ## Update check
 
-The widget from the GitHub release (the one-liner above) says when a newer release exists. At most once a day it fetches `https://shrippen.github.io/versions.json` (without a network it tries again an hour later): a plain GET without parameters or cookies, nothing about you or your tasks. The server sees what any web request shows, such as the IP address. It downloads and installs nothing.
+The prebuilt widget from the GitHub release (what the one-liner above installs, unless it has to compile) says when a newer release exists. At most once a day it fetches `https://shrippen.github.io/versions.json` (without a network it tries again an hour later): a plain GET without parameters or cookies, nothing about you or your tasks. The server sees what any web request shows, such as the IP address. It downloads and installs nothing.
 
 Switch it off under **Configure Kurrent → General → Check for a newer release**.
 
-The KDE Store `.plasmoid`, distribution packages and builds from source (`./install.sh`, `--from-source`) have no update check.
+The KDE Store `.plasmoid`, distribution packages and builds from source (`./install.sh`, `--from-source`, the one-liner's fallback) have no update check.
 
 ## Features
 

@@ -200,6 +200,4 @@ KCM.SimpleKCM {
     property bool cfg_infoJournalLoggingDefault
     property bool cfg_updateCheck
     property bool cfg_updateCheckDefault
-    property string cfg_updateMemory
-    property string cfg_updateMemoryDefault
 }
