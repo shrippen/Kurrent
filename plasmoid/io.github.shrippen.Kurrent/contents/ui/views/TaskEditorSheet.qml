@@ -571,6 +571,8 @@ FocusScope {
                 visible: !!(task.attendees && task.attendees.length > 0)
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
+                // Names come from the server: no markup.
+                textFormat: Text.PlainText
                 text: (task.attendees || []).join(", ")
                 opacity: 0.85
             }

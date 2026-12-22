@@ -449,6 +449,8 @@ Item {
                                     spacing: 0
                                     QQC2.Label {
                                         Layout.fillWidth: true
+                                        // From the server: no markup.
+                                        textFormat: Text.PlainText
                                         text: propItem.modelData.v
                                         wrapMode: Text.Wrap
                                         color: propItem.modelData.tone

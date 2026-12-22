@@ -36,6 +36,7 @@ Item {
         fields = conflictFields || []
         resolution = {}
         currentIndex = 0
+        valuesView.contentY = 0
         waitingForEditor = false
         visible = true
     }
@@ -48,6 +49,7 @@ Item {
     function advanceToNext() {
         if (currentIndex < fields.length - 1) {
             currentIndex++
+            valuesView.contentY = 0
         } else {
             accepted(resolution)
             closeDialog()
@@ -167,6 +169,7 @@ Item {
                 // The values scroll when the window is low; the choices below stay in view.
                 Flickable {
                     id: valuesView
+                    objectName: "valuesView"
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     Layout.preferredHeight: values.implicitHeight

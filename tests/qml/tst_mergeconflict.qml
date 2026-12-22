@@ -85,6 +85,20 @@ Item {
             tryVerify(() => buttons[0].y === buttons[2].y, 1000, "side by side when there is room")
         }
 
+        // Scrolled down in a long field, the next one starts at its top again.
+        function test_nextFieldStartsAtTheTop() {
+            scene.height = 360
+            const long = "line\n".repeat(60)
+            const field = key => ({ key: key, label: key, baseValue: long, userValue: long, serverValue: long })
+            dialog.openDialog([field("summary"), field("description")])
+            waitForRendering(scene)
+            const view = findChild(dialog, "valuesView")
+            view.contentY = 120
+            scene.buttonOf(dialog, i18n("Mine")).clicked()
+            compare(view.contentY, 0)
+            scene.height = 500
+        }
+
         function test_choicesGoToTheirField() {
             dialog.openDialog([
                 { key: "summary", label: "Summary", baseValue: "a", userValue: "b", serverValue: "c" },
