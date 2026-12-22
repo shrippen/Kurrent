@@ -3,6 +3,7 @@ import QtQuick.Controls 2.15 as QQC2
 import QtQuick.Layouts 1.15
 import org.kde.kirigami 2.20 as Kirigami
 import "../colors.js" as Colors
+import "../datetime.js" as DateTime
 import ".."
 import "../Kante"
 
@@ -34,6 +35,15 @@ Item {
     property int tokenStart: 0
     property int tokenEnd: 0
     property int selectedIndex: 0
+
+    /** The day the text names, spelled out: "12/11" may be November or December. */
+    readonly property string dueHint: {
+        if (!parsed || !parsed.hasDate) {
+            return ""
+        }
+        const day = Qt.locale().toString(parsed.due, "ddd")
+        return i18n("Due %1", day + " " + DateTime.formatDueRowLabel(parsed.due, { allDay: parsed.allDay }))
+    }
 
     function forceActiveFocus() {
         field.forceActiveFocus()
@@ -262,6 +272,9 @@ Item {
             Behavior on y { NumberAnimation { duration: 100 } }
         }
         Keys.priority: Keys.BeforeItem
+
+        QQC2.ToolTip.text: root.dueHint
+        QQC2.ToolTip.visible: activeFocus && root.dueHint.length > 0 && !suggestPopup.visible
 
         onTextChanged: root.refresh()
         onCursorPositionChanged: {

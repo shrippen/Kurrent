@@ -1,0 +1,32 @@
+#pragma once
+
+#include <QDate>
+#include <QStringList>
+
+/**
+ * Written dates in a quick entry: "24.12.", "12/24", "2026-12-24", "in 3 days", "3日後".
+ * Pure functions; the day names and words ("tomorrow", "next monday") stay in quickadd.cpp.
+ *
+ *   "12/11"  en_US ─► 11 December      en_GB ─► 12 November     de ─► no date
+ *   "3.4."   de    ─► 3 April          en    ─► no date
+ *
+ * What is only maybe a date stays in the title: "Version 2.1", "24/7", "since 3.4.", a date
+ * with a year that has passed.
+ */
+namespace QuickDates
+{
+
+struct Hit {
+    /** Words the date takes, 0 = no date here. */
+    int count = 0;
+    QDate date;
+};
+
+/**
+ * The date that starts at words[index]. `words` are folded (lower case, no accents), an empty
+ * word is one another part of the entry already took. `locale` as in "de_DE" says in which
+ * order day and month are read.
+ */
+Hit dateAt(const QStringList &words, int index, const QString &locale, const QDate &today);
+
+}

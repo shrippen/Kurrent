@@ -2693,9 +2693,8 @@ void TaskController::submitCreate(const Akonadi::Item &jobItem, const Akonadi::C
 
 QVariantMap TaskController::parseQuickAdd(const QString &text, const QString &uiLanguage, const QVariantList &projects) const
 {
-    const TaskLogic::QuickAdd parsed = TaskLogic::parseQuickAdd(text, QDate::currentDate(), QTime::currentTime(),
-                                                                quickAddContext(uiLanguage, projects));
-    return quickAddToVariant(parsed);
+    return quickAddToVariant(TaskLogic::parseQuickAdd(text, QDate::currentDate(), QTime::currentTime(),
+                                                      quickAddContext(uiLanguage, projects)));
 }
 
 QVariantMap TaskController::suggestQuickAdd(const QString &text, int cursor, const QString &uiLanguage, const QVariantList &projects) const
@@ -2753,6 +2752,7 @@ QVariantMap TaskController::quickAddToVariant(const TaskLogic::QuickAdd &parsed)
     QVariantMap out;
     out.insert(QStringLiteral("summary"), parsed.summary);
     out.insert(QStringLiteral("hasDue"), parsed.hasDue);
+    out.insert(QStringLiteral("hasDate"), parsed.hasDate);
     out.insert(QStringLiteral("allDay"), parsed.allDay);
     out.insert(QStringLiteral("due"), parsed.due);
     out.insert(QStringLiteral("priority"), parsed.priority);

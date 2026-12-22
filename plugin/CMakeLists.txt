@@ -20,6 +20,9 @@ add_library(kurrentcore STATIC
     focusorder.cpp
     focusorder.h
     quickadd.cpp
+    quickdates.cpp
+    quickmatch.cpp
+    quickdates.h
     taskcalendar.cpp
     taskcalendar.h
     tasklistmodel.cpp
