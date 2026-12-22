@@ -480,6 +480,7 @@ void TaskWriter::resolveMergeConflict(const QVariantMap &resolution)
     // "edit" waits for the editor, at the server's value. What was chosen besides is saved now,
     // for the editor may be cancelled.
     if (needsEditor && !keepsMine) {
+        it->syncing = false;
         m_shared.notifyTasksChanged();
         return;
     }

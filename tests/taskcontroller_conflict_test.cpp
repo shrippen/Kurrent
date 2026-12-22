@@ -205,6 +205,8 @@ void TaskControllerConflictTest::resolveEditChoiceDoesNotSubmit()
     QCOMPARE(finished.size(), 0);
     QCOMPARE(serverPriority(), kServerPriority);
     QCOMPARE(m_controller->conflictItemId(), -1);
+    // Nothing is on its way: a task marked as saving ignores every later change from outside.
+    QVERIFY(!SharedTasks::instance().tasks().value(kTaskId).syncing);
 }
 
 // The debug conflict offers summary and priority; taking the user's side writes both.
