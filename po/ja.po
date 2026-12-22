@@ -155,6 +155,9 @@ msgstr "ラベル「%1」を追加"
 msgid "Add location"
 msgstr "場所を追加"
 
+msgid "Add or find a task…"
+msgstr "タスクを追加または検索…"
+
 msgid "Add or search tasks in Kurrent"
 msgstr "Kurrent でタスクを追加・検索"
 
@@ -166,6 +169,9 @@ msgstr "この日にタスクを追加"
 
 msgid "Add task “%1”"
 msgstr "タスク「%1」を追加"
+
+msgid "Add: %1"
+msgstr "追加: %1"
 
 msgid "Advanced"
 msgstr "詳細"
@@ -202,6 +208,9 @@ msgstr "すべて今日へ"
 
 msgid "All views"
 msgstr "すべてのビュー"
+
+msgid "Already exists"
+msgstr "すでにあります"
 
 msgid "Already has no priority"
 msgstr "すでに優先度なし"
@@ -370,6 +379,9 @@ msgstr "このスマートビューの表示と並べ替えを選択します。
 
 msgid "Choose which Akonadi event calendars block reminders. Disabled entries are ignored when checking for ongoing events."
 msgstr "どの Akonadi イベントカレンダーがリマインダーをブロックするか選びます。無効な項目は進行中イベントの確認時に無視されます。"
+
+msgid "Classic"
+msgstr "クラシック"
 
 msgid "Classification"
 msgstr "分類"
@@ -605,6 +617,9 @@ msgstr "完了"
 msgid "Dot"
 msgstr "ドット"
 
+msgid "Down: results · Enter: apply · Esc: close"
+msgstr "↓: 結果 · Enter: 適用 · Esc: 閉じる"
+
 msgid "Drag to change the end"
 msgstr "ドラッグで終了時刻を変更"
 
@@ -689,6 +704,9 @@ msgstr "夕方"
 msgid "Everything else — surfaces, text, selection, buttons — comes from your Plasma colour scheme."
 msgstr "面、文字、選択、ボタンなどそれ以外はすべて Plasma のカラースキームに従います。"
 
+msgid "Everything in view"
+msgstr "すべてを表示"
+
 msgid "Exclude collapsed subtasks from counts"
 msgstr "折りたたんだサブタスクを件数から除外"
 
@@ -748,6 +766,9 @@ msgstr "%1–%2 に収まる"
 
 msgid "Flag"
 msgstr "旗"
+
+msgid "Focus"
+msgstr "フォーカス"
 
 msgid "Fold"
 msgstr "折りたたむ"
@@ -829,6 +850,9 @@ msgstr "家"
 
 msgid "Hours a day holds in the week view: appointments plus estimated task time beyond it mark the day as full."
 msgstr "週表示で 1 日に収まる時間です。予定とタスクの見積もり時間がこれを超えると、その日は満杯として表示されます。"
+
+msgid "How do you work?"
+msgstr "どのように作業しますか？"
 
 msgid "How tasks are ordered in this view. Leave at Default to use Priority → Due → Title."
 msgstr "このビューでの並び順です。「既定」では優先度 → 期限 → タイトルの順です。"
@@ -928,6 +952,9 @@ msgstr "ラベルは Akonadi のタスクカテゴリです。非表示のラベ
 
 msgid "Later"
 msgstr "それ以降"
+
+msgid "Layout"
+msgstr "レイアウト"
 
 msgid "Leaking tap in the kitchen, ask for Thursday morning."
 msgstr "台所の蛇口の水漏れ、木曜の午前を頼む。"
@@ -1256,6 +1283,9 @@ msgstr "有効なすべてのルールに一致するタスクのみ表示しま
 msgid "Only the custom column"
 msgstr "カスタム列のみ"
 
+msgid "Only what is due now"
+msgstr "今やることだけ"
+
 msgid "Only with Shift or Ctrl held"
 msgstr "Shift か Ctrl を押しているときのみ"
 
@@ -1550,6 +1580,9 @@ msgstr "再開"
 msgid "Repeat"
 msgstr "繰り返し"
 
+msgid "Reschedule"
+msgstr "日付を変更"
+
 msgid "Reset this page"
 msgstr "このページをリセット"
 
@@ -1666,6 +1699,9 @@ msgstr "機密性「%1」を設定"
 
 msgid "Set status “%1”"
 msgstr "状態「%1」を設定"
+
+msgid "Settings"
+msgstr "設定"
 
 msgid "Show All"
 msgstr "すべて表示"
@@ -1946,6 +1982,9 @@ msgstr "再試行"
 msgid "Tu"
 msgstr "火"
 
+msgid "Type to add a task or find one"
+msgstr "入力してタスクを追加または検索"
+
 msgid "Undo"
 msgstr "元に戻す"
 
@@ -2104,6 +2143,9 @@ msgstr "空き %1–%2 · %3"
 
 msgid "high priority"
 msgstr "優先度高"
+
+msgid "j/k: move · x: complete · t: tomorrow · e: edit · /: field"
+msgstr "j/k: 移動 · x: 完了 · t: 明日 · e: 編集 · /: 入力欄"
 
 msgid "overdue"
 msgstr "期限超過"

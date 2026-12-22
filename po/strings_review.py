@@ -4,6 +4,23 @@ Each row: msgid (as written in QML, escapes kept), de, es, fr, ja, zh_CN. None =
 """
 
 _ROWS = [
+    ('Someday', 'Irgendwann', 'Algún día', 'Un jour', 'いつか', '将来'),
+    ('Soon', 'Bald', 'Pronto', 'Bientôt', '近いうち', '近期'),
+    ('Now', 'Jetzt', 'Ahora', 'Maintenant', '今', '现在'),
+    ('Focus', 'Fokus', 'Enfoque', 'Focus', 'フォーカス', '专注'),
+    ('Classic', 'Klassisch', 'Clásico', 'Classique', 'クラシック', '经典'),
+    ('Layout', 'Aufbau', 'Diseño', 'Disposition', 'レイアウト', '布局'),
+    ('Settings', 'Einstellungen', 'Ajustes', 'Paramètres', '設定', '设置'),
+    ('How do you work?', 'Wie arbeitest du?', '¿Cómo trabajas?', 'Comment travaillez-vous ?', 'どのように作業しますか？', '你习惯怎样工作？'),
+    ('Only what is due now', 'Nur was jetzt ansteht', 'Solo lo que toca ahora', 'Seulement ce qui presse', '今やることだけ', '只看当前要做的'),
+    ('Everything in view', 'Alles im Blick', 'Todo a la vista', 'Tout en vue', 'すべてを表示', '一览全部'),
+    ('Reschedule', 'Verschieben', 'Reprogramar', 'Reporter', '日付を変更', '改期'),
+    ('Down: results · Enter: apply · Esc: close', '↓: Ergebnisse · Enter: anwenden · Esc: schließen', '↓: resultados · Intro: aplicar · Esc: cerrar', '↓ : résultats · Entrée : appliquer · Échap : fermer', '↓: 結果 · Enter: 適用 · Esc: 閉じる', '↓：结果 · Enter：应用 · Esc：关闭'),
+    ('j/k: move · x: complete · t: tomorrow · e: edit · /: field', 'j/k: bewegen · x: erledigen · t: morgen · e: bearbeiten · /: Feld', 'j/k: mover · x: completar · t: mañana · e: editar · /: campo', 'j/k : déplacer · x : terminer · t : demain · e : modifier · / : champ', 'j/k: 移動 · x: 完了 · t: 明日 · e: 編集 · /: 入力欄', 'j/k：移动 · x：完成 · t：明天 · e：编辑 · /：输入框'),
+    ('Type to add a task or find one', 'Tippen, um eine Aufgabe anzulegen oder zu finden', 'Escribe para añadir o buscar una tarea', 'Tapez pour ajouter ou trouver une tâche', '入力してタスクを追加または検索', '输入以添加或查找任务'),
+    ('Already exists', 'Gibt es schon', 'Ya existe', 'Existe déjà', 'すでにあります', '已存在'),
+    ('Add: %1', 'Anlegen: %1', 'Añadir: %1', 'Ajouter : %1', '追加: %1', '添加：%1'),
+    ('Add or find a task…', 'Aufgabe anlegen oder finden…', 'Añadir o buscar una tarea…', 'Ajouter ou trouver une tâche…', 'タスクを追加または検索…', '添加或查找任务…'),
     ('Fetches https://shrippen.github.io/versions.json once a day, without parameters or cookies.', 'Ruft einmal am Tag https://shrippen.github.io/versions.json ab, ohne Parameter oder Cookies.', 'Descarga https://shrippen.github.io/versions.json una vez al día, sin parámetros ni cookies.', 'Récupère https://shrippen.github.io/versions.json une fois par jour, sans paramètres ni cookies.', '1日1回 https://shrippen.github.io/versions.json を取得します。パラメータや Cookie は送りません。', '每天获取一次 https://shrippen.github.io/versions.json，不带参数或 Cookie。'),
     ('Check for a newer release', 'Nach neuer Version suchen', 'Buscar una versión nueva', 'Rechercher une nouvelle version', '新しいバージョンを確認する', '检查新版本'),
     ('Updates', 'Updates', 'Actualizaciones', 'Mises à jour', 'アップデート', '更新'),

@@ -306,7 +306,7 @@ curl -fsSL https://github.com/shrippen/Kurrent/releases/latest/download/install-
 
 ---
 
-## Layouts — planned (after 1.0)
+## Layouts — `focus` built, others planned (after 1.0)
 
 Today one frame: sidebar, header, six modes, three editors. Plan: layouts picked on first run and in General. Concepts from the UI review of 2026-10-12 (personas of the demo world: Emi starts without a calendar, Selin works by keyboard, Mara has 17 overdue tasks, Hinnerk needs big targets).
 
@@ -324,7 +324,7 @@ A layout is the frame (sidebar or not, header, entry point); a mode stays what t
 Not layouts, for every layout:
 
 - **One editor (5–7 days):** the inspector is the editor in every width (a sheet over the list when narrow); fields save on leave. Inline editor, full editor and `clickAction` go; one reschedule preset set instead of three.
-- **Command palette (3–5 days):** one field for adding and searching, j/k/x/t/e, shows what Quick Add recognised and whether the task exists. Quick Add learns absolute dates, "in 3 days" and recurrence (+2–3).
+- **Command palette (built):** Ctrl+K, one field for adding and searching, j/k/x/t/e, shows what Quick Add recognised and whether the task exists. Quick Add learns absolute dates, "in 3 days" and recurrence (+2–3).
 
 **First run:** Kurrent has no wizard. A card in the main pane asks "How do you work?" (see today → `focus`, plan by project → `board`, plan by week → `week`, as before → `classic`) and, without a task list, offers the calendar app. `stack` is also an action on the overdue banner ("Go through"). 1–2 days.
 
@@ -339,8 +339,8 @@ Steps, each a PR that is useful alone:
 
 1. **Data layer** — `LayoutId`, `normalizeLayout`, `horizonOf`, `overdueDays`, `triageQueue` in TaskLogic, with tests. Branch `feature/layout-foundation`.
 2. **Layout seam (3–5 days)** — `FullView` loads the frame per `layout`; `classic` is today's frame moved unchanged. `tests/screenshot.sh` before and after.
-3. **Key and first run (1–2 days)** — `layout` in `main.xml` and shared settings, Design.md; the first-run card.
-4. `focus` → 5. `stack` → 6. one editor → 7. `week` → 8. `board` (migrates `mainPaneMode` kanban/swimlanes/plan) → 9. palette → 10. `flow`.
+3. **Key and first run (built)** — `layout` in `main.xml` and shared settings, Design.md; the first-run card.
+4. `focus` (built; loads beside the classic frame, without the seam of step 2) → 5. `stack` → 6. one editor → 7. `week` → 8. `board` (migrates `mainPaneMode` kanban/swimlanes/plan) → 9. palette → 10. `flow`.
 11. **Release chores** across the steps: demo screenshots of every layout in every language, landing page, release log (2–3 days).
 
 Total ≈ 36–53 days; steps 1–5 (≈ 10–15 days) are a release worth having.

@@ -2,6 +2,7 @@ import QtQuick 2.15
 import QtQuick.Controls 2.15 as QQC2
 import QtQuick.Layouts 1.15
 import org.kde.kirigami 2.20 as Kirigami
+import org.kde.plasma.plasmoid 2.0
 import ".."
 import "../Kante"
 
@@ -21,6 +22,13 @@ Item {
         i18n("Open the calendar app."),
         i18n("Add a calendar or account there."),
         i18n("Come back: the lists appear by themselves.")
+    ]
+
+    // The frame in use (main.xml `layout`); anything unknown is the classic one.
+    property string layoutId: Plasmoid.configuration.layout === "focus" ? "focus" : "classic"
+    readonly property var layoutChoices: [
+        { id: "classic", label: i18n("Everything in view") },
+        { id: "focus", label: i18n("Only what is due now") }
     ]
 
     visible: wanted
@@ -126,6 +134,35 @@ Item {
                         icon.name: "view-refresh"
                         text: i18n("Check again")
                         onClicked: root.controller.refresh()
+                    }
+                }
+
+                // The layout can be picked before the first list exists.
+                QQC2.Label {
+                    Layout.fillWidth: true
+                    Layout.topMargin: Design.spaceMedium
+                    text: i18n("How do you work?")
+                    wrapMode: Text.WordWrap
+                }
+
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: Design.spaceSmall
+
+                    Repeater {
+                        model: root.layoutChoices
+
+                        KanteButton {
+                            required property var modelData
+                            readonly property bool current: root.layoutId === modelData.id
+
+                            objectName: modelData.id + "LayoutButton"
+                            icon.name: current ? "checkmark" : ""
+                            text: modelData.label
+                            Accessible.checkable: true
+                            Accessible.checked: current
+                            onClicked: root.controller.storeSetting("layout", modelData.id)
+                        }
                     }
                 }
             }

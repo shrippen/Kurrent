@@ -112,9 +112,18 @@ Item {
         function test_agendaKeepsItsKey() {
             agendaKey.enabled = true
             fakeController.mainPaneMode = Design.viewModeCalendar
+            fakeList.visible = false
             cardA.forceActiveFocus()
             compare(pressAll(), ["edit 1", "done 1", "agenda T", "delete 1"])
             agendaKey.enabled = false
+            fakeController.mainPaneMode = Design.viewModeList
+        }
+
+        // The Focus layout stands in for the list, also when the Agenda was the last view.
+        function test_focusLayoutHasNoAgenda() {
+            fakeController.mainPaneMode = Design.viewModeCalendar
+            cardA.forceActiveFocus()
+            compare(pressAll(), ["edit 1", "done 1", "tomorrow 1", "delete 1"])
             fakeController.mainPaneMode = Design.viewModeList
         }
 

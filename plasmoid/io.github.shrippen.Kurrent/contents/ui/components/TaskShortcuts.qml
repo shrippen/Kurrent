@@ -15,6 +15,7 @@ Item {
     property bool suspended: false
     /** The Agenda has its own T: day view. */
     readonly property bool agendaShown: !!controller && controller.mainPaneMode === Design.viewModeCalendar
+            && !(taskList && taskList.visible)
 
     // A card keeps the focus while its view is hidden: it is no target then.
     readonly property Item card: {

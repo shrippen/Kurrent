@@ -66,6 +66,7 @@ const SharedSettings::KeySpec SharedSettings::kSpecs[] = {
     {"showLocationChip", ValueType::Bool, true},
     {"defaultDueMode", ValueType::String, QStringLiteral("none")},
     {"confirmDelete", ValueType::Bool, false},
+    {"layout", ValueType::String, QStringLiteral("classic")},
     {"clickAction", ValueType::String, QStringLiteral("inline")},
     {"sortMode", ValueType::String, QString()},
     {"sortScope", ValueType::String, QStringLiteral("global")},

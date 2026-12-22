@@ -23,6 +23,8 @@ Item {
         function taskAppName() { return app }
         function launchTaskApp() { launched++; return true }
         function refresh() { refreshed++ }
+        property var stored: []
+        function storeSetting(key, value) { stored.push([key, value]) }
     }
 
     Component {
@@ -116,6 +118,18 @@ Item {
             compare(fake.launched, 1)
             keyClick(Qt.Key_Tab)
             verify(part(item, "checkAgainButton").activeFocus)
+        }
+
+        function test_layoutChoice() {
+            const item = card()
+            verify(part(item, "classicLayoutButton").current)
+            verify(!part(item, "focusLayoutButton").current)
+            const view = part(item, "scroller")
+            view.contentY = Math.max(0, view.contentHeight - view.height)
+            mouseClick(part(item, "focusLayoutButton"))
+            compare(fake.stored, [["layout", "focus"]])
+            item.layoutId = "focus"
+            verify(part(item, "focusLayoutButton").current)
         }
 
         function test_noAppNoDeadButton() {

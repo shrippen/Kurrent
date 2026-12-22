@@ -155,6 +155,9 @@ msgstr "Añadir etiqueta “%1”"
 msgid "Add location"
 msgstr "Añadir ubicación"
 
+msgid "Add or find a task…"
+msgstr "Añadir o buscar una tarea…"
+
 msgid "Add or search tasks in Kurrent"
 msgstr "Añadir o buscar tareas en Kurrent"
 
@@ -166,6 +169,9 @@ msgstr "Añadir tarea para este día"
 
 msgid "Add task “%1”"
 msgstr "Añadir la tarea «%1»"
+
+msgid "Add: %1"
+msgstr "Añadir: %1"
 
 msgid "Advanced"
 msgstr "Avanzado"
@@ -202,6 +208,9 @@ msgstr "Todas a hoy"
 
 msgid "All views"
 msgstr "Todas las vistas"
+
+msgid "Already exists"
+msgstr "Ya existe"
 
 msgid "Already has no priority"
 msgstr "Ya no tiene prioridad"
@@ -370,6 +379,9 @@ msgstr "Elige cómo se ve esta vista inteligente y cómo ordena las tareas."
 
 msgid "Choose which Akonadi event calendars block reminders. Disabled entries are ignored when checking for ongoing events."
 msgstr "Elige qué calendarios de eventos de Akonadi bloquean recordatorios. Las entradas desactivadas se ignoran al comprobar eventos en curso."
+
+msgid "Classic"
+msgstr "Clásico"
 
 msgid "Classification"
 msgstr "Clasificación"
@@ -605,6 +617,9 @@ msgstr "Hecho"
 msgid "Dot"
 msgstr "Punto"
 
+msgid "Down: results · Enter: apply · Esc: close"
+msgstr "↓: resultados · Intro: aplicar · Esc: cerrar"
+
 msgid "Drag to change the end"
 msgstr "Arrastra para cambiar el final"
 
@@ -689,6 +704,9 @@ msgstr "Noche"
 msgid "Everything else — surfaces, text, selection, buttons — comes from your Plasma colour scheme."
 msgstr "Todo lo demás —superficies, texto, selección, botones— viene de tu esquema de color de Plasma."
 
+msgid "Everything in view"
+msgstr "Todo a la vista"
+
 msgid "Exclude collapsed subtasks from counts"
 msgstr "Excluir subtareas contraídas de los recuentos"
 
@@ -748,6 +766,9 @@ msgstr "Cabe en %1–%2"
 
 msgid "Flag"
 msgstr "Bandera"
+
+msgid "Focus"
+msgstr "Enfoque"
 
 msgid "Fold"
 msgstr "Plegar"
@@ -829,6 +850,9 @@ msgstr "Casa"
 
 msgid "Hours a day holds in the week view: appointments plus estimated task time beyond it mark the day as full."
 msgstr "Horas que caben en un día en la vista semanal: si las citas y el tiempo estimado de las tareas lo superan, el día se marca como lleno."
+
+msgid "How do you work?"
+msgstr "¿Cómo trabajas?"
 
 msgid "How tasks are ordered in this view. Leave at Default to use Priority → Due → Title."
 msgstr "Orden de las tareas en esta vista. «Predeterminado» usa Prioridad → Vencimiento → Título."
@@ -928,6 +952,9 @@ msgstr "Las etiquetas son categorías de tareas en Akonadi. Las ocultas siguen e
 
 msgid "Later"
 msgstr "Más adelante"
+
+msgid "Layout"
+msgstr "Diseño"
 
 msgid "Leaking tap in the kitchen, ask for Thursday morning."
 msgstr "Grifo que gotea en la cocina, pedir el jueves por la mañana."
@@ -1256,6 +1283,9 @@ msgstr "Solo se muestran las tareas que cumplen TODAS las reglas activas. Deja u
 msgid "Only the custom column"
 msgstr "Solo la columna propia"
 
+msgid "Only what is due now"
+msgstr "Solo lo que toca ahora"
+
 msgid "Only with Shift or Ctrl held"
 msgstr "Solo manteniendo Mayús o Ctrl"
 
@@ -1550,6 +1580,9 @@ msgstr "Reabrir"
 msgid "Repeat"
 msgstr "Repetir"
 
+msgid "Reschedule"
+msgstr "Reprogramar"
+
 msgid "Reset this page"
 msgstr "Restablecer esta página"
 
@@ -1666,6 +1699,9 @@ msgstr "Fijar confidencialidad «%1»"
 
 msgid "Set status “%1”"
 msgstr "Fijar estado «%1»"
+
+msgid "Settings"
+msgstr "Ajustes"
 
 msgid "Show All"
 msgstr "Mostrar todo"
@@ -1946,6 +1982,9 @@ msgstr "Reintentar"
 msgid "Tu"
 msgstr "ma"
 
+msgid "Type to add a task or find one"
+msgstr "Escribe para añadir o buscar una tarea"
+
 msgid "Undo"
 msgstr "Deshacer"
 
@@ -2104,6 +2143,9 @@ msgstr "libre %1–%2 · %3"
 
 msgid "high priority"
 msgstr "prioridad alta"
+
+msgid "j/k: move · x: complete · t: tomorrow · e: edit · /: field"
+msgstr "j/k: mover · x: completar · t: mañana · e: editar · /: campo"
 
 msgid "overdue"
 msgstr "vencidas"

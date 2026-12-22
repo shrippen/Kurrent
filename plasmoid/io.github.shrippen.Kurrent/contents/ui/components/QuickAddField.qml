@@ -25,6 +25,9 @@ Item {
     /** Keep Escape for `escaped` (an Agenda field that closes); otherwise it goes on to the
      *  window, so it still closes the panel popup from the list's field. */
     property bool takesEscape: false
+    /** Down or Tab while no suggestion is open, for a list below the field (`takesDown`). */
+    signal downPressed()
+    property bool takesDown: false
     readonly property alias fieldFocus: field.activeFocus
 
     implicitHeight: field.implicitHeight
@@ -227,6 +230,14 @@ Item {
         }
     }
 
+    function leaveDown(event) {
+        if (!takesDown || (suggestPopup.visible && suggestions.length)) {
+            event.accepted = false
+            return
+        }
+        downPressed()
+    }
+
     function refresh() {
         if (!controller || typeof controller.parseQuickAdd !== "function") {
             parsed = ({})
@@ -280,7 +291,12 @@ Item {
         Keys.priority: Keys.BeforeItem
 
         QQC2.ToolTip.text: root.whenHint
-        QQC2.ToolTip.visible: activeFocus && root.whenHint.length > 0 && !suggestPopup.visible
+        // A list below the field (takesDown) spells the day out itself.
+        QQC2.ToolTip.visible: activeFocus && root.whenHint.length > 0 && !suggestPopup.visible && !root.takesDown
+
+        // Before onPressed; unaccepted keys go on to it (suggestions, cursor).
+        Keys.onDownPressed: function (event) { root.leaveDown(event) }
+        Keys.onTabPressed: function (event) { root.leaveDown(event) }
 
         onTextChanged: root.refresh()
         onCursorPositionChanged: {

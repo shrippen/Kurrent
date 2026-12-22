@@ -40,4 +40,21 @@ QList<TaskEntry> focusOrder(QList<TaskEntry> tasks, const QDate &today)
     });
     return tasks;
 }
+
+QList<TaskEntry> focusTasks(const QList<TaskEntry> &tasks, const QString &search, qint64 collectionId,
+                            const QDate &today)
+{
+    QList<TaskEntry> out;
+    for (const TaskEntry &task : tasks) {
+        if (task.completed || (collectionId > 0 && task.collectionId != collectionId)) {
+            continue;
+        }
+        if (!search.isEmpty()
+            && !matchesSearch(task, search, SearchScope::All, SearchCase::Insensitive)) {
+            continue;
+        }
+        out.append(task);
+    }
+    return focusOrder(out, today);
+}
 }

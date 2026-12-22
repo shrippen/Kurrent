@@ -16,7 +16,9 @@ Item {
 
     required property Item plasmoidRoot
     readonly property var controller: plasmoidRoot.controller
-    readonly property alias taskListItem: mainPaneHost.taskList
+    // The `layout` setting: "focus", anything else is the classic frame.
+    readonly property bool focusActive: Plasmoid.configuration.layout === "focus"
+    readonly property Item taskListItem: focusActive && focusLoader.item ? focusLoader.item : mainPaneHost.taskList
     readonly property alias taskList: mainPaneHost.taskList
     readonly property alias calendarView: mainPaneHost.calendarView
 
@@ -54,7 +56,7 @@ Item {
     // as the pane is wide enough for list + inspector. Double click still opens the full editor.
     property var inspectedItemId: -1
     readonly property int inspectorWidth: Kirigami.Units.gridUnit * 17
-    readonly property bool inspectorActive: KurrentUi.Design.showInspector && !compactLayout
+    readonly property bool inspectorActive: KurrentUi.Design.showInspector && !compactLayout && !focusActive
             && mainPane.width >= inspectorWidth + Kirigami.Units.gridUnit * 24
     onInspectorActiveChanged: {
         if (!inspectorActive) {
@@ -149,7 +151,7 @@ Item {
     readonly property int editorMinOverallWidth: sidebar.sidebarWidth
             + Kirigami.Units.gridUnit * 48
             + KurrentUi.Design.panelGap
-    readonly property bool editorCoversSidebar: fullRoot.width < editorMinOverallWidth
+    readonly property bool editorCoversSidebar: focusActive || width < editorMinOverallWidth
 
     // Panel flyout opens narrow: views as tabs, sidebar on demand (FullView.compactLayout).
     implicitWidth: Kirigami.Units.gridUnit * (plasmoidRoot.inPanel ? 30 : 52)
@@ -181,32 +183,29 @@ Item {
     }
     Shortcut {
         sequences: [StandardKey.Find, "/"]
-        onActivated: taskList.focusSearch()
+        onActivated: taskListItem.focusSearch()
     }
     Shortcut {
         sequence: "Ctrl+N"
-        onActivated: taskList.focusNewTask()
+        onActivated: taskListItem.focusNewTask()
     }
-    Shortcut {
-        sequence: "1"; onActivated: controller.currentView = "inbox"
-    }
-    Shortcut {
-        sequence: "2"; onActivated: controller.currentView = "today"
-    }
-    Shortcut {
-        sequence: "3"; onActivated: controller.currentView = "overdue"
-    }
-    Shortcut {
-        sequence: "4"; onActivated: controller.currentView = "tomorrow"
-    }
-    Shortcut {
-        sequence: "5"; onActivated: controller.currentView = "scheduled"
+    Shortcut { sequence: "Ctrl+K"; enabled: !taskFullEditor.visible; onActivated: taskPalette.open() }
+    // 1-5 pick the everyday views; the Focus layout has none.
+    Instantiator {
+        model: ["inbox", "today", "overdue", "tomorrow", "scheduled"]
+        delegate: Shortcut {
+            required property string modelData
+            required property int index
+            sequence: String(index + 1)
+            enabled: !fullRoot.focusActive
+            onActivated: controller.currentView = modelData
+        }
     }
     TaskShortcuts {
         controller: fullRoot.controller
         host: fullRoot
-        taskList: fullRoot.taskList
-        suspended: taskFullEditor.visible
+        taskList: fullRoot.taskListItem
+        suspended: taskFullEditor.visible || taskPalette.visible
     }
 
     function computeDragProxyGap(cursorSize, shape) {
@@ -948,6 +947,7 @@ Item {
     RowLayout {
         id: shellRow
         anchors.fill: parent
+        visible: !fullRoot.focusActive
         implicitWidth: 0
         implicitHeight: 0
         spacing: KurrentUi.Design.panelGap
@@ -1736,6 +1736,19 @@ Item {
         }
     }
 
+    Loader {
+        id: focusLoader
+        anchors.fill: parent
+        active: fullRoot.focusActive
+        sourceComponent: FocusView {
+            controller: fullRoot.controller
+            dragHost: fullRoot
+            plasmoidRoot: fullRoot.plasmoidRoot
+            interactionsSuspended: taskFullEditor.visible
+            hiddenProjects: Plasmoid.configuration.hiddenProjects || ""
+        }
+    }
+
     Rectangle {
         id: dragProxy
         z: 1000
@@ -2012,6 +2025,14 @@ Item {
                 }
             }
         }
+    }
+
+    // Modal: the single-letter shortcuts above stay quiet while it is open.
+    TaskPalette {
+        id: taskPalette
+        host: fullRoot
+        controller: fullRoot.controller
+        hiddenProjects: Plasmoid.configuration.hiddenProjects || ""
     }
 
     TaskEditorSheet {

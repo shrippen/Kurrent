@@ -11,6 +11,8 @@
 - Quick Add understands repetitions: "every day", "every Monday", "every month", "every year". The editor shows them under "Repeat". What has no such rule ("every 2 weeks", "every Monday until …") stays in the title.
 - Once a day, after 8:00 or the hour you choose, a notification says how many tasks are due today and overdue. Settings → Notifications → "Morning summary" switches it off; quiet hours and events delay it.
 - The widget from the release tarball says when a newer release exists. It fetches a small file at most once a day, sends nothing about you, and can be switched off under General; widgets from the KDE Store, from distributions and from source never ask.
+- Command palette: Ctrl+K opens one field in every view that adds a task and finds open ones while you type. It shows what Quick Add recognised and says when the task already exists; j/k, x, t, e and Enter act on the results.
+- Layout "Focus": one column instead of the sidebar and the views, with a line that adds and searches, your projects as chips and the sections Now, Soon and Someday. Choose it under General → Layout; Classic stays the default and looks as before.
 
 #### Improved
 - The terminal program and the entries in KRunner now speak your language instead of English only.
@@ -31,6 +33,8 @@
 - Die Schnelleingabe versteht Wiederholungen: „jeden Tag“, „jeden Montag“, „jeden Monat“, „jedes Jahr“. Der Editor zeigt sie unter „Wiederholung“. Was keine solche Regel ist („alle 2 Wochen“, „jeden Montag bis …“), bleibt im Titel.
 - Einmal am Tag, ab 8:00 oder der Uhrzeit deiner Wahl, sagt eine Benachrichtigung, wie viele Aufgaben heute fällig und wie viele überfällig sind. Einstellungen → Benachrichtigungen → „Morgen-Zusammenfassung“ schaltet sie ab; Ruhezeiten und Termine verschieben sie.
 - Das Widget aus dem Release-Paket meldet, wenn es eine neuere Version gibt. Es ruft dazu höchstens einmal am Tag eine kleine Datei ab, sendet nichts über dich und lässt sich unter „Allgemein“ abschalten; Widgets aus dem KDE Store, aus Distributionen und aus dem Quelltext fragen nie.
+- Befehlspalette: Strg+K öffnet in jeder Ansicht ein Feld, das eine Aufgabe anlegt und beim Tippen offene findet. Es zeigt, was die Schnelleingabe erkannt hat, und sagt, wenn es die Aufgabe schon gibt; j/k, x, t, e und Enter wirken auf die Treffer.
+- Aufbau „Fokus“: eine Spalte statt Seitenleiste und Ansichten, mit einer Zeile zum Anlegen und Suchen, deinen Projekten als Chips und den Abschnitten Jetzt, Bald und Irgendwann. Wählbar unter Allgemein → Aufbau; Klassisch bleibt Standard und sieht aus wie bisher.
 
 #### Verbessert
 - Das Terminalprogramm und die Einträge in KRunner sprechen jetzt deine Sprache statt nur Englisch.

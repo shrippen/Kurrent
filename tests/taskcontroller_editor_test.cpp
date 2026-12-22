@@ -34,6 +34,7 @@ private Q_SLOTS:
     void snapshotCarriesMeetingDetails();
     void quickEntryStartsASeries();
     void editorGetsTheSeriesDay();
+    void paletteFindsOpenTasksOnly();
 
 private:
     Akonadi::Collection makeCollection(qint64 id, const QString &name) const;
@@ -194,6 +195,20 @@ void TaskControllerEditorTest::editorGetsTheSeriesDay()
 
     const QVariantMap single = m_controller->parseQuickAdd(QStringLiteral("Review"), QStringLiteral("en_US"), {});
     QVERIFY(!single.value(QStringLiteral("due")).toDateTime().isValid());
+}
+
+void TaskControllerEditorTest::paletteFindsOpenTasksOnly()
+{
+    m_controller->installTestTask(1, QStringLiteral("Call the bank"), 10);
+    m_controller->installTestTask(2, QStringLiteral("Call mum"), 10);
+    m_controller->setTaskCompleted(2, true);
+
+    const QVariantMap found = m_controller->paletteMatches(QStringLiteral("call"));
+    const QVariantList tasks = found.value(QStringLiteral("tasks")).toList();
+    QCOMPARE(tasks.size(), 1);
+    QCOMPARE(tasks.first().toMap().value(QStringLiteral("itemId")).toLongLong(), 1);
+    QCOMPARE(found.value(QStringLiteral("exists")).toBool(), false);
+    QVERIFY(m_controller->paletteMatches(QStringLiteral("call the BANK")).value(QStringLiteral("exists")).toBool());
 }
 
 QTEST_MAIN(TaskControllerEditorTest)
