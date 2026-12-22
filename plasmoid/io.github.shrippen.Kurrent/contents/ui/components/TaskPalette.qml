@@ -21,6 +21,8 @@ QQC2.Popup {
     /** The full view: inspectorActive, inspectTask(itemId), openFullEditor(task). */
     required property Item host
     property var controller: null
+    /** See TaskQuickAdd. */
+    signal created(string text, var collectionId)
     /** Target of a new task, see TaskQuickAdd. */
     property var collectionId: -1
     property bool followsSidebar: true
@@ -243,7 +245,10 @@ QQC2.Popup {
                     root.act(root.current)
                 }
             }
-            onCreated: root.close()
+            onCreated: (text, target) => {
+                root.close()
+                root.created(text, target)
+            }
         }
 
         ListView {

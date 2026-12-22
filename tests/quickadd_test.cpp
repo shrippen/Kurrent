@@ -57,6 +57,12 @@ void QuickAddTest::writtenDates_data()
     QTest::newRow("de date beats word") << "morgen anrufen 24.12." << de << today << QDate(2026, 12, 24) << "morgen anrufen";
     QTest::newRow("de first date counts") << "Urlaub 24.12. bis 27.12." << de << today << QDate(2026, 12, 24) << "Urlaub bis 27.12.";
 
+    QTest::newRow("de version before a deadline") << "Kernel 6.2 bis 27.12." << de << today << QDate(2026, 12, 27) << "Kernel 6.2 bis";
+    QTest::newRow("de long version before a deadline") << "Update auf 5.27.11 bis 27.12." << de << today << QDate(2026, 12, 27) << "Update auf 5.27.11 bis";
+    QTest::newRow("de pages before a deadline") << "Seiten 10-20 bis 27.12." << de << today << QDate(2026, 12, 27) << "Seiten 10-20 bis";
+    QTest::newRow("de years before a deadline") << "Budget 2026/27 bis 24.12." << de << today << QDate(2026, 12, 24) << "Budget 2026/27 bis";
+    QTest::newRow("de ordinal before a deadline") << "Mahnung 3. bis 27.12." << de << today << QDate(2026, 12, 27) << "Mahnung 3. bis";
+
     QTest::newRow("us 12/11 is December") << "Call 12/11" << us << QDate(2026, 8, 13) << QDate(2026, 12, 11) << "Call";
     QTest::newRow("gb 12/11 is November") << "Call 12/11" << gb << QDate(2026, 8, 13) << QDate(2026, 11, 12) << "Call";
     QTest::newRow("us with year") << "Call 1/5/2027" << us << today << QDate(2027, 1, 5) << "Call";

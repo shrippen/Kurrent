@@ -60,6 +60,12 @@ Item {
         controller: fake
     }
 
+    SignalSpy {
+        id: created
+        target: palette
+        signalName: "created"
+    }
+
     TestCase {
         name: "Palette"
         when: windowShown
@@ -236,6 +242,16 @@ Item {
             type("call")
             fake.due = null
             verify(palette.recognised().includes("18:00") || palette.recognised().includes("6:00"), palette.recognised())
+        }
+
+        // The Focus layout shows the project and section the new task went to.
+        function test_tellsWhatItCreated() {
+            created.clear()
+            type("eggs")
+            keyClick(Qt.Key_Return)
+            compare(created.count, 1)
+            compare(created.signalArguments[0][0], "eggs")
+            compare(created.signalArguments[0][1], 10)
         }
 
         function test_reopensEmpty() {

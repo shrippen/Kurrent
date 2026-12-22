@@ -133,6 +133,9 @@ Item {
     function trackFocus(key, focused) {
         if (focused) {
             focusKey = key
+            if (key !== "task:" + leaving) {
+                leaving = -1
+            }
         } else if (focusKey === key) {
             focusKey = ""
         }
@@ -372,6 +375,8 @@ Item {
 
     ConfirmDelete {
         id: confirmDelete
+        objectName: "confirmDelete"
+        onRejected: view.leaving = -1
         controller: view.controller
         parent: view
         anchors.centerIn: parent
