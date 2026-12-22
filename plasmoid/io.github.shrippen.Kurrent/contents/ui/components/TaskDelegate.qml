@@ -125,7 +125,7 @@ Item {
     Accessible.onPressAction: activate(1, Qt.NoModifier)
     Keys.onReturnPressed: function(event) { CardAccess.enter(root, event) }
     Keys.onEnterPressed: function(event) { CardAccess.enter(root, event) }
-    CardFocusFrame {}
+    CardFocusFrame { id: focusFrame }
 
     // ListView sizes the delegate from implicitHeight. Do not also bind height
     // to that value (height ↔ implicitHeight loop).
@@ -382,12 +382,18 @@ Item {
 
                 TapHandler {
                     acceptedButtons: Qt.LeftButton
-                    onTapped: root.activate(tapCount, point.modifiers)
+                    onTapped: {
+                        focusFrame.click()
+                        root.activate(tapCount, point.modifiers)
+                    }
                 }
 
                 TapHandler {
                     acceptedButtons: Qt.RightButton
-                    onTapped: root.openRescheduleMenu()
+                    onTapped: {
+                        focusFrame.click()
+                        root.openRescheduleMenu()
+                    }
                 }
 
                 QQC2.Label {
