@@ -731,8 +731,33 @@ void applyPlainDates(const KCalendarCore::Todo::Ptr &todo, const QVariantMap &fi
 
 } // namespace
 
+namespace
+{
+// Alarms the editor leaves as they are still follow the task: the title Kurrent wrote into them,
+// and a fixed time (a snooze, "at 11:00"), which a new due date makes meaningless.
+void updateKeptAlarms(const KCalendarCore::Todo::Ptr &todo, const QString &oldSummary, const QDateTime &oldDue)
+{
+    const KCalendarCore::Alarm::List alarms = todo->alarms();
+    const bool fixed = std::any_of(alarms.cbegin(), alarms.cend(), [](const KCalendarCore::Alarm::Ptr &alarm) {
+        return alarm->hasTime();
+    });
+    if (fixed && dueDateFromTodo(todo) != oldDue) {
+        todo->clearAlarms();
+        return;
+    }
+
+    for (const KCalendarCore::Alarm::Ptr &alarm : alarms) {
+        if (alarm->type() == KCalendarCore::Alarm::Display && alarm->text() == oldSummary) {
+            alarm->setText(todo->summary());
+        }
+    }
+}
+}
+
 void applyEditorFields(const KCalendarCore::Todo::Ptr &todo, const QVariantMap &fields)
 {
+    const QString oldSummary = todo->summary();
+    const QDateTime oldDue = dueDateFromTodo(todo);
     applyTextFields(todo, fields);
 
     if (todo->recurs()) {
@@ -759,6 +784,7 @@ void applyEditorFields(const KCalendarCore::Todo::Ptr &todo, const QVariantMap &
         setSection(todo, fields.value(QStringLiteral("section")).toString());
     }
     if (fields.contains(QStringLiteral("reminderMinutes"))) {
+        updateKeptAlarms(todo, oldSummary, oldDue);
         setReminderMinutes(todo, fields.value(QStringLiteral("reminderMinutes")).toInt());
     }
 }

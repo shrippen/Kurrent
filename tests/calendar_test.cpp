@@ -32,6 +32,8 @@ private Q_SLOTS:
     void foreignRuleIsOther();
     void plainRuleOfOthersIsAPreset();
     void savingKeepsRuleAndReminder();
+    void movedDueReplacesASnooze();
+    void renamingRenamesOwnAlarm();
     void nullTodoIsSafe();
     void reminderOffAtDueAndBefore();
     void snoozeSetsAbsoluteTime();
@@ -285,6 +287,38 @@ void CalendarTest::savingKeepsRuleAndReminder()
 
     TaskCalendar::applyEditorFields(todo, {{QStringLiteral("reminderMinutes"), 60}});
     QCOMPARE(TaskCalendar::reminderMinutesFromTodo(todo), 60);
+}
+
+// A snooze is an alarm at a fixed time: a new due date must bring a new reminder.
+void CalendarTest::movedDueReplacesASnooze()
+{
+    const QDateTime due(QDate(2026, 8, 13), QTime(10, 0));
+    KCalendarCore::Todo::Ptr todo(new KCalendarCore::Todo);
+    todo->setSummary(QStringLiteral("Call bank"));
+    todo->setDtDue(due);
+    TaskCalendar::setReminderMinutes(todo, 0);
+    TaskCalendar::snoozeReminder(todo, QStringLiteral("1h"), due);
+
+    const QVariantMap unchanged{{QStringLiteral("dueDate"), due}, {QStringLiteral("reminderMinutes"), 0}};
+    TaskCalendar::applyEditorFields(todo, unchanged);
+    QCOMPARE(TaskCalendar::nextReminderTime(todo, due), due.addSecs(3600));
+
+    const QDateTime moved = due.addDays(7);
+    TaskCalendar::applyEditorFields(todo, {{QStringLiteral("dueDate"), moved}, {QStringLiteral("reminderMinutes"), 0}});
+    QCOMPARE(TaskCalendar::nextReminderTime(todo, due.addDays(1)), moved);
+}
+
+// Kurrent writes the title as the alarm's text; other programs show that text.
+void CalendarTest::renamingRenamesOwnAlarm()
+{
+    KCalendarCore::Todo::Ptr todo(new KCalendarCore::Todo);
+    todo->setSummary(QStringLiteral("Call bank"));
+    todo->setDtDue(QDateTime(QDate(2026, 8, 13), QTime(10, 0)));
+    TaskCalendar::setReminderMinutes(todo, 15);
+
+    TaskCalendar::applyEditorFields(todo, {{QStringLiteral("summary"), QStringLiteral("Call dentist")},
+                                           {QStringLiteral("reminderMinutes"), 15}});
+    QCOMPARE(todo->alarms().constFirst()->text(), QStringLiteral("Call dentist"));
 }
 
 void CalendarTest::nullTodoIsSafe()
