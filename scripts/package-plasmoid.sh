@@ -24,6 +24,17 @@ if grep -rlE 'ScreenshotRunner|demoProjectColors|KURRENT_DEMO|world\.json' "${PK
     exit 1
 fi
 
+# The Store announces updates itself: the published package cannot ask for them.
+rm -f "${PKG}/contents/ui/components/UpdateHint.qml" \
+    "${PKG}/contents/ui/UpdateChecker.qml" \
+    "${PKG}/contents/ui/Kante/KanteUpdateCheck.qml"
+sed -i '/UpdateChecker/d' "${PKG}/contents/ui/qmldir"
+sed -i '/KanteUpdateCheck/d' "${PKG}/contents/ui/Kante/qmldir"
+if grep -rlE --include='*.qml' --include='*.js' --include=qmldir 'KanteUpdateCheck|UpdateChecker|XMLHttpRequest' "${PKG}" >&2; then
+    echo "error: the package could still check for updates (files above)" >&2
+    exit 1
+fi
+
 if command -v msgfmt >/dev/null 2>&1; then
     shopt -s nullglob
     for po in "${ROOT}/po/"*.po; do

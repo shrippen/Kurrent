@@ -202,25 +202,11 @@ Item {
     Shortcut {
         sequence: "5"; onActivated: controller.currentView = "scheduled"
     }
-    Shortcut {
-        sequence: "E"
-        enabled: taskList.selectedItemId >= 0
-        onActivated: taskList.openSelectedFullEditor()
-    }
-    Shortcut {
-        sequence: "X"
-        enabled: taskList.selectedItemId >= 0
-        onActivated: controller.setTaskCompleted(taskList.selectedItemId, true)
-    }
-    Shortcut {
-        sequence: "T"
-        enabled: taskList.selectedItemId >= 0
-        onActivated: controller.rescheduleTask(taskList.selectedItemId, "tomorrow")
-    }
-    Shortcut {
-        sequence: StandardKey.Delete
-        enabled: taskList.selectedItemId >= 0
-        onActivated: taskList.requestDelete(taskList.selectedItemId)
+    TaskShortcuts {
+        controller: fullRoot.controller
+        host: fullRoot
+        taskList: fullRoot.taskList
+        suspended: taskFullEditor.visible
     }
 
     function computeDragProxyGap(cursorSize, shape) {
@@ -1691,23 +1677,14 @@ Item {
                 onShowOverdue: fullRoot.pickView("overdue")
             }
 
-            Kirigami.InlineMessage {
-                id: conflictMessage
+            ConflictBanner {
                 Layout.fillWidth: true
-                visible: controller.conflictItemId >= 0
-                type: Kirigami.MessageType.Warning
-                text: i18n("This task was changed on the server. Reload to discard your edit.")
-                KanteMessageSkin { message: conflictMessage }
-                actions: [
-                    Kirigami.Action {
-                        text: i18n("Reload")
-                        onTriggered: controller.reloadTask(controller.conflictItemId)
-                    },
-                    Kirigami.Action {
-                        text: i18n("Dismiss")
-                        onTriggered: controller.dismissConflict()
-                    }
-                ]
+                controller: fullRoot.controller
+            }
+
+            UpdateHintLoader {
+                Layout.fillWidth: true
+                controller: fullRoot.controller
             }
 
             BulkActionBar {

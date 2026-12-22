@@ -273,6 +273,9 @@ add_test(NAME kurrent-taskcontroller-store COMMAND kurrent-taskcontroller-store-
 add_test(NAME kurrent-devbuild-marker
     COMMAND ${CMAKE_COMMAND} -DMARKER=${CMAKE_BINARY_DIR}/DevBuildMarker.qml
             -DEXPECTED=${_kurrent_expect_dev_qml} -P ${CMAKE_CURRENT_SOURCE_DIR}/check_devbuild_marker.cmake)
+add_test(NAME kurrent-update-flag
+    COMMAND ${CMAKE_COMMAND} -DROOT=${CMAKE_SOURCE_DIR} -DMARKER=${CMAKE_BINARY_DIR}/DevBuildMarker.qml
+            -DEXPECTED=${KURRENT_UPDATE_CHECK_BOOL} -P ${CMAKE_CURRENT_SOURCE_DIR}/check_update_flag.cmake)
 set_tests_properties(kurrent-taskcontroller-store PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
 )

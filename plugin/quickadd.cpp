@@ -410,16 +410,31 @@ QStringList freeWords(const QList<Tok> &toks)
 }
 
 // The first written date, "24.12." or "in 3 days".
-DateRead readWrittenDate(QList<Tok> &toks, const QString &uiLanguage, const QDate &today)
+DateRead readWrittenDate(QList<Tok> &toks, const QuickAddContext &ctx, const QDate &today)
 {
     const QStringList words = freeWords(toks);
     for (int i = 0; i < words.size(); ++i) {
-        const QuickDates::Hit hit = QuickDates::dateAt(words, i, uiLanguage, today);
+        const QuickDates::Hit hit = QuickDates::dateAt(words, i, {ctx.uiLanguage, ctx.shortDate}, today);
         if (hit.count > 0) {
             return {hit.date, -1, {takeTokens(toks, i, hit.count, QStringLiteral("date"), hit.date.toString(Qt::ISODate))}};
         }
     }
     return {};
+}
+
+// May the word become a date word? Not in a date or repetition that is read already: "dans une
+// semaine" gets no "semaine prochaine".
+bool isDateCandidate(QList<Tok> toks, int index, const QuickAddContext &ctx)
+{
+    if (toks.at(index).folded.size() < 2 || QuickDates::timeOf(toks.at(index).raw).isValid()) {
+        return false;
+    }
+    const QuickRepeat::Repeat repeat = QuickRepeat::find(freeWords(toks), activeLangs(ctx.uiLanguage));
+    if (index >= repeat.index && index < repeat.index + repeat.count) {
+        return false;
+    }
+    readWrittenDate(toks, ctx, QDate::currentDate());
+    return !toks.at(index).used;
 }
 
 bool isFree(const QList<Tok> &toks, int index, int count)
@@ -502,7 +517,7 @@ struct When {
     QList<QuickAddSpan> spans;
 };
 
-When readWhen(QList<Tok> &toks, const QString &uiLanguage, const QStringList &langs, const QList<DatePhrase> &phrases,
+When readWhen(QList<Tok> &toks, const QuickAddContext &ctx, const QStringList &langs, const QList<DatePhrase> &phrases,
               const QDate &today, const QTime &now)
 {
     When when;
@@ -518,7 +533,7 @@ When readWhen(QList<Tok> &toks, const QString &uiLanguage, const QStringList &la
 
     const TimeRead time = readTimes(toks, langs);
     // One date per entry: a written one ("24.12.") wins, other date words then stay in the title.
-    DateRead date = readWrittenDate(toks, uiLanguage, today);
+    DateRead date = readWrittenDate(toks, ctx, today);
     if (date.spans.isEmpty()) {
         date = readDatePhrases(toks, phrases, today);
     }
@@ -561,18 +576,43 @@ int tokenAtCursor(const QList<Tok> &toks, const QString &raw, int cursor)
     return -1;
 }
 
+// How well a project or label fits what is typed; -1 = not at all.
+int nameScore(const QString &query, const QString &name)
+{
+    const int score = matchScore(query, name, true, true);
+    if (score >= 0) {
+        return score;
+    }
+    if (query.isEmpty()) {
+        return 1000;
+    }
+    return query.size() >= 2 && name.contains(query) ? 1500 - int(name.indexOf(query)) : -1;
+}
+
+constexpr int kMaxSuggestions = 8;
+
+// The best few, by name where the score is equal.
+QList<QuickAddSuggestion> best(QList<QuickAddSuggestion> items)
+{
+    std::sort(items.begin(), items.end(), [](const QuickAddSuggestion &a, const QuickAddSuggestion &b) {
+        if (a.score != b.score) {
+            return a.score > b.score;
+        }
+        return a.insertText.localeAwareCompare(b.insertText) < 0;
+    });
+    if (items.size() > kMaxSuggestions) {
+        items = items.mid(0, kMaxSuggestions);
+    }
+    return items;
+}
+
 QList<QuickAddSuggestion> projectSuggestions(const QString &query, const QList<QuickAddProject> &projects, int tokenStart, int tokenEnd)
 {
     QList<QuickAddSuggestion> items;
     const QString q = fold(query);
     for (const QuickAddProject &p : projects) {
         const QString nameFold = fold(p.name);
-        int score = matchScore(q, nameFold, true, true);
-        if (score < 0 && q.isEmpty()) {
-            score = 1000;
-        } else if (score < 0 && nameFold.contains(q) && q.size() >= 2) {
-            score = 1500 - nameFold.indexOf(q);
-        }
+        const int score = nameScore(q, nameFold);
         if (score < 0) {
             continue;
         }
@@ -586,16 +626,7 @@ QList<QuickAddSuggestion> projectSuggestions(const QString &query, const QList<Q
         s.score = score;
         items.append(s);
     }
-    std::sort(items.begin(), items.end(), [](const QuickAddSuggestion &a, const QuickAddSuggestion &b) {
-        if (a.score != b.score) {
-            return a.score > b.score;
-        }
-        return a.insertText.localeAwareCompare(b.insertText) < 0;
-    });
-    if (items.size() > 8) {
-        items = items.mid(0, 8);
-    }
-    return items;
+    return best(items);
 }
 
 QList<QuickAddSuggestion> labelSuggestions(const QString &query, const QStringList &labels, int tokenStart, int tokenEnd)
@@ -605,12 +636,7 @@ QList<QuickAddSuggestion> labelSuggestions(const QString &query, const QStringLi
     QSet<QString> seen;
     for (const QString &label : labels) {
         const QString nameFold = fold(label);
-        int score = matchScore(q, nameFold, true, true);
-        if (score < 0 && q.isEmpty()) {
-            score = 1000;
-        } else if (score < 0 && nameFold.contains(q) && q.size() >= 2) {
-            score = 1500 - nameFold.indexOf(q);
-        }
+        const int score = nameScore(q, nameFold);
         if (score < 0) {
             continue;
         }
@@ -634,16 +660,7 @@ QList<QuickAddSuggestion> labelSuggestions(const QString &query, const QStringLi
         s.score = 500;
         items.append(s);
     }
-    std::sort(items.begin(), items.end(), [](const QuickAddSuggestion &a, const QuickAddSuggestion &b) {
-        if (a.score != b.score) {
-            return a.score > b.score;
-        }
-        return a.insertText.localeAwareCompare(b.insertText) < 0;
-    });
-    if (items.size() > 8) {
-        items = items.mid(0, 8);
-    }
-    return items;
+    return best(items);
 }
 
 } // namespace
@@ -740,7 +757,7 @@ QuickAdd parseQuickAdd(const QString &rawIn, const QDate &today, const QTime &no
         }
     }
 
-    const When when = readWhen(toks, ctx.uiLanguage, langs, phrases, today, now);
+    const When when = readWhen(toks, ctx, langs, phrases, today, now);
     out.spans.append(when.spans);
     out.recurrence = when.recurrence;
 
@@ -767,6 +784,17 @@ QuickAdd parseQuickAdd(const QString &rawIn, const QDate &today, const QTime &no
         out.due = QDateTime(dueDate, out.allDay ? QTime(0, 0) : when.time);
     }
     return out;
+}
+
+void giveSeriesADay(QuickAdd &parsed, const QString &defaultDueMode, const QDate &today)
+{
+    if (parsed.recurrence.isEmpty() || parsed.hasDue) {
+        return;
+    }
+    const QDateTime usual = defaultDueForMode(defaultDueMode, today);
+    parsed.due = usual.isValid() ? usual : QDateTime(today, QTime(0, 0));
+    parsed.hasDue = true;
+    parsed.allDay = true;
 }
 
 QuickAddSuggestResult suggestQuickAdd(const QString &raw, int cursor, const QuickAddContext &ctx)
@@ -842,11 +870,7 @@ QuickAddSuggestResult suggestQuickAdd(const QString &raw, int cursor, const Quic
         return result;
     }
 
-    if (tok.folded.size() < 2) {
-        return result;
-    }
-
-    if (QuickDates::timeOf(tok.raw).isValid()) {
+    if (!isDateCandidate(toks, index, ctx)) {
         return result;
     }
 
@@ -869,8 +893,8 @@ QuickAddSuggestResult suggestQuickAdd(const QString &raw, int cursor, const Quic
         }
         return a.insertText.size() < b.insertText.size();
     });
-    if (result.items.size() > 8) {
-        result.items = result.items.mid(0, 8);
+    if (result.items.size() > kMaxSuggestions) {
+        result.items = result.items.mid(0, kMaxSuggestions);
     }
     return result;
 }
