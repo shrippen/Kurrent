@@ -65,6 +65,9 @@ msgstr "%1–%2 %3 · %4（固定）"
 msgid "(Untitled)"
 msgstr "(無題)"
 
+msgid "(empty)"
+msgstr "(空)"
+
 msgid "+1 day"
 msgstr "+1 日"
 
@@ -73,6 +76,9 @@ msgstr "0 = すべての期間を表示"
 
 msgid "0–25%"
 msgstr "0–25%"
+
+msgid "1 (Highest)"
+msgstr "1 (最高)"
 
 msgid "1 day before"
 msgstr "1日前"
@@ -98,11 +104,17 @@ msgstr "2行"
 msgid "26–50%"
 msgstr "26–50%"
 
+msgid "5 (Normal)"
+msgstr "5 (標準)"
+
 msgid "51–75%"
 msgstr "51–75%"
 
 msgid "76–100%"
 msgstr "76–100%"
+
+msgid "9 (Lowest)"
+msgstr "9 (最低)"
 
 msgid "A task cannot be its own parent."
 msgstr "タスクを自分自身の親にすることはできません。"
@@ -422,6 +434,9 @@ msgstr "完了数"
 msgid "Confidential"
 msgstr "機密"
 
+msgid "Conflict %1 of %2"
+msgstr "競合 %1/%2"
+
 msgid "Connected"
 msgstr "接続済み"
 
@@ -629,6 +644,9 @@ msgstr "タスクを編集"
 msgid "Editor dim"
 msgstr "エディターの暗転"
 
+msgid "Editor is open. Close it to continue."
+msgstr "エディターが開いています。続けるには閉じてください。"
+
 msgid "Enable All"
 msgstr "すべて有効"
 
@@ -652,9 +670,6 @@ msgstr "削除モードを終了"
 
 msgid "Expand subtasks"
 msgstr "サブタスクを展開"
-
-msgid "Failed to create task: %1"
-msgstr "タスクを作成できませんでした: %1"
 
 msgid "Failed to fetch collections."
 msgstr "タスクリストを読み込めませんでした。"
@@ -953,6 +968,12 @@ msgstr "優先度中 (%1)"
 msgid "Meetings"
 msgstr "会議"
 
+msgid "Merge conflict"
+msgstr "編集の競合"
+
+msgid "Mine"
+msgstr "自分の変更"
+
 msgid "Mo"
 msgstr "月"
 
@@ -1003,6 +1024,9 @@ msgstr "名前:"
 
 msgid "Needs action"
 msgstr "要対応"
+
+msgid "New"
+msgstr "新しく入力"
 
 msgid "New Smart View"
 msgstr "新しいスマートビュー"
@@ -1921,6 +1945,9 @@ msgstr "毎週"
 
 msgid "When checked, only recurring tasks are shown."
 msgstr "オンにすると繰り返しタスクのみ表示します。"
+
+msgid "Which version do you want to keep?"
+msgstr "どちらの内容を残しますか?"
 
 msgid "Wide layout"
 msgstr "ワイドレイアウト"

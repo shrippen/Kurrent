@@ -65,6 +65,9 @@ msgstr "%1–%2 %3 · %4（固定）"
 msgid "(Untitled)"
 msgstr "（无标题）"
 
+msgid "(empty)"
+msgstr "（空）"
+
 msgid "+1 day"
 msgstr "+1 天"
 
@@ -73,6 +76,9 @@ msgstr "0 = 显示所有时间段"
 
 msgid "0–25%"
 msgstr "0–25%"
+
+msgid "1 (Highest)"
+msgstr "1（最高）"
 
 msgid "1 day before"
 msgstr "提前 1 天"
@@ -98,11 +104,17 @@ msgstr "2 行"
 msgid "26–50%"
 msgstr "26–50%"
 
+msgid "5 (Normal)"
+msgstr "5（普通）"
+
 msgid "51–75%"
 msgstr "51–75%"
 
 msgid "76–100%"
 msgstr "76–100%"
+
+msgid "9 (Lowest)"
+msgstr "9（最低）"
 
 msgid "A task cannot be its own parent."
 msgstr "任务不能成为自己的父任务。"
@@ -422,6 +434,9 @@ msgstr "完成数"
 msgid "Confidential"
 msgstr "机密"
 
+msgid "Conflict %1 of %2"
+msgstr "冲突 %1/%2"
+
 msgid "Connected"
 msgstr "已连接"
 
@@ -629,6 +644,9 @@ msgstr "编辑任务"
 msgid "Editor dim"
 msgstr "编辑器遮罩"
 
+msgid "Editor is open. Close it to continue."
+msgstr "编辑器已打开。关闭后继续。"
+
 msgid "Enable All"
 msgstr "全部启用"
 
@@ -652,9 +670,6 @@ msgstr "退出删除模式"
 
 msgid "Expand subtasks"
 msgstr "展开子任务"
-
-msgid "Failed to create task: %1"
-msgstr "无法创建任务：%1"
 
 msgid "Failed to fetch collections."
 msgstr "无法加载任务列表。"
@@ -953,6 +968,12 @@ msgstr "中优先级 (%1)"
 msgid "Meetings"
 msgstr "会议"
 
+msgid "Merge conflict"
+msgstr "编辑冲突"
+
+msgid "Mine"
+msgstr "我的"
+
 msgid "Mo"
 msgstr "一"
 
@@ -1003,6 +1024,9 @@ msgstr "名称："
 
 msgid "Needs action"
 msgstr "需要处理"
+
+msgid "New"
+msgstr "重新输入"
 
 msgid "New Smart View"
 msgstr "新建智能视图"
@@ -1921,6 +1945,9 @@ msgstr "每周"
 
 msgid "When checked, only recurring tasks are shown."
 msgstr "勾选后仅显示重复任务。"
+
+msgid "Which version do you want to keep?"
+msgstr "要保留哪个版本？"
 
 msgid "Wide layout"
 msgstr "宽布局"

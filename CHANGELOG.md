@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### English
+
+#### Fixed
+- The dialog for a task changed in two places at once was in English only and wrote dates in English form. It now speaks your language, dates included.
+
+### Deutsch
+
+#### Behoben
+- Der Dialog für eine gleichzeitig an zwei Stellen geänderte Aufgabe war nur englisch und schrieb Daten in englischer Form. Er spricht jetzt deine Sprache, auch bei Datumsangaben.
+
 ## [0.9.0] — 2026-11-19
 
 ### English

@@ -254,6 +254,17 @@ _ROWS = [
     ('to', 'bis', 'a', 'à', 'から', '到'),
     ('Writes and sync state', 'Schreibvorgänge und Sync-Status', 'Escrituras y estado de sincronización', 'Écritures et état de synchro', '書き込みと同期状態', '写入与同步状态'),
     ('Fetch, monitor and collection details', 'Abruf-, Monitor- und Sammlungsdetails', 'Detalles de obtención, monitor y colecciones', 'Détails de récupération, de suivi et de collections', '取得・監視・コレクションの詳細', '获取、监视与集合详情'),
+    # The merge dialog (MergeConflictDialog.qml).
+    ('Merge conflict', 'Bearbeitungskonflikt', 'Conflicto de edición', 'Conflit de modification', '編集の競合', '编辑冲突'),
+    ('Conflict %1 of %2', 'Konflikt %1 von %2', 'Conflicto %1 de %2', 'Conflit %1 sur %2', '競合 %1/%2', '冲突 %1/%2'),
+    ('Editor is open. Close it to continue.', 'Der Editor ist offen. Schließe ihn, um fortzufahren.', 'El editor está abierto. Ciérralo para continuar.', 'L’éditeur est ouvert. Fermez-le pour continuer.', 'エディターが開いています。続けるには閉じてください。', '编辑器已打开。关闭后继续。'),
+    ('Which version do you want to keep?', 'Welche Fassung möchtest du behalten?', '¿Qué versión quieres conservar?', 'Quelle version voulez-vous conserver ?', 'どちらの内容を残しますか?', '要保留哪个版本？'),
+    ('Mine', 'Meine', 'La mía', 'La mienne', '自分の変更', '我的'),
+    ('New', 'Neu eingeben', 'Escribir de nuevo', 'Saisir à nouveau', '新しく入力', '重新输入'),
+    ('(empty)', '(leer)', '(vacío)', '(vide)', '(空)', '（空）'),
+    ('1 (Highest)', '1 (Höchste)', '1 (Máxima)', '1 (La plus haute)', '1 (最高)', '1（最高）'),
+    ('5 (Normal)', '5 (Normal)', '5 (Normal)', '5 (Normale)', '5 (標準)', '5（普通）'),
+    ('9 (Lowest)', '9 (Niedrigste)', '9 (Mínima)', '9 (La plus basse)', '9 (最低)', '9（最低）'),
 ]
 
 _LANGS = ["de", "es", "fr", "ja", "zh_CN"]

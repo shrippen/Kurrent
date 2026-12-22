@@ -65,6 +65,9 @@ msgstr "%1–%2 %3 · %4 (fixe)"
 msgid "(Untitled)"
 msgstr "(Sans titre)"
 
+msgid "(empty)"
+msgstr "(vide)"
+
 msgid "+1 day"
 msgstr "+1 jour"
 
@@ -73,6 +76,9 @@ msgstr "0 = afficher toutes les périodes"
 
 msgid "0–25%"
 msgstr "0–25 %"
+
+msgid "1 (Highest)"
+msgstr "1 (La plus haute)"
 
 msgid "1 day before"
 msgstr "1 jour avant"
@@ -98,11 +104,17 @@ msgstr "2 lignes"
 msgid "26–50%"
 msgstr "26–50 %"
 
+msgid "5 (Normal)"
+msgstr "5 (Normale)"
+
 msgid "51–75%"
 msgstr "51–75 %"
 
 msgid "76–100%"
 msgstr "76–100 %"
+
+msgid "9 (Lowest)"
+msgstr "9 (La plus basse)"
 
 msgid "A task cannot be its own parent."
 msgstr "Une tâche ne peut pas être sa propre tâche parente."
@@ -422,6 +434,9 @@ msgstr "Achèvements"
 msgid "Confidential"
 msgstr "Confidentiel"
 
+msgid "Conflict %1 of %2"
+msgstr "Conflit %1 sur %2"
+
 msgid "Connected"
 msgstr "Connecté"
 
@@ -629,6 +644,9 @@ msgstr "Modifier la tâche"
 msgid "Editor dim"
 msgstr "Assombrissement de l’éditeur"
 
+msgid "Editor is open. Close it to continue."
+msgstr "L’éditeur est ouvert. Fermez-le pour continuer."
+
 msgid "Enable All"
 msgstr "Tout activer"
 
@@ -652,9 +670,6 @@ msgstr "Quitter le mode suppression"
 
 msgid "Expand subtasks"
 msgstr "Développer les sous-tâches"
-
-msgid "Failed to create task: %1"
-msgstr "Impossible de créer la tâche : %1"
 
 msgid "Failed to fetch collections."
 msgstr "Impossible de charger les listes de tâches."
@@ -953,6 +968,12 @@ msgstr "Priorité moyenne (%1)"
 msgid "Meetings"
 msgstr "Réunions"
 
+msgid "Merge conflict"
+msgstr "Conflit de modification"
+
+msgid "Mine"
+msgstr "La mienne"
+
 msgid "Mo"
 msgstr "lu"
 
@@ -1003,6 +1024,9 @@ msgstr "Nom :"
 
 msgid "Needs action"
 msgstr "Action requise"
+
+msgid "New"
+msgstr "Saisir à nouveau"
 
 msgid "New Smart View"
 msgstr "Nouvelle vue intelligente"
@@ -1921,6 +1945,9 @@ msgstr "Hebdomadaire"
 
 msgid "When checked, only recurring tasks are shown."
 msgstr "Si coché, seules les tâches récurrentes sont affichées."
+
+msgid "Which version do you want to keep?"
+msgstr "Quelle version voulez-vous conserver ?"
 
 msgid "Wide layout"
 msgstr "Disposition large"

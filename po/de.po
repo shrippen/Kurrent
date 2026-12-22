@@ -65,6 +65,9 @@ msgstr "%1–%2 %3 · %4 (fest)"
 msgid "(Untitled)"
 msgstr "(Ohne Titel)"
 
+msgid "(empty)"
+msgstr "(leer)"
+
 msgid "+1 day"
 msgstr "+1 Tag"
 
@@ -73,6 +76,9 @@ msgstr "0 = alle Zeiträume anzeigen"
 
 msgid "0–25%"
 msgstr "0–25 %"
+
+msgid "1 (Highest)"
+msgstr "1 (Höchste)"
 
 msgid "1 day before"
 msgstr "1 Tag vorher"
@@ -98,11 +104,17 @@ msgstr "2 Zeilen"
 msgid "26–50%"
 msgstr "26–50 %"
 
+msgid "5 (Normal)"
+msgstr "5 (Normal)"
+
 msgid "51–75%"
 msgstr "51–75 %"
 
 msgid "76–100%"
 msgstr "76–100 %"
+
+msgid "9 (Lowest)"
+msgstr "9 (Niedrigste)"
 
 msgid "A task cannot be its own parent."
 msgstr "Eine Aufgabe kann nicht ihre eigene Oberaufgabe sein."
@@ -422,6 +434,9 @@ msgstr "Erledigungen"
 msgid "Confidential"
 msgstr "Vertraulich"
 
+msgid "Conflict %1 of %2"
+msgstr "Konflikt %1 von %2"
+
 msgid "Connected"
 msgstr "Verbunden"
 
@@ -629,6 +644,9 @@ msgstr "Aufgabe bearbeiten"
 msgid "Editor dim"
 msgstr "Editor-Abdunkelung"
 
+msgid "Editor is open. Close it to continue."
+msgstr "Der Editor ist offen. Schließe ihn, um fortzufahren."
+
 msgid "Enable All"
 msgstr "Alle aktivieren"
 
@@ -652,9 +670,6 @@ msgstr "Löschmodus beenden"
 
 msgid "Expand subtasks"
 msgstr "Unteraufgaben ausklappen"
-
-msgid "Failed to create task: %1"
-msgstr "Aufgabe konnte nicht angelegt werden: %1"
 
 msgid "Failed to fetch collections."
 msgstr "Aufgabenlisten konnten nicht geladen werden."
@@ -953,6 +968,12 @@ msgstr "Mittlere Priorität (%1)"
 msgid "Meetings"
 msgstr "Besprechungen"
 
+msgid "Merge conflict"
+msgstr "Bearbeitungskonflikt"
+
+msgid "Mine"
+msgstr "Meine"
+
 msgid "Mo"
 msgstr "Mo"
 
@@ -1003,6 +1024,9 @@ msgstr "Name:"
 
 msgid "Needs action"
 msgstr "Handlungsbedarf"
+
+msgid "New"
+msgstr "Neu eingeben"
 
 msgid "New Smart View"
 msgstr "Neue Smart View"
@@ -1921,6 +1945,9 @@ msgstr "Wöchentlich"
 
 msgid "When checked, only recurring tasks are shown."
 msgstr "Wenn aktiv, werden nur wiederkehrende Aufgaben gezeigt."
+
+msgid "Which version do you want to keep?"
+msgstr "Welche Fassung möchtest du behalten?"
 
 msgid "Wide layout"
 msgstr "Breites Layout"

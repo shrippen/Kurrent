@@ -4,6 +4,7 @@ import org.kde.kirigami as Kirigami
 import org.kde.plasma.extras as PlasmaExtras
 import org.kde.plasma.components as PC3
 import "../colors.js" as Colors
+import "../datetime.js" as DateTime
 import ".."
 import "../Kante"
 import "../KantePlasma"
@@ -105,7 +106,7 @@ Item {
                 }
                 KantePlasmaHeading {
                     level: 2
-                    text: "Merge Conflict"
+                    text: i18n("Merge conflict")
                     Layout.fillWidth: true
                 }
                 KantePlasmaToolButton {
@@ -118,7 +119,7 @@ Item {
             PC3.Label {
                 Layout.fillWidth: true
                 Layout.bottomMargin: 4
-                text: "Conflict " + (root.currentIndex + 1) + " of " + root.totalFields
+                text: i18n("Conflict %1 of %2", root.currentIndex + 1, root.totalFields)
                 color: Kirigami.Theme.disabledTextColor
                 font.pixelSize: Kirigami.Theme.defaultFont.pixelSize * 0.9
             }
@@ -150,7 +151,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.bottomMargin: 16
                 visible: root.waitingForEditor
-                text: "Editor is open. Close it to continue."
+                text: i18n("Editor is open. Close it to continue.")
                 color: Kirigami.Theme.disabledTextColor
                 font.italic: true
                 horizontalAlignment: Text.AlignHCenter
@@ -297,7 +298,7 @@ Item {
                 PC3.Label {
                     Layout.fillWidth: true
                     Layout.topMargin: 16
-                    text: "Which version do you want to keep?"
+                    text: i18n("Which version do you want to keep?")
                     color: Kirigami.Theme.disabledTextColor
                     font.italic: true
                     horizontalAlignment: Text.AlignHCenter
@@ -308,7 +309,7 @@ Item {
                     Layout.topMargin: 8
                     spacing: 8
                     KantePlasmaButton {
-                        text: "Mine"
+                        text: i18n("Mine")
                         emphasis: root.resolution[(root.currentField || {}).key || ""] === "user"
                                   ? KantePlasmaButton.Emphasis.Primary : KantePlasmaButton.Emphasis.Normal
                         icon.name: "edit-undo"
@@ -336,7 +337,7 @@ Item {
                         Layout.fillWidth: true
                     }
                     KantePlasmaButton {
-                        text: "New"
+                        text: i18n("New")
                         emphasis: root.resolution[(root.currentField || {}).key || ""] === "edit"
                                   ? KantePlasmaButton.Emphasis.Primary : KantePlasmaButton.Emphasis.Normal
                         icon.name: "document-edit"
@@ -378,7 +379,9 @@ Item {
                         var val = valMode === "user" ? fld.userValue
                                 : valMode === "server" ? fld.serverValue
                                 : fld.baseValue
-                        if (val === undefined || val === null || val === "") return "(empty)"
+                        if (val === undefined || val === null || val === "") return i18n("(empty)")
+                        // Dates in the locale's order; toString() would write them in English.
+                        if (val instanceof Date) return DateTime.formatDate(val) + " " + DateTime.formatTime(val)
                         return val.toString()
                     }
                     wrapMode: Text.Wrap
@@ -436,9 +439,9 @@ Item {
                                     : valMode === "server" ? fld.serverValue
                                     : fld.baseValue
                             var p = parseInt(val)
-                            if (p === 1) return "1 (Highest)"
-                            if (p === 5) return "5 (Normal)"
-                            if (p === 9) return "9 (Lowest)"
+                            if (p === 1) return i18n("1 (Highest)")
+                            if (p === 5) return i18n("5 (Normal)")
+                            if (p === 9) return i18n("9 (Lowest)")
                             return "" + p
                         }
                     }

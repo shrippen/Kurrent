@@ -65,6 +65,9 @@ msgstr "%1–%2 %3 · %4 (fijo)"
 msgid "(Untitled)"
 msgstr "(Sin título)"
 
+msgid "(empty)"
+msgstr "(vacío)"
+
 msgid "+1 day"
 msgstr "+1 día"
 
@@ -73,6 +76,9 @@ msgstr "0 = mostrar todos los periodos"
 
 msgid "0–25%"
 msgstr "0–25 %"
+
+msgid "1 (Highest)"
+msgstr "1 (Máxima)"
 
 msgid "1 day before"
 msgstr "1 día antes"
@@ -98,11 +104,17 @@ msgstr "2 líneas"
 msgid "26–50%"
 msgstr "26–50 %"
 
+msgid "5 (Normal)"
+msgstr "5 (Normal)"
+
 msgid "51–75%"
 msgstr "51–75 %"
 
 msgid "76–100%"
 msgstr "76–100 %"
+
+msgid "9 (Lowest)"
+msgstr "9 (Mínima)"
 
 msgid "A task cannot be its own parent."
 msgstr "Una tarea no puede ser su propia tarea principal."
@@ -422,6 +434,9 @@ msgstr "Completadas"
 msgid "Confidential"
 msgstr "Confidencial"
 
+msgid "Conflict %1 of %2"
+msgstr "Conflicto %1 de %2"
+
 msgid "Connected"
 msgstr "Conectado"
 
@@ -629,6 +644,9 @@ msgstr "Editar tarea"
 msgid "Editor dim"
 msgstr "Atenuación del editor"
 
+msgid "Editor is open. Close it to continue."
+msgstr "El editor está abierto. Ciérralo para continuar."
+
 msgid "Enable All"
 msgstr "Activar todo"
 
@@ -652,9 +670,6 @@ msgstr "Salir del modo eliminar"
 
 msgid "Expand subtasks"
 msgstr "Expandir subtareas"
-
-msgid "Failed to create task: %1"
-msgstr "No se pudo crear la tarea: %1"
 
 msgid "Failed to fetch collections."
 msgstr "No se pudieron cargar las listas de tareas."
@@ -953,6 +968,12 @@ msgstr "Prioridad media (%1)"
 msgid "Meetings"
 msgstr "Reuniones"
 
+msgid "Merge conflict"
+msgstr "Conflicto de edición"
+
+msgid "Mine"
+msgstr "La mía"
+
 msgid "Mo"
 msgstr "lu"
 
@@ -1003,6 +1024,9 @@ msgstr "Nombre:"
 
 msgid "Needs action"
 msgstr "Requiere acción"
+
+msgid "New"
+msgstr "Escribir de nuevo"
 
 msgid "New Smart View"
 msgstr "Nueva vista inteligente"
@@ -1921,6 +1945,9 @@ msgstr "Semanal"
 
 msgid "When checked, only recurring tasks are shown."
 msgstr "Si está marcado, solo se muestran las tareas periódicas."
+
+msgid "Which version do you want to keep?"
+msgstr "¿Qué versión quieres conservar?"
 
 msgid "Wide layout"
 msgstr "Diseño ancho"
