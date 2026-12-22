@@ -342,6 +342,7 @@ Item {
             }
 
             // Appointments are read from their label; only task blocks take the keyboard.
+            readonly property var task: isTask ? modelData : null // for CardAccess.cardOf
             readonly property bool interactionsSuspended: grid.interactionsSuspended
             activeFocusOnTab: isTask && (!interactionsSuspended || activeFocus) // Qt refuses false while focused
             Accessible.role: isTask ? Accessible.Button : Accessible.NoRole

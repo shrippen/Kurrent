@@ -123,6 +123,8 @@ struct QuickAddProject {
 
 struct QuickAddContext {
     QString uiLanguage;
+    /** The system's short date, "dd.MM.yy": how "5/4" is read. Empty = as the language writes it. */
+    QString shortDate;
     QList<QuickAddProject> projects;
     QStringList labels;
 };

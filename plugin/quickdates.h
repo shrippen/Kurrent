@@ -22,11 +22,18 @@ struct Hit {
     QDate date;
 };
 
+/** How the entry is read. */
+struct Reading {
+    /** "de_DE": the words. */
+    QString locale;
+    /** The system's short date, "dd.MM.yy": order and separator. Empty = the locale's. */
+    QString shortDate;
+};
+
 /**
  * The date that starts at words[index]. `words` are folded (lower case, no accents), an empty
- * word is one another part of the entry already took. `locale` as in "de_DE" says in which
- * order day and month are read.
+ * word is one another part of the entry already took.
  */
-Hit dateAt(const QStringList &words, int index, const QString &locale, const QDate &today);
+Hit dateAt(const QStringList &words, int index, const Reading &reading, const QDate &today);
 
 }
