@@ -9,7 +9,38 @@ Item {
     id: scene
     width: 500; height: 200
 
-    QtObject { id: fakeController }
+    QtObject {
+        id: fakeController
+        function setTaskCompleted(itemId, completed) { scene.completed.push(itemId) }
+    }
+    property var completed: []
+
+    QtObject {
+        id: fakeList
+        property var selectedItemId: -1
+        property bool multiSelectEnabled: false
+    }
+
+    Component {
+        id: focusScene
+        Column {
+            property alias before: first
+            property alias row: delegate
+            property var expanded: []
+            width: 500
+            TextField { id: first }
+            TaskDelegate {
+                id: delegate
+                width: 500
+                controller: fakeController
+                taskListRoot: fakeList
+                model: ({ itemId: 7, uid: "t7", summary: "Call the bank", dueDate: new Date(2030, 2, 4),
+                          completed: true, priority: 5, overdueDays: 0 })
+                index: 0
+                onRequestExpand: function(itemId) { parent.expanded.push(itemId) }
+            }
+        }
+    }
 
     Component {
         id: rowScene
@@ -42,6 +73,34 @@ Item {
             const before = row.Overlay.overlay.children.length
             row.openRescheduleMenu()
             tryVerify(() => row.Overlay.overlay.children.length > before, 2000, "the menu opens")
+        }
+
+        function test_screenReader() {
+            const row = createTemporaryObject(focusScene, scene).row
+            compare(row.Accessible.role, Accessible.ListItem)
+            const name = row.Accessible.name
+            for (const part of ["Call the bank", i18n("Completed"), i18n("Due") + " ",
+                                i18n("Medium priority (%1)", 5)]) {
+                verify(name.includes(part), "'" + part + "' in '" + name + "'")
+            }
+            verify(!name.includes(i18n("Overdue")), name)
+        }
+
+        function test_keyboard() {
+            const s = createTemporaryObject(focusScene, scene)
+            s.before.forceActiveFocus()
+            keyClick(Qt.Key_Tab)
+            verify(s.row.activeFocus, "Tab reaches the row")
+            compare(fakeList.selectedItemId, 7, "the list's shortcuts act on the focused row")
+
+            keyClick(Qt.Key_Return)
+            compare(s.expanded, [7], "Enter does what a click does (inline)")
+            keyClick(Qt.Key_Space)
+            compare(scene.completed.length, 0, "Space on the row changes nothing")
+
+            s.row.interactionsSuspended = true
+            keyClick(Qt.Key_Return)
+            compare(s.expanded, [7], "nothing behind the full editor")
         }
     }
 }

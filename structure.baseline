@@ -14,7 +14,6 @@ plasmoid/io.github.shrippen.Kurrent/contents/ui/ScreenshotRunner.qml	buildQueue	
 plasmoid/io.github.shrippen.Kurrent/contents/ui/ScreenshotRunner.qml	step	ccn=39 length=130
 plasmoid/io.github.shrippen.Kurrent/contents/ui/SmokeTest.qml	nextStep	ccn=62 length=209
 plasmoid/io.github.shrippen.Kurrent/contents/ui/components/ParentPicker.qml	rebuild	ccn=16
-plasmoid/io.github.shrippen.Kurrent/contents/ui/components/TaskDelegate.qml	-	lines=811
 plasmoid/io.github.shrippen.Kurrent/contents/ui/configViews.qml	-	lines=857
 plasmoid/io.github.shrippen.Kurrent/contents/ui/configViews.qml	duplicateBuiltinView	nesting=5
 plasmoid/io.github.shrippen.Kurrent/contents/ui/datetime.js	-	lines=831

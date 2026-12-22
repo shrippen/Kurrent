@@ -5,6 +5,7 @@ import org.kde.kirigami 2.20 as Kirigami
 import org.kde.plasma.plasmoid 2.0
 import io.github.shrippen.Kurrent 1.0
 import "../colors.js" as Colors
+import "../cardaccess.js" as CardAccess
 import "../datetime.js" as DateTime
 import "../taskmeta.js" as TaskMeta
 import "../taps.js" as Taps
@@ -135,17 +136,28 @@ Kirigami.AbstractCard {
     // A click shows the task in the inspector when it is active, otherwise opens the editor
     // (cards have no edit button, k1). Double click always opens the full editor, once
     // (taps.js: the second tap of a double click is a `tapped` too).
-    TapHandler {
-        enabled: !root.interactionsSuspended
-        onTapped: {
-            var action = Taps.tapAction(tapCount, root.inspectorOn)
-            if (action === "inspect") {
-                root.dragHost.inspectTask(root.task.itemId)
-            } else if (action === "edit") {
-                root.requestFullEditor(root.task)
-            }
+    function activate(tapCount) {
+        var action = Taps.tapAction(tapCount, root.inspectorOn)
+        if (action === "inspect") {
+            root.dragHost.inspectTask(root.task.itemId)
+        } else if (action === "edit") {
+            root.requestFullEditor(root.task)
         }
     }
+    TapHandler {
+        enabled: !root.interactionsSuspended
+        onTapped: root.activate(tapCount)
+    }
+
+    activeFocusOnTab: !interactionsSuspended || activeFocus // Qt refuses false while focused
+    Accessible.role: Accessible.ListItem
+    Accessible.name: CardAccess.name(task, DateTime.isValidDate(task.dueDate)
+                                     ? CardAccess.dueText(DateTime.displayDate(task.dueDate)) : "")
+    Accessible.onPressAction: activate(1)
+    Keys.onReturnPressed: function(event) { CardAccess.enter(root, event) }
+    Keys.onEnterPressed: function(event) { CardAccess.enter(root, event) }
+    CardFocusFrame { shown: root.visualFocus }
+
     readonly property bool inspectorOn: !!(dragHost && dragHost.inspectorActive)
     readonly property bool inspected: inspectorOn && task && dragHost.inspectedItemId === task.itemId
 

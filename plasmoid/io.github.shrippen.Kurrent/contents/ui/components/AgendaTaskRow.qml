@@ -6,6 +6,8 @@ import io.github.shrippen.Kurrent 1.0
 import ".."
 import "../Kante"
 import "../taps.js" as Taps
+import "../cardaccess.js" as CardAccess
+import "../datetime.js" as DateTime
 
 // One task in the Agenda's day view (loose tasks, suggestions): project as colour edge, a
 // check box, the title and one meta line. Drag it onto a day's hour grid to give it a time.
@@ -51,7 +53,7 @@ Rectangle {
         return KanteStyle.mutedTextColor
     }
 
-    function open(tapCount) {
+    function activate(tapCount) {
         if (!dragHost) {
             return
         }
@@ -82,6 +84,7 @@ Rectangle {
         QQC2.CheckBox {
             Layout.alignment: Qt.AlignTop
             checked: row.task.completed
+            Accessible.name: i18n("Mark as done")
             enabled: !row.interactionsSuspended
             onToggled: row.controller.setTaskCompleted(row.task.itemId, checked)
             QQC2.ToolTip.text: row.task.completed ? i18n("Mark as not done") : i18n("Mark as done")
@@ -138,8 +141,23 @@ Rectangle {
 
     TapHandler {
         enabled: !row.interactionsSuspended
-        onTapped: row.open(tapCount)
+        onTapped: row.activate(tapCount)
     }
+
+    // The meta line as shown, else the due day.
+    function spokenWhen() {
+        if (meta !== "" || !DateTime.isValidDate(task.dueDate)) {
+            return meta
+        }
+        return CardAccess.dueText(Qt.locale().toString(new Date(task.dueDate), DateTime.weekdayNumericFormat()))
+    }
+    activeFocusOnTab: !interactionsSuspended || activeFocus // Qt refuses false while focused
+    Accessible.role: Accessible.ListItem
+    Accessible.name: CardAccess.name(task, spokenWhen())
+    Accessible.onPressAction: activate(1)
+    Keys.onReturnPressed: function(event) { CardAccess.enter(row, event) }
+    Keys.onEnterPressed: function(event) { CardAccess.enter(row, event) }
+    CardFocusFrame {}
 
     AgendaTaskDrag {
         task: row.task

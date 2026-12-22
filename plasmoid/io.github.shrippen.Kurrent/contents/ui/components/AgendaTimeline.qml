@@ -7,6 +7,7 @@ import io.github.shrippen.Kurrent 1.0
 import ".."
 import "../Kante"
 import "../agenda.js" as Agenda
+import "../cardaccess.js" as CardAccess
 import "../datetime.js" as DateTime
 import "../daymath.js" as DayMath
 
@@ -322,15 +323,34 @@ Item {
             QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
             HoverHandler { id: blockHover; enabled: !grid.interactionsSuspended }
 
+            function openEditor() {
+                if (grid.dragHost && grid.dragHost.openFullEditor) {
+                    grid.dragHost.openFullEditor(grid.controller.taskSnapshotById(block.modelData.itemId))
+                }
+            }
+            // Enter: as a click; where that only selects (no inspector), open the editor too.
+            function activate() {
+                grid.blockClicked(block.modelData)
+                if (!(grid.dragHost && grid.dragHost.inspectorActive)) {
+                    openEditor()
+                }
+            }
             TapHandler {
                 enabled: block.isTask && !grid.interactionsSuspended
                 onTapped: grid.blockClicked(block.modelData)
-                onDoubleTapped: {
-                    if (grid.dragHost && grid.dragHost.openFullEditor) {
-                        grid.dragHost.openFullEditor(grid.controller.taskSnapshotById(block.modelData.itemId))
-                    }
-                }
+                onDoubleTapped: block.openEditor()
             }
+
+            // Appointments are read from their label; only task blocks take the keyboard.
+            readonly property bool interactionsSuspended: grid.interactionsSuspended
+            activeFocusOnTab: isTask && (!interactionsSuspended || activeFocus) // Qt refuses false while focused
+            Accessible.role: isTask ? Accessible.Button : Accessible.NoRole
+            Accessible.name: isTask ? CardAccess.name(modelData, DayMath.clockOfMinute(modelData.start) + "–"
+                                                      + DayMath.clockOfMinute(modelData.end)) : ""
+            Accessible.onPressAction: activate()
+            Keys.onReturnPressed: function(event) { CardAccess.enter(block, event) }
+            Keys.onEnterPressed: function(event) { CardAccess.enter(block, event) }
+            CardFocusFrame {}
 
             AgendaTaskDrag {
                 task: block.modelData
