@@ -119,8 +119,15 @@ Item {
             delegate: TaskDelegate {
                 width: 500
                 controller: fakeController
+                dragHost: fakeDragHost
             }
         }
+    }
+    Item {
+        id: fakeDragHost
+        function beginTaskDrag(payload) { scene.log.push("drag " + payload.itemId) }
+        function updateTaskDragPosition() {}
+        function endTaskDrag() { scene.log.push("drop") }
     }
 
     Component {
@@ -340,6 +347,23 @@ Item {
             }
             verify(reached.includes(few.itemAtIndex(3)), "the last task")
             verify(reached.includes(few.itemAtIndex(0)), "and round to the first")
+        }
+
+        // Scrolled far away or moved by a sync, the dragged row waits too. The drag goes on: its end
+        // drops the task on the last target.
+        function test_draggedRowGoes() {
+            const few = fewTasks()
+            mousePress(scene, 250, 10)
+            for (let y = 20; y <= 60; y += 10) {
+                mouseMove(scene, 250, y, 10, Qt.LeftButton)
+            }
+            compare(scene.log, ["drag 1"])
+            fewRows.remove(0)
+            waitForRendering(few, 50)
+            mouseMove(scene, 250, 80, 10, Qt.LeftButton)
+            compare(scene.log, ["drag 1"])
+            mouseRelease(scene, 250, 80)
+            compare(scene.log, ["drag 1", "drop"])
         }
 
         // The editor of an open row lies in the list, but in no row.
