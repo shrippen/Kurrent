@@ -130,6 +130,11 @@ void QuickAddTest::noDates_data()
     QTest::newRow("four digits") << "Anruf in 0000 Tagen" << de;
     QTest::newRow("de from day to day") << "Urlaub vom 24.12. bis 27.12." << de;
     QTest::newRow("us from day to day") << "Leave from 12/24 to 12/27" << us;
+    QTest::newRow("de from day up to the day") << "Urlaub vom 24.12. bis zum 27.12." << de;
+    QTest::newRow("de from bare day") << "Urlaub vom 24. bis 27.12." << de;
+    QTest::newRow("de from a past day") << "Abrechnung vom 1.12.2026 bis 31.12.2026" << de;
+    QTest::newRow("us from a past day") << "Report from 12/1/2026 to 12/31/2026" << us;
+    QTest::newRow("us through") << "Leave from 12/24 through 12/27" << us;
     QTest::newRow("phone number") << "Anruf 030/1234567" << de;
 }
 

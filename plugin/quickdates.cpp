@@ -237,15 +237,20 @@ bool isDayName(QString word, int dayOfWeek, const QString &locale)
     return false;
 }
 
-// "vom 24.12. bis 27.12.": the end of a span whose start is no due date is none either.
-bool endsSpan(const QStringList &words, int index, const QuickDates::Reading &reading, const QDate &today)
+// "vom 24.12. bis 27.12.", "vom 24. bis zum 27.12.": the end of a span is no due date. Its
+// start may be past or a bare day, so its look is enough.
+bool endsSpan(const QStringList &words, int index)
 {
     static const QStringList kTo = {
         QStringLiteral("bis"), QStringLiteral("to"), QStringLiteral("until"), QStringLiteral("till"),
         QStringLiteral("al"), QStringLiteral("a"), QStringLiteral("hasta"), QStringLiteral("au"),
-        QStringLiteral("-"), QStringLiteral("–"),
+        QStringLiteral("through"), QStringLiteral("thru"), QStringLiteral("-"), QStringLiteral("–"),
     };
-    return index >= 2 && kTo.contains(words.at(index - 1)) && writtenDate(words.at(index - 2), reading, today).isValid();
+    static const QRegularExpression kStart(QStringLiteral("^\\d{1,4}[./-](?:\\d[\\d./-]*)?,?$"));
+
+    const bool upToThe = index >= 1 && words.at(index - 1) == QLatin1String("zum");
+    const int to = index - (upToThe ? 2 : 1);
+    return to >= 1 && kTo.contains(words.at(to)) && kStart.match(words.at(to - 1)).hasMatch();
 }
 }
 
@@ -258,7 +263,7 @@ QuickDates::Hit QuickDates::dateAt(const QStringList &words, int index, const Re
     if (relative.count > 0) {
         return relative;
     }
-    if (index > 0 && (namesNumber(words.at(index - 1)) || endsSpan(words, index, reading, today))) {
+    if (index > 0 && (namesNumber(words.at(index - 1)) || endsSpan(words, index))) {
         return {};
     }
 

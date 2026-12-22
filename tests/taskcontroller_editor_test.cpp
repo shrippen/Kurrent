@@ -22,6 +22,9 @@ class TaskControllerEditorTest : public QObject
 {
     Q_OBJECT
 
+public:
+    static void initMain();
+
 private Q_SLOTS:
     void initTestCase();
     void init();
@@ -56,6 +59,13 @@ void TaskControllerEditorTest::waitStore(QSignalSpy &spy, int count)
     while (spy.size() < count) {
         QVERIFY(spy.wait(1000));
     }
+}
+
+// Before the application: a system that writes the day first.
+void TaskControllerEditorTest::initMain()
+{
+    qputenv("LC_ALL", "");
+    qputenv("LC_TIME", "en_GB.UTF-8");
 }
 
 void TaskControllerEditorTest::initTestCase()
@@ -177,6 +187,10 @@ void TaskControllerEditorTest::editorGetsTheSeriesDay()
     QCOMPARE(parsed.value(QStringLiteral("recurrence")).toString(), QStringLiteral("weekly"));
     QCOMPARE(parsed.value(QStringLiteral("due")).toDateTime().date(), QDate::currentDate());
     QVERIFY(parsed.value(QStringLiteral("allDay")).toBool());
+
+    // The system's date order reaches the parser, whatever the language of the interface.
+    const QVariantMap dated = m_controller->parseQuickAdd(QStringLiteral("Dentist 5/4"), QStringLiteral("en_US"), {});
+    QCOMPARE(dated.value(QStringLiteral("due")).toDateTime().date().month(), 4);
 
     const QVariantMap single = m_controller->parseQuickAdd(QStringLiteral("Review"), QStringLiteral("en_US"), {});
     QVERIFY(!single.value(QStringLiteral("due")).toDateTime().isValid());
