@@ -1,5 +1,6 @@
 #include "memorytaskstore.h"
 #include "sharedsettings.h"
+#include "taskcalendar.h"
 #include "taskcontroller.h"
 
 #include <Akonadi/Collection>
@@ -9,6 +10,8 @@
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTest>
+
+#include <functional>
 
 namespace
 {
@@ -31,6 +34,13 @@ private Q_SLOTS:
 
     void conflictWithoutFieldClashResubmits();
     void fieldClashAsksTheUser();
+    void bothSidesKeepTheirFields();
+    void sameChangeOnBothSidesAsksNothing();
+    void onlyTheClashIsAsked();
+    void queuedEditSurvivesConflict();
+    void moveSurvivesConflict();
+    void seriesDatesAreOneField();
+    void remindersOfBothSidesStay();
     void resolveUserChoiceWritesUserValue();
     void resolveServerChoiceKeepsServerValue();
     void resolveEditChoiceDoesNotSubmit();
@@ -50,6 +60,9 @@ private:
     void knowRevision(int revision = kServerRevision);
     void changeServer(int priority, int revision);
     int serverPriority() const;
+    KCalendarCore::Todo::Ptr serverTodo() const;
+    // `change` arrives from another program while an edit of the user is on its way.
+    void changeServer(const std::function<void(const KCalendarCore::Todo::Ptr &)> &change);
     void provokeFieldClash(QSignalSpy &merge);
     void waitFinished(QSignalSpy &spy, int count);
 
@@ -116,6 +129,20 @@ int TaskControllerConflictTest::serverPriority() const
     return m_store->item(kTaskId).payload<KCalendarCore::Todo::Ptr>()->priority();
 }
 
+KCalendarCore::Todo::Ptr TaskControllerConflictTest::serverTodo() const
+{
+    return m_store->item(kTaskId).payload<KCalendarCore::Todo::Ptr>();
+}
+
+void TaskControllerConflictTest::changeServer(const std::function<void(const KCalendarCore::Todo::Ptr &)> &change)
+{
+    detachServer();
+    Akonadi::Item item = m_store->item(kTaskId);
+    change(item.payload<KCalendarCore::Todo::Ptr>());
+    item.setRevision(kServerRevision + 1);
+    m_store->seedItem(item);
+}
+
 void TaskControllerConflictTest::waitFinished(QSignalSpy &spy, int count)
 {
     QTRY_COMPARE_WITH_TIMEOUT(spy.size(), count, 2000);
@@ -137,6 +164,177 @@ void TaskControllerConflictTest::conflictWithoutFieldClashResubmits()
     QCOMPARE(serverPriority(), m_controller->testTaskPriority(kTaskId));
     QVERIFY(serverPriority() != 0);
     QVERIFY(!m_controller->testTaskSyncing(kTaskId));
+}
+
+// Kurrent sets the place, another program the title and an own property: all stay.
+void TaskControllerConflictTest::bothSidesKeepTheirFields()
+{
+    knowRevision();
+    changeServer([](const KCalendarCore::Todo::Ptr &todo) {
+        todo->setSummary(QStringLiteral("beta"));
+        todo->setUrl(QUrl(QStringLiteral("https://example.org")));
+    });
+    QSignalSpy finished(m_store, &AbstractTaskStore::finished);
+    QSignalSpy merge(m_controller, &TaskController::mergeConflictAvailable);
+
+    m_store->failNext(kConflictError);
+    m_controller->updateTaskFull(kTaskId, {{QStringLiteral("location"), QStringLiteral("Berlin")},
+                                           {QStringLiteral("section"), QStringLiteral("Home")}});
+    waitFinished(finished, 2);
+
+    QCOMPARE(merge.size(), 0);
+    QCOMPARE(serverTodo()->summary(), QStringLiteral("beta"));
+    QCOMPARE(serverTodo()->url(), QUrl(QStringLiteral("https://example.org")));
+    QCOMPARE(serverTodo()->location(), QStringLiteral("Berlin"));
+    QCOMPARE(TaskCalendar::sectionFromTodo(serverTodo()), QStringLiteral("Home"));
+}
+
+void TaskControllerConflictTest::sameChangeOnBothSidesAsksNothing()
+{
+    knowRevision();
+    changeServer([](const KCalendarCore::Todo::Ptr &todo) {
+        todo->setLocation(QStringLiteral("Berlin"));
+    });
+    QSignalSpy merge(m_controller, &TaskController::mergeConflictAvailable);
+
+    m_store->failNext(kConflictError);
+    m_controller->updateTaskFull(kTaskId, {{QStringLiteral("location"), QStringLiteral("Berlin")}});
+    QTRY_VERIFY(!m_controller->testTaskSyncing(kTaskId));
+
+    QCOMPARE(merge.size(), 0);
+    QCOMPARE(serverTodo()->location(), QStringLiteral("Berlin"));
+}
+
+// Both change the title, only Kurrent the place. The place is saved whatever the dialog does.
+void TaskControllerConflictTest::onlyTheClashIsAsked()
+{
+    knowRevision();
+    changeServer([](const KCalendarCore::Todo::Ptr &todo) {
+        todo->setSummary(QStringLiteral("beta"));
+        todo->setPriority(kServerPriority);
+    });
+    QSignalSpy finished(m_store, &AbstractTaskStore::finished);
+    QSignalSpy merge(m_controller, &TaskController::mergeConflictAvailable);
+
+    m_store->failNext(kConflictError);
+    m_controller->updateTaskFull(kTaskId, {{QStringLiteral("summary"), QStringLiteral("gamma")},
+                                           {QStringLiteral("location"), QStringLiteral("Berlin")}});
+    waitFinished(finished, 2);
+
+    QCOMPARE(merge.size(), 1);
+    const QVariantList fields = merge.at(0).at(0).toList();
+    QCOMPARE(fields.size(), 1);
+    QCOMPARE(fields.at(0).toMap().value(QStringLiteral("key")).toString(), QStringLiteral("summary"));
+    QCOMPARE(serverTodo()->location(), QStringLiteral("Berlin"));
+    QCOMPARE(serverTodo()->summary(), QStringLiteral("beta"));
+
+    m_controller->resolveMergeConflict({{QStringLiteral("summary"), QStringLiteral("user")}});
+    waitFinished(finished, 3);
+    QCOMPARE(serverTodo()->summary(), QStringLiteral("gamma"));
+    QCOMPARE(serverTodo()->location(), QStringLiteral("Berlin"));
+    QCOMPARE(serverPriority(), kServerPriority);
+}
+
+// A second edit waits while the first one is on its way and meets the conflict.
+void TaskControllerConflictTest::queuedEditSurvivesConflict()
+{
+    knowRevision();
+    changeServer([](const KCalendarCore::Todo::Ptr &todo) {
+        todo->setSummary(QStringLiteral("beta"));
+    });
+
+    m_store->failNext(kConflictError);
+    m_controller->updateTaskFull(kTaskId, {{QStringLiteral("location"), QStringLiteral("Berlin")}});
+    m_controller->setTaskPriority(kTaskId, kUserPriority);
+    const int wanted = m_controller->testTaskPriority(kTaskId);
+    QTRY_VERIFY(!m_controller->testTaskSyncing(kTaskId));
+
+    QCOMPARE(serverTodo()->summary(), QStringLiteral("beta"));
+    QCOMPARE(serverTodo()->location(), QStringLiteral("Berlin"));
+    QCOMPARE(serverPriority(), wanted);
+}
+
+void TaskControllerConflictTest::moveSurvivesConflict()
+{
+    const qint64 kOtherCollection = 11;
+    Akonadi::Collection inbox(kCollectionId);
+    Akonadi::Collection other(kOtherCollection);
+    for (Akonadi::Collection *collection : {&inbox, &other}) {
+        collection->setContentMimeTypes({QString::fromLatin1(KCalendarCore::Todo::todoMimeType())});
+        collection->setRights(Akonadi::Collection::AllRights);
+    }
+    m_controller->installTestCollections({inbox, other});
+    knowRevision();
+    changeServer([](const KCalendarCore::Todo::Ptr &todo) {
+        todo->setSummary(QStringLiteral("beta"));
+    });
+
+    m_store->failNext(kConflictError);
+    m_controller->updateTaskFull(kTaskId, {{QStringLiteral("location"), QStringLiteral("Berlin")},
+                                           {QStringLiteral("collectionId"), kOtherCollection}});
+    QTRY_VERIFY(!m_controller->testTaskSyncing(kTaskId));
+
+    QCOMPARE(m_store->item(kTaskId).parentCollection().id(), kOtherCollection);
+    QCOMPARE(serverTodo()->summary(), QStringLiteral("beta"));
+}
+
+// Kurrent moves a weekly task on, another program moves the same series: rule and dates belong
+// together and are asked as one.
+void TaskControllerConflictTest::seriesDatesAreOneField()
+{
+    const QDateTime due(QDate(2030, 3, 4), QTime(9, 0));
+    Akonadi::Item item = m_store->item(kTaskId);
+    const KCalendarCore::Todo::Ptr series = item.payload<KCalendarCore::Todo::Ptr>();
+    series->setDtStart(due);
+    series->setDtDue(due, true);
+    series->recurrence()->setWeekly(1);
+    m_store->seedItem(item);
+    knowRevision();
+    changeServer([&](const KCalendarCore::Todo::Ptr &todo) {
+        todo->setDtStart(due.addDays(1));
+        todo->setDtDue(due.addDays(1), true);
+    });
+    QSignalSpy finished(m_store, &AbstractTaskStore::finished);
+    QSignalSpy merge(m_controller, &TaskController::mergeConflictAvailable);
+
+    m_store->failNext(kConflictError);
+    m_controller->setTaskCompleted(kTaskId, true);
+    QTRY_COMPARE(merge.size(), 1);
+    const QVariantList fields = merge.at(0).at(0).toList();
+    QCOMPARE(fields.size(), 1);
+    QCOMPARE(fields.at(0).toMap().value(QStringLiteral("key")).toString(), QStringLiteral("recurrence"));
+    QCOMPARE(serverTodo()->dtDue(), due.addDays(1));
+
+    m_controller->resolveMergeConflict({{QStringLiteral("recurrence"), QStringLiteral("user")}});
+    waitFinished(finished, 2);
+    QCOMPARE(serverTodo()->dtDue(), due.addDays(7));
+    QCOMPARE(serverTodo()->dtStart(), due.addDays(7));
+    QVERIFY(serverTodo()->recurs());
+    QCOMPARE(serverTodo()->recurrence()->recurrenceType(), ushort(KCalendarCore::Recurrence::rWeekly));
+    QVERIFY(!serverTodo()->isCompleted());
+}
+
+// Kurrent sets a reminder and a title, another program an alarm that plays a sound.
+void TaskControllerConflictTest::remindersOfBothSidesStay()
+{
+    knowRevision();
+    changeServer([](const KCalendarCore::Todo::Ptr &todo) {
+        const KCalendarCore::Alarm::Ptr alarm = todo->newAlarm();
+        alarm->setAudioAlarm(QStringLiteral("bell.ogg"));
+        alarm->setTime(QDateTime(QDate(2030, 3, 4), QTime(9, 0)));
+        alarm->setEnabled(false);
+    });
+    QSignalSpy merge(m_controller, &TaskController::mergeConflictAvailable);
+
+    m_store->failNext(kConflictError);
+    m_controller->updateTaskFull(kTaskId, {{QStringLiteral("summary"), QStringLiteral("gamma")},
+                                           {QStringLiteral("dueDate"), QDateTime(QDate(2030, 3, 4), QTime(9, 0))},
+                                           {QStringLiteral("reminderMinutes"), 15}});
+    QTRY_VERIFY(!m_controller->testTaskSyncing(kTaskId));
+
+    QCOMPARE(merge.size(), 0);
+    QCOMPARE(serverTodo()->alarms().size(), 2);
+    QCOMPARE(TaskCalendar::reminderMinutesFromTodo(serverTodo()), 15);
 }
 
 void TaskControllerConflictTest::provokeFieldClash(QSignalSpy &merge)
@@ -186,8 +384,10 @@ void TaskControllerConflictTest::resolveServerChoiceKeepsServerValue()
     QSignalSpy finished(m_store, &AbstractTaskStore::finished);
 
     m_controller->resolveMergeConflict({{QStringLiteral("priority"), QStringLiteral("server")}});
-    waitFinished(finished, 1);
+    QTest::qWait(100);
 
+    QCOMPARE(finished.size(), 0); // it is there already
+    QVERIFY(!m_controller->testTaskSyncing(kTaskId));
     QCOMPARE(serverPriority(), kServerPriority);
     QCOMPARE(m_controller->testTaskPriority(kTaskId), kServerPriority);
     QCOMPARE(m_controller->conflictItemId(), -1);

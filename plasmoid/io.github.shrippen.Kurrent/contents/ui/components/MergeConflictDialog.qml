@@ -4,7 +4,7 @@ import org.kde.kirigami as Kirigami
 import org.kde.plasma.extras as PlasmaExtras
 import org.kde.plasma.components as PC3
 import "../colors.js" as Colors
-import "../datetime.js" as DateTime
+import "../mergevalue.js" as MergeValue
 import ".."
 import "../Kante"
 import "../KantePlasma"
@@ -398,10 +398,7 @@ Item {
                         var val = valMode === "user" ? fld.userValue
                                 : valMode === "server" ? fld.serverValue
                                 : fld.baseValue
-                        if (val === undefined || val === null || val === "") return i18n("(empty)")
-                        // Dates in the locale's order; toString() would write them in English.
-                        if (val instanceof Date) return DateTime.formatDate(val) + " " + DateTime.formatTime(val)
-                        return val.toString()
+                        return MergeValue.text(fld.key, val)
                     }
                     wrapMode: Text.Wrap
                 }

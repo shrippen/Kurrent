@@ -51,6 +51,27 @@ Item {
             editor.clear()
         }
 
+        // What another program changed at the same time reads like in the editor, not as a number.
+        function test_valuesReadable_data() {
+            const due = new Date(2030, 2, 4, 9, 30)
+            const dates = DateTime.formatDate(due) + " " + DateTime.formatTime(due)
+            return [
+                { tag: "reminder", key: "reminder", value: 15, text: i18np("%1 minute before", "%1 minutes before", 15) },
+                { tag: "status", key: "status", value: 6, text: i18n("In process") },
+                { tag: "secrecy", key: "secrecy", value: 1, text: i18n("Private") },
+                { tag: "series", key: "recurrence", text: dates + " · " + i18n("Weekly"),
+                  value: { start: due, due: due, preset: "weekly", percent: 0 } },
+                { tag: "no series", key: "recurrence", text: dates + " · " + i18n("None") + " · 50 %",
+                  value: { start: undefined, due: due, preset: "none", percent: 50 } }
+            ]
+        }
+        function test_valuesReadable(data) {
+            dialog.openDialog([{ key: data.key, label: data.key, baseValue: data.value,
+                                 userValue: data.value, serverValue: data.value }])
+            tryVerify(() => scene.textsOf(dialog).includes(data.text), 2000,
+                      data.text + " in " + scene.textsOf(dialog).join(" | "))
+        }
+
         // A date goes through the locale, never through toString() ("Mon Mar 4 …").
         function test_dateFollowsLocale() {
             dialog.openDialog([{ key: "dueDate", label: "Due date", baseValue: undefined,

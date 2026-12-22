@@ -157,6 +157,15 @@ target_link_libraries(kurrent-calendar-test PRIVATE
 )
 add_test(NAME kurrent-calendar COMMAND kurrent-calendar-test)
 
+add_executable(kurrent-taskmerge-test
+    taskmerge_test.cpp
+    ${CMAKE_SOURCE_DIR}/plugin/taskmerge.cpp
+    ${CMAKE_SOURCE_DIR}/plugin/taskcalendar.cpp
+)
+target_include_directories(kurrent-taskmerge-test PRIVATE ${CMAKE_SOURCE_DIR}/plugin)
+target_link_libraries(kurrent-taskmerge-test PRIVATE Qt6::Core Qt6::Test KF6::CalendarCore KF6::I18n)
+add_test(NAME kurrent-taskmerge COMMAND kurrent-taskmerge-test)
+
 add_executable(kurrent-tui-screens-test
     tui_screens_test.cpp
     ${CMAKE_SOURCE_DIR}/tui/screens.cpp
@@ -237,6 +246,7 @@ set(KURRENT_CONTROLLER_TEST_SOURCES
     ${CMAKE_SOURCE_DIR}/plugin/taskreminders.cpp
     ${CMAKE_SOURCE_DIR}/plugin/digest.cpp
     ${CMAKE_SOURCE_DIR}/plugin/taskundo.cpp
+    ${CMAKE_SOURCE_DIR}/plugin/taskmerge.cpp
     ${CMAKE_SOURCE_DIR}/plugin/taskwriter.cpp
     ${CMAKE_SOURCE_DIR}/plugin/settingsbridge.cpp
     ${CMAKE_SOURCE_DIR}/plugin/sharedtasks.cpp
@@ -508,6 +518,7 @@ if(KURRENT_BUILD_BENCH)
         ${CMAKE_SOURCE_DIR}/plugin/taskreminders.cpp
         ${CMAKE_SOURCE_DIR}/plugin/digest.cpp
         ${CMAKE_SOURCE_DIR}/plugin/taskundo.cpp
+        ${CMAKE_SOURCE_DIR}/plugin/taskmerge.cpp
         ${CMAKE_SOURCE_DIR}/plugin/taskwriter.cpp
         ${CMAKE_SOURCE_DIR}/plugin/settingsbridge.cpp
         ${CMAKE_SOURCE_DIR}/plugin/sharedtasks.cpp
@@ -551,6 +562,7 @@ set(_kurrent_test_targets
     kurrent-sharedsettings-test
     kurrent-models-test
     kurrent-calendar-test
+    kurrent-taskmerge-test
     kurrent-taskstore-test
     kurrent-sharedtasks-test
     kurrent-taskcontroller-store-test
