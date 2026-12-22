@@ -2095,10 +2095,10 @@ QVariantList TaskController::writableProjects() const
     return out;
 }
 
-QVariantMap TaskController::newTaskTarget() const
+QVariantMap TaskController::newTaskTarget(qint64 selected) const
 {
     // The rule's inputs: a usable selection, the first sidebar project, a usable default.
-    const qint64 selected = m_collectionModel.writableForId(m_selectedCollectionId) ? m_selectedCollectionId : -1;
+    const qint64 usable = m_collectionModel.writableForId(selected) ? selected : -1;
 
     QList<TaskLogic::ProjectCandidate> candidates;
     QSet<qint64> hidden;
@@ -2119,7 +2119,7 @@ QVariantMap TaskController::newTaskTarget() const
     const bool defaultUsable = defaultRow >= 0 && m_collectionModel.enabledAt(defaultRow)
             && m_collectionModel.writableForId(defaultId);
     const TaskLogic::NewTaskTarget target = TaskLogic::resolveNewTaskTarget(
-            selected, liveSetting(Key::NewTaskProjectMode).toString(), defaultId,
+            usable, liveSetting(Key::NewTaskProjectMode).toString(), defaultId,
             defaultUsable ? TaskLogic::DefaultCollection::Exists : TaskLogic::DefaultCollection::Missing,
             TaskLogic::firstSidebarProjectId(candidates, hidden));
 

@@ -19,6 +19,8 @@ Item {
     property string hiddenProjects: ""
     /** Target of a text without @project; -1 follows the new-task rule. */
     property var collectionId: -1
+    /** False where the sidebar is not shown: a project chosen there does not count. */
+    property bool followsSidebar: true
     property var day: null
     property int startMinute: -1
     property int endMinute: -1
@@ -27,7 +29,7 @@ Item {
     readonly property alias fieldFocus: field.fieldFocus
     /** True while the project choice is open (the field has no focus then). */
     readonly property bool asking: projectAskPopup.visible
-    signal created(string text)
+    signal created(string text, var collectionId)
     signal escaped()
     /** See QuickAddField.takesEscape. */
     property bool takesEscape: false
@@ -66,7 +68,7 @@ Item {
         } else {
             controller.createTask(text, collectionId)
         }
-        root.created(text)
+        root.created(text, collectionId)
     }
 
     function submit() {
@@ -86,7 +88,7 @@ Item {
             return
         }
         // Selected project, the "new task project" setting, or the only one (controller).
-        var target = controller.newTaskTarget()
+        var target = controller.newTaskTarget(followsSidebar ? controller.selectedCollectionId : -1)
         if (!target.ask) {
             field.text = ""
             create(text, target.collectionId)

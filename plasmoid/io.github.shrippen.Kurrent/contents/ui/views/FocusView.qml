@@ -31,6 +31,10 @@ Item {
     property var openSections: ({ now: true, soon: true, someday: false })
     // Row or header with the keyboard: "task:7", "head:soon" or "".
     property string focusKey: ""
+    // Task the user just completed or deleted: when its row goes, the keyboard moves on to the
+    // next one. When a row goes by itself (another device), it moves to the section's header,
+    // or the next key would hit a task nobody chose.
+    property var leaving: -1
     // What the classic list's shortcuts act on.
     readonly property var selectedItemId: focusKey.startsWith("task:") ? Number(focusKey.slice(5)) : -1
     readonly property alias addLine: quickAdd
@@ -103,10 +107,13 @@ Item {
         if (!key) {
             return
         }
-        // A completed task is gone: the row now at its place takes over.
         let next = indexOfKey(rows, key)
         if (next < 0) {
             next = Math.max(0, Math.min(at, rows.length - 1))
+            while (key !== "task:" + leaving && next > 0 && rows[next].kind !== "head") {
+                next--
+            }
+            leaving = -1
         }
         focusRow(next)
     }
@@ -138,7 +145,11 @@ Item {
     }
 
     // A task without a date goes to Someday: open it, or nothing seems to happen.
-    function showNew(text) {
+    // So does one that goes to another project than the chosen chip.
+    function showNew(text, target) {
+        if (collectionId > 0 && target !== collectionId) {
+            collectionId = -1
+        }
         const parsed = controller.parseQuickAdd(text, Qt.locale().name, quickAdd.writableProjects)
         if (!openSections.someday && !(parsed && parsed.hasDue)) {
             toggleSection("someday")
@@ -227,10 +238,11 @@ Item {
                 popupHost: view
                 hiddenProjects: view.hiddenProjects
                 collectionId: view.collectionId
+                followsSidebar: false
                 placeholderText: i18n("Add a task…  tomorrow 18:00 !high #tag @project")
                 // Esc empties the line; an empty line leaves it to the panel popup.
                 takesEscape: text.length > 0
-                onCreated: text => view.showNew(text)
+                onCreated: (text, target) => view.showNew(text, target)
                 onEscaped: Qt.callLater(() => quickAdd.text = "")
             }
             KanteToolButton {
@@ -350,7 +362,8 @@ Item {
                         task: slot.modelData.task
                         interactionsSuspended: view.interactionsSuspended
                         onOpenRequested: function(task) { view.openTask(task) }
-                        onActiveFocusChanged: view.trackFocus(slot.modelData.key, activeFocus)
+                        onLeaving: view.leaving = task.itemId
+                        onHoldsFocusChanged: view.trackFocus(slot.modelData.key, holdsFocus)
                     }
                 }
             }

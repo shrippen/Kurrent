@@ -8,7 +8,7 @@ exclude	po/new_strings.py
 exclude	po/strings_*.py
 install-linux.sh	-	lines=1111
 krunner/kurrentrunner.cpp	KurrentRunner::match	ccn=19
-plasmoid/io.github.shrippen.Kurrent/contents/ui/FullView.qml	-	lines=2079
+plasmoid/io.github.shrippen.Kurrent/contents/ui/FullView.qml	-	lines=2086
 plasmoid/io.github.shrippen.Kurrent/contents/ui/FullView.qml	openNewTaskEditor	ccn=20
 plasmoid/io.github.shrippen.Kurrent/contents/ui/ScreenshotRunner.qml	buildQueue	nesting=5
 plasmoid/io.github.shrippen.Kurrent/contents/ui/ScreenshotRunner.qml	step	ccn=39 length=130
@@ -60,7 +60,7 @@ plugin/tasklogic.cpp	TaskLogic::matchesView	ccn=19
 plugin/tasklogic.cpp	TaskLogic::rescheduleDue	ccn=21
 plugin/tasklogic.cpp	TaskLogic::sortFlatForListGroup	ccn=27 length=94
 po/generate_po.py	main	ccn=18
-tests/taskcontroller_store_test.cpp	-	lines=1368
+tests/taskcontroller_store_test.cpp	-	lines=1370
 tests/taskcontroller_store_test.cpp	TaskControllerStoreTest::seriesBlockAtOtherTimeDetaches	length=83
 tests/tasklogic_test.cpp	-	lines=1956
 tests/tasklogic_test.cpp	TaskLogicTest::planMatrixGridOverdueConsolidationAndHorizon	length=84

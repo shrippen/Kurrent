@@ -424,9 +424,9 @@ public:
     Q_INVOKABLE QStringList sidebarLocations() const;
     /** Projects a new task can go to: enabled, writable, not hidden; {collectionId, name}. */
     Q_INVOKABLE QVariantList writableProjects() const;
-    /** Project for a new task without a Quick Add project: the selected one, else the
+    /** Project for a new task without a Quick Add project: `selected` (-1 = none), else the
      *  newTaskProjectMode rule, else the only writable one. {collectionId, ask, choices}. */
-    Q_INVOKABLE QVariantMap newTaskTarget() const;
+    Q_INVOKABLE QVariantMap newTaskTarget(qint64 selected) const;
     /** Project picker rows; scope "sidebar" (writable, not hidden, with tasks) or "all"
      *  (every writable one) or "enabled" (read-only too, not hidden). The current one stays. */
     Q_INVOKABLE QVariantList projectChoices(qint64 currentId, const QString &scope) const;

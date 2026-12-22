@@ -1321,19 +1321,21 @@ void TaskControllerStoreTest::newTaskTargetAndProjectLists()
     };
 
     // Two writable projects, "ask": the user chooses.
-    QVariantMap target = m_controller->newTaskTarget();
+    QVariantMap target = m_controller->newTaskTarget(-1);
     QVERIFY(target.value(QStringLiteral("ask")).toBool());
     QCOMPARE(ids(target.value(QStringLiteral("choices")).toList()), (QList<qint64>{10, 20}));
 
     // A selected project wins.
     m_controller->setSelectedCollectionId(20);
-    QCOMPARE(m_controller->newTaskTarget().value(QStringLiteral("collectionId")).toLongLong(), qint64(20));
+    QCOMPARE(m_controller->newTaskTarget(20).value(QStringLiteral("collectionId")).toLongLong(), qint64(20));
+    // The Focus layout has no sidebar: what is selected there does not count.
+    QVERIFY(m_controller->newTaskTarget(-1).value(QStringLiteral("ask")).toBool());
     m_controller->setSelectedCollectionId(-1);
 
     // Fixed default project.
     settings->store(QStringLiteral("newTaskProjectMode"), QStringLiteral("fixed"));
     settings->store(QStringLiteral("newTaskDefaultCollectionId"), QStringLiteral("20"));
-    target = m_controller->newTaskTarget();
+    target = m_controller->newTaskTarget(-1);
     QVERIFY(!target.value(QStringLiteral("ask")).toBool());
     QCOMPARE(target.value(QStringLiteral("collectionId")).toLongLong(), qint64(20));
 
@@ -1341,7 +1343,7 @@ void TaskControllerStoreTest::newTaskTargetAndProjectLists()
     settings->store(QStringLiteral("newTaskProjectMode"), QStringLiteral("ask"));
     settings->store(QStringLiteral("hiddenProjects"), QStringLiteral("10"));
     QCOMPARE(ids(m_controller->writableProjects()), QList<qint64>{20});
-    target = m_controller->newTaskTarget();
+    target = m_controller->newTaskTarget(-1);
     QVERIFY(!target.value(QStringLiteral("ask")).toBool());
     QCOMPARE(target.value(QStringLiteral("collectionId")).toLongLong(), qint64(20));
     QCOMPARE(ids(m_controller->projectChoices(-1, QStringLiteral("all"))), (QList<qint64>{10, 20}));

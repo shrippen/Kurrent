@@ -17,6 +17,9 @@ Item {
     readonly property bool agendaShown: !!controller && controller.mainPaneMode === Design.viewModeCalendar
             && !(taskList && taskList.visible)
 
+    /** The user completes or deletes this task: its row is about to go. */
+    signal leaving(var itemId)
+
     // A card keeps the focus while its view is hidden: it is no target then.
     readonly property Item card: {
         const focused = CardAccess.cardOf(Window.activeFocusItem)
@@ -32,7 +35,9 @@ Item {
         return taskList && taskList.visible ? taskList.selectedItemId : -1
     }
 
+    // No repeats: a held key would go on to the row that moves up.
     Shortcut {
+        autoRepeat: false
         sequence: "E"
         enabled: root.targetId >= 0
         onActivated: {
@@ -44,18 +49,29 @@ Item {
         }
     }
     Shortcut {
+        autoRepeat: false
         sequence: "X"
         enabled: root.targetId >= 0
-        onActivated: root.controller.setTaskCompleted(root.targetId, true)
+        onActivated: {
+            const itemId = root.targetId
+            root.leaving(itemId)
+            root.controller.setTaskCompleted(itemId, true)
+        }
     }
     Shortcut {
+        autoRepeat: false
         sequence: "T"
         enabled: root.targetId >= 0 && !root.agendaShown
         onActivated: root.controller.rescheduleTask(root.targetId, "tomorrow")
     }
     Shortcut {
+        autoRepeat: false
         sequence: StandardKey.Delete
         enabled: root.targetId >= 0
-        onActivated: root.taskList.requestDelete(root.targetId)
+        onActivated: {
+            const itemId = root.targetId
+            root.leaving(itemId)
+            root.taskList.requestDelete(itemId)
+        }
     }
 }

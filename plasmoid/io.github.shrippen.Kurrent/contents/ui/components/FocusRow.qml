@@ -5,6 +5,7 @@ import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
 import "../cardaccess.js" as CardAccess
 import "../datetime.js" as DateTime
+import "../focus.js" as Focus
 import ".."
 import "../Kante"
 
@@ -19,6 +20,11 @@ Item {
     property bool interactionsSuspended: false
 
     signal openRequested(var task)
+    /** The user ticks the task off here, so its row is about to go. */
+    signal leaving()
+
+    // The keyboard is on the row or on a button in it.
+    readonly property bool holdsFocus: Focus.inside(Window.activeFocusItem, row)
 
     readonly property bool awaitingAkonadi: task.syncing === true || task.pendingDelete === true
     readonly property string dueLabel: !DateTime.isValidDate(task.dueDate) ? ""
@@ -108,6 +114,7 @@ Item {
                     checked = false
                     return
                 }
+                row.leaving()
                 row.controller.setTaskCompleted(row.task.itemId, checked)
             }
         }
@@ -119,7 +126,7 @@ Item {
 
             TapHandler {
                 acceptedButtons: Qt.LeftButton
-                onTapped: row.activate(tapCount, pointingDevice.modifiers)
+                onTapped: row.activate(tapCount, point.modifiers)
             }
             TapHandler {
                 acceptedButtons: Qt.RightButton
