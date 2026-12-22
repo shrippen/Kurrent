@@ -217,6 +217,24 @@ Item {
             compare(item.selectedItemId, -1)
         }
 
+        // Delete was called off, or the keyboard went elsewhere: the task is not leaving.
+        function test_leavingIsForgotten() {
+            Plasmoid.configuration = { confirmDelete: true }
+            const item = view()
+            part(item, "task:1").forceActiveFocus(Qt.TabFocusReason)
+            item.leaving = 1
+            item.requestDelete(1)
+            const dialog = part(item, "confirmDelete")
+            tryVerify(() => dialog.opened)
+            dialog.reject()
+            compare(item.leaving, -1)
+            Plasmoid.configuration = {}
+
+            item.leaving = 1
+            part(item, "task:2").forceActiveFocus(Qt.TabFocusReason)
+            compare(item.leaving, -1)
+        }
+
         function test_checkCompletes() {
             const item = view()
             mouseClick(part(part(item, "task:2"), "check"))

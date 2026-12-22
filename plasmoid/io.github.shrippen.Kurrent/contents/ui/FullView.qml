@@ -2040,6 +2040,11 @@ Item {
         hiddenProjects: Plasmoid.configuration.hiddenProjects || ""
         collectionId: focusLoader.item ? focusLoader.item.collectionId : -1
         followsSidebar: !fullRoot.focusActive
+        onCreated: (text, target) => {
+            if (focusLoader.item) {
+                focusLoader.item.showNew(text, target)
+            }
+        }
     }
 
     TaskEditorSheet {
