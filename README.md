@@ -42,7 +42,7 @@ sudo dnf install cmake extra-cmake-modules gcc-c++ gettext \
     plasma-workspace
 ```
 
-Without the KRunner package the build leaves out the KRunner entries. `install-linux.sh` installs what the widget needs; on Fedora install `kf6-krunner-devel` yourself.
+Without the KRunner package the build leaves out the KRunner entries. To build on Fedora, install the packages above yourself first: `install-linux.sh --from-source` does not install the right ones there.
 
 ## Set up your accounts
 
