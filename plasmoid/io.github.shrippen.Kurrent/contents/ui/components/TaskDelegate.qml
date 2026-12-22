@@ -5,6 +5,7 @@ import org.kde.kirigami 2.20 as Kirigami
 import org.kde.plasma.plasmoid 2.0
 import "../cardaccess.js" as CardAccess
 import "../datetime.js" as DateTime
+import "../focus.js" as Focus
 import "../taskmeta.js" as TaskMeta
 import ".."
 import "../Kante"
@@ -156,8 +157,14 @@ Item {
         reveal = treeHidden ? 0 : 1
     }
     onTreeHiddenChanged: applyTreeHidden()
-    // A recycled row must not keep the focus for another task.
-    ListView.onPooled: focus = false
+    // A recycled row must not keep the focus for another task, nor must a button in it.
+    ListView.onPooled: {
+        const focused = Window.activeFocusItem
+        if (focused && Focus.inside(focused, root)) { // its task is gone by now
+            focused.focus = false
+        }
+        focus = false
+    }
     // Instant reveal when the ListView recycles this delegate onto another row.
     ListView.onReused: {
         collapseAnimMs = 0
