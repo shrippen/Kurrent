@@ -143,7 +143,10 @@ Rectangle {
     }
     TapHandler {
         enabled: !card.interactionsSuspended
-        onTapped: card.activate(tapCount)
+        onTapped: {
+            focusFrame.click()
+            card.activate(tapCount)
+        }
     }
 
     // Spoken with the block's time and the due day, which the week column only shows around it.
@@ -159,7 +162,7 @@ Rectangle {
     Accessible.onPressAction: activate(1)
     Keys.onReturnPressed: function(event) { CardAccess.enter(card, event) }
     Keys.onEnterPressed: function(event) { CardAccess.enter(card, event) }
-    CardFocusFrame {}
+    CardFocusFrame { id: focusFrame }
 
     AgendaTaskDrag {
         task: card.task

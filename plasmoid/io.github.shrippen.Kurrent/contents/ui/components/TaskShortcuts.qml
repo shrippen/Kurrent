@@ -1,8 +1,7 @@
 import QtQuick
 import "../cardaccess.js" as CardAccess
 
-// E, X, T and Delete. They act on the task the keyboard is on (the card with the focus frame),
-// else on the list row clicked last. In the other views that row is not on screen, so without a
+// E, X, T and Delete. They act on the task that has the focus (by Tab or by a click), else on the list row clicked last. In the other views that row is not on screen, so without a
 // focused card they do nothing there.
 Item {
     id: root
