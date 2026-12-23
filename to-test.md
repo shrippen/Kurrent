@@ -75,7 +75,7 @@ Voraussetzung: Ansichtsmodus Kanban, Spaltenquelle in KCM Views oder Tasks.
 - [ ] Karten **nur in passender Spalte** (keine leeren Platzhalter-Höhen in falscher Spalte).
 - [ ] **Drag** Karte in andere Spalte → Feld wird geschrieben (Status, Due, Collection, Label, … je nach Spaltenquelle).
 - [x] **Undo** nach Kanban-Drag (ein Schritt).
-- [ ] Sortierung innerhalb Spalte: `X-APPLE-SORT-ORDER` / `KURRENT/COLUMN-ORDER` (Round-Trip in anderem Client optional prüfen).
+- [ ] Sortierung innerhalb Spalte: bleibt nach Neustart erhalten (`kanbanManualOrder`, lokal).
 - [ ] Schreibmodus **custom**: Drag ändert nur `KURRENT/COLUMN`.
 - [ ] Schreibmodus **both**: Standardfeld + `KURRENT/COLUMN`.
 - [x] Horizontal scrollen bei vielen Spalten.

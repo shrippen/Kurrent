@@ -23,7 +23,7 @@ berechnete Spalte), andere Clients ignorieren es.
 |---|---|---|
 | Nextcloud Tasks | nur Standard-VTODO, keine Board-Spalten | `KURRENT/COLUMN` statt `CATEGORIES` zu überladen |
 | Nextcloud Deck | eigenes Modell, Stapel nicht im VTODO | kein Deck-Abgleich |
-| Tasks.org | `X-APPLE-SORT-ORDER`, reicht `X-*` durch | Apple-Feld für die Reihenfolge |
+| Tasks.org | `X-APPLE-SORT-ORDER`, reicht `X-*` durch | Reihenfolge bleibt lokal (`kanbanManualOrder` in `kurrentrc`), das Apple-Feld schreibt Kurrent nicht |
 | elementary, ownCloud Tasks | `X-APPLE-SORT-ORDER` | ebenso |
 | Planix | Spalte in eigener Datenbank | Spalten wandern nicht, berechnete bleiben Standard |
 | Apple Reminders | proprietär | nicht auf eigene Felder verlassen |
