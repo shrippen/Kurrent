@@ -39,8 +39,8 @@ matters is one the user loses data to or sees:
   `Design.qml`; new strings run `python3 po/generate_po.py`.
 - `RULES.md` code rules: braces always, early return, enums not bools,
   private by default (widening needs the owner's approval).
-- `ReviewClaude.md` lists known findings in Swimlanes and Projektplan
-  (15.09.2026); one of those is **Bestand** unless the PR touches it.
+- A finding already listed in the issues on Gitea is **Bestand** unless
+  the PR touches it.
 
 ## What the owner confirms here
 

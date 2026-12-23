@@ -75,7 +75,7 @@ Voraussetzung: Ansichtsmodus Kanban, Spaltenquelle in KCM Views oder Tasks.
 - [ ] Karten **nur in passender Spalte** (keine leeren Platzhalter-Höhen in falscher Spalte).
 - [ ] **Drag** Karte in andere Spalte → Feld wird geschrieben (Status, Due, Collection, Label, … je nach Spaltenquelle).
 - [x] **Undo** nach Kanban-Drag (ein Schritt).
-- [ ] Sortierung innerhalb Spalte: `X-APPLE-SORT-ORDER` / `KURRENT/COLUMN-ORDER` (Round-Trip in anderem Client optional prüfen).
+- [ ] Sortierung innerhalb Spalte: bleibt nach Neustart erhalten (`kanbanManualOrder`, lokal).
 - [ ] Schreibmodus **custom**: Drag ändert nur `KURRENT/COLUMN`.
 - [ ] Schreibmodus **both**: Standardfeld + `KURRENT/COLUMN`.
 - [x] Horizontal scrollen bei vielen Spalten.
@@ -239,7 +239,7 @@ Neue/erweiterte Unit-Tests u. a.: Kanban-Spalten-Mapping, Smart-View-JSON, Swiml
 - [ ] ~~GitHub Release / Tag v1.0.0~~ — nur auf explizite Freigabe.
 - [ ] Smart View **Materialisierung** als Label auf VTODO — nicht implementiert.
 - [ ] Bulk-**Undo** für Sammelaktionen — bewusst nicht (Design.md).
-- [ ] Deck/Planix-Spalten-Sync — dokumentierte Interop-Grenzen (ROADMAP).
+- [ ] Deck/Planix-Spalten-Sync — dokumentierte Interop-Grenzen (ENTSCHEIDUNGEN.md).
 
 ---
 

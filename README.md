@@ -147,7 +147,7 @@ And:
 
 ## Roadmap
 
-See [ROADMAP.md](ROADMAP.md) for the remaining path to 1.0 (AUR + COPR, then OBS / Debian if cheap, and the rest of the 0.3/0.4 catalog).
+Toward 1.0: distribution packages (AUR + COPR, then OBS / Debian if cheap) and the remaining gaps. Open work is tracked as issues on Gitea; lasting decisions: [ENTSCHEIDUNGEN.md](ENTSCHEIDUNGEN.md) (German).
 
 ## Configuration
 

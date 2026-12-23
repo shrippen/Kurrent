@@ -151,7 +151,7 @@ Beide teilen sich `components/MatrixGrid.qml`: **ein** `GridLayout` in einer `Fl
 ### Custom Properties (Kanban)
 
 - Bereits **`KURRENT/LIST`** (Tagesabschnitt) via `Todo::setCustomProperty("KURRENT", "LIST", …)`.
-- Geplant **`KURRENT/COLUMN`**, optional **`KURRENT/COLUMN-ORDER`**; Interop: **`X-APPLE-SORT-ORDER`** (Tasks.org, Nextcloud Tasks) bevorzugt für Sortierung innerhalb Spalte. Fremde `X-*` nie löschen. Siehe `ROADMAP.md` Recherche-Tabelle.
+- Optional **`KURRENT/COLUMN`**, die Reihenfolge innerhalb der Spalte bleibt lokal (`kanbanManualOrder`), weder `KURRENT/COLUMN-ORDER` noch `X-APPLE-SORT-ORDER` (Tasks.org) wird geschrieben. Fremde `X-*` nie löschen. Siehe `ENTSCHEIDUNGEN.md`.
 
 ## Abstände
 

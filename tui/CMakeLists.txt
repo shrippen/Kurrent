@@ -1,4 +1,4 @@
-# kurrent-tui: Kurrent in a terminal, on kurrentcore (ROADMAP "Terminal client").
+# kurrent-tui: Kurrent in a terminal, on kurrentcore.
 add_executable(kurrent-tui
     main.cpp
     terminal.h
