@@ -278,7 +278,7 @@ warn_immutable_distro() {
             warn "     Then: curl … | bash -s -- --no-deps --from-source"
             warn "  B) Run the normal installer inside Toolbx/Distrobox (mutable container)."
             warn "     Kurrent still installs to ~/.local on your user account."
-            warn "  C) Wait for COPR packages (see ROADMAP.md)."
+            warn "  C) Wait for COPR packages (not available yet)."
             ;;
         transactional)
             warn "openSUSE transactional / MicroOS — suggested approaches:"

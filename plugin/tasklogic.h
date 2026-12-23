@@ -605,7 +605,7 @@ QVariantMap buildPlanMatrixGrid(const QList<TaskEntry> &tasks,
                                 const QDate &today);
 
 
-// Main-pane layouts (ROADMAP "Layouts"): values of the `layout` key.
+// Main-pane layouts: values of the `layout` key.
 namespace LayoutId
 {
 inline const QString Classic = QStringLiteral("classic");

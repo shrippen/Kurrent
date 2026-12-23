@@ -239,7 +239,7 @@ Neue/erweiterte Unit-Tests u. a.: Kanban-Spalten-Mapping, Smart-View-JSON, Swiml
 - [ ] ~~GitHub Release / Tag v1.0.0~~ — nur auf explizite Freigabe.
 - [ ] Smart View **Materialisierung** als Label auf VTODO — nicht implementiert.
 - [ ] Bulk-**Undo** für Sammelaktionen — bewusst nicht (Design.md).
-- [ ] Deck/Planix-Spalten-Sync — dokumentierte Interop-Grenzen (ROADMAP).
+- [ ] Deck/Planix-Spalten-Sync — dokumentierte Interop-Grenzen (ENTSCHEIDUNGEN.md).
 
 ---
 
