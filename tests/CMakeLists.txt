@@ -584,6 +584,10 @@ add_test(NAME kurrent-check-targets
     COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/check_targets_test.sh"
 )
 
+add_test(NAME kurrent-fedora-deps
+    COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/fedora_deps_test.sh"
+)
+
 add_test(NAME kurrent-id-move
     COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/id_move_test.sh"
 )

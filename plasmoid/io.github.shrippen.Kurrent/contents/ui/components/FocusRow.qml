@@ -86,7 +86,7 @@ Item {
         width: row.width - Design.taskRowPad * 2
         spacing: Design.taskRowPad
 
-        QQC2.CheckBox {
+        ModifierCheckBox {
             id: check
             objectName: "check"
             checked: row.task.completed === true
@@ -94,23 +94,8 @@ Item {
             Accessible.name: i18n("Mark as done")
             KanteCheckSkin { control: check }
 
-            // Modifiers of the click or key that toggles ("tick off only with Shift or Ctrl").
-            property int modifiers: Qt.NoModifier
-            PointHandler {
-                onActiveChanged: {
-                    if (active) {
-                        check.modifiers = point.modifiers
-                    }
-                }
-            }
-            Keys.onPressed: function(event) {
-                check.modifiers = event.modifiers
-                event.accepted = false
-            }
-
             onToggled: {
-                const held = modifiers & (Qt.ShiftModifier | Qt.ControlModifier)
-                if (Plasmoid.configuration.completeNeedsModifier === true && !held) {
+                if (Plasmoid.configuration.completeNeedsModifier === true && !modifierHeld) {
                     checked = false
                     return
                 }
