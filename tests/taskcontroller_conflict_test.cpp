@@ -50,6 +50,8 @@ private Q_SLOTS:
     void queuedEditSurvivesFailedRefetch();
     void editAfterFailedRefetchKeepsBoth();
     void openQuestionSurvivesNextConflict();
+    void twoDateQuestionsAnswerApart();
+    void laterAlarmSurvivesAnswer();
     void reloadAppliesFreshItem();
     void reloadClearsConflict();
     void revisionZeroRefetchesBeforeSubmit();
@@ -523,6 +525,62 @@ void TaskControllerConflictTest::openQuestionSurvivesNextConflict()
                                         {QStringLiteral("location"), QStringLiteral("user")}});
     QTRY_COMPARE(serverTodo()->summary(), QStringLiteral("gamma"));
     QCOMPARE(serverTodo()->location(), QStringLiteral("Berlin"));
+}
+
+// Two questions about dates: "Mine" for the start is the start the dialog shows, not the one the older
+// question about the due date came with.
+void TaskControllerConflictTest::twoDateQuestionsAnswerApart()
+{
+    const auto march = [](int day) { return QDateTime(QDate(2030, 3, day), QTime(9, 0)); };
+    knowRevision();
+    const auto setDates = [march](int start, int due) {
+        return [march, start, due](const KCalendarCore::Todo::Ptr &todo) {
+            todo->setDtStart(march(start));
+            todo->setDtDue(march(due));
+        };
+    };
+    changeServer(setDates(1, 4));
+    m_controller->testApplyExternalItem(m_store->item(kTaskId));
+    QSignalSpy merge(m_controller, &TaskController::mergeConflictAvailable);
+
+    changeServer(setDates(1, 6));
+    m_store->failNext(kConflictError);
+    m_controller->updateTaskFull(kTaskId, {{QStringLiteral("dueDate"), march(2)}});
+    QTRY_COMPARE(merge.size(), 1);
+    changeServer(setDates(3, 6));
+    m_store->failNext(kConflictError);
+    m_controller->updateTaskFull(kTaskId, {{QStringLiteral("startDate"), march(5)}});
+    QTRY_COMPARE(merge.size(), 2);
+    QCOMPARE(m_controller->mergeFields().size(), 2);
+
+    m_controller->resolveMergeConflict({{QStringLiteral("startDate"), QStringLiteral("user")},
+                                        {QStringLiteral("dueDate"), QStringLiteral("server")}});
+    QTRY_COMPARE(serverTodo()->dtStart().date(), march(5).date());
+    QCOMPARE(serverTodo()->dtDue().date(), march(6).date());
+}
+
+// An alarm another program adds while the dialog is open is not part of the question.
+void TaskControllerConflictTest::laterAlarmSurvivesAnswer()
+{
+    knowRevision();
+    changeServer([](const KCalendarCore::Todo::Ptr &todo) {
+        TaskCalendar::setReminderMinutes(todo, 30);
+    });
+    QSignalSpy merge(m_controller, &TaskController::mergeConflictAvailable);
+    m_store->failNext(kConflictError);
+    m_controller->updateTaskFull(kTaskId, {{QStringLiteral("reminderMinutes"), 60}});
+    QTRY_COMPARE(merge.size(), 1);
+
+    changeServer([](const KCalendarCore::Todo::Ptr &todo) {
+        const KCalendarCore::Alarm::Ptr sound = todo->newAlarm();
+        sound->setAudioAlarm(QStringLiteral("bell.ogg"));
+        sound->setEndOffset(KCalendarCore::Duration(-300, KCalendarCore::Duration::Seconds));
+        sound->setEnabled(true);
+    });
+    m_controller->testApplyExternalItem(m_store->item(kTaskId));
+    m_controller->resolveMergeConflict({{QStringLiteral("reminder"), QStringLiteral("user")}});
+    QTRY_COMPARE(TaskCalendar::reminderMinutesFromTodo(serverTodo()), 60);
+    QCOMPARE(serverTodo()->alarms().size(), 2);
 }
 
 void TaskControllerConflictTest::reloadAppliesFreshItem()

@@ -400,7 +400,7 @@ void TaskWriter::askAbout(qint64 itemId, const TaskMerge::Result &merge)
             || !TaskMerge::same(key, merge.merged, m_pendingMergeShown)) {
             continue;
         }
-        TaskMerge::take(key, merge.mine, m_pendingMergeUserTodo);
+        TaskMerge::copy(key, merge.mine, m_pendingMergeUserTodo);
         fields.append(open);
     }
 
@@ -440,6 +440,7 @@ void TaskWriter::resolveMergeConflict(const QVariantMap &resolution)
 {
     const qint64 itemId = m_pendingMergeItemId;
     const KCalendarCore::Todo::Ptr userTodo = m_pendingMergeUserTodo;
+    const KCalendarCore::Todo::Ptr shown = m_pendingMergeShown;
     QStringList mine;
     for (const QVariant &field : std::as_const(m_pendingMergeFields)) {
         const QString key = field.toMap().value(kKeyField).toString();
@@ -463,11 +464,16 @@ void TaskWriter::resolveMergeConflict(const QVariantMap &resolution)
         it->revertTodo = cloneTodo(it->todo);
         it->revertCollectionId = it->item.parentCollection().id();
     }
-    const KCalendarCore::Todo::Ptr merged = cloneTodo(it->todo);
-    for (const QString &key : std::as_const(mine)) {
-        TaskMerge::take(key, merged, userTodo);
+    // The answer refers to the task as it was shown; what changed since is kept.
+    const KCalendarCore::Todo::Ptr answer = cloneTodo(shown);
+    TaskMerge::take(mine, answer, userTodo);
+    const TaskMerge::Result merge = TaskMerge::merge(shown, answer, it->todo);
+    QStringList changedSince;
+    for (const QVariant &clash : merge.clashes) {
+        changedSince.append(clash.toMap().value(kKeyField).toString());
     }
-    persist(it->item, merged, -1);
+    TaskMerge::take(changedSince, merge.merged, merge.mine);
+    persist(it->item, merge.merged, -1);
 }
 
 void TaskWriter::simulateMergeConflict()

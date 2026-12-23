@@ -223,50 +223,49 @@ void takeAlarms(const Todo::Ptr &to, const Todo::Ptr &from)
     }
 }
 
-// Alarms are a set: what the user removed goes, what the user added comes to the server's.
-bool mergeAlarms(const Todo::Ptr &to, const Todo::Ptr &base, const Todo::Ptr &user)
+// The reminder the user set goes in front, for Kurrent shows the first alarm.
+void insertAlarm(const Todo::Ptr &to, const Todo::Ptr &from, const Alarm::Ptr &alarm)
+{
+    const Alarm::List others = to->alarms();
+    if (alarm == shownAlarm(from)) {
+        to->clearAlarms();
+    }
+    addAlarmOf(to, from, alarm);
+    if (alarm == shownAlarm(from)) {
+        for (const Alarm::Ptr &other : others) {
+            to->addAlarm(other);
+        }
+    }
+}
+
+// Shown::Replace: the reminder the server shows gives way to the user's, whatever its form. The other alarms
+// are a set: what the user removed goes, what the user added comes to the server's.
+enum class Shown { Keep, Replace };
+
+bool mergeAlarms(const Todo::Ptr &to, const Todo::Ptr &base, const Todo::Ptr &user, Shown shown)
 {
     bool changed = false;
-    const Alarm::List before = base->alarms();
-    for (const Alarm::Ptr &old : before) {
-        if (hasAlarm(user, old)) {
-            continue;
-        }
-        const Alarm::List current = to->alarms();
-        for (const Alarm::Ptr &alarm : current) {
-            if (sameAlarm(alarm, old)) {
-                to->removeAlarm(alarm);
-                changed = true;
-            }
+    const Alarm::Ptr replaced = shownAlarm(to);
+    if (shown == Shown::Replace && replaced && !hasAlarm(user, replaced)) {
+        to->removeAlarm(replaced);
+        changed = true;
+    }
+
+    const Alarm::List current = to->alarms();
+    for (const Alarm::Ptr &alarm : current) {
+        if (hasAlarm(base, alarm) && !hasAlarm(user, alarm)) {
+            to->removeAlarm(alarm);
+            changed = true;
         }
     }
     const Alarm::List mine = user->alarms();
     for (const Alarm::Ptr &alarm : mine) {
         if (!hasAlarm(base, alarm) && !hasAlarm(to, alarm)) {
-            addAlarmOf(to, user, alarm);
+            insertAlarm(to, user, alarm);
             changed = true;
         }
     }
     return changed;
-}
-
-// The user's side of a clash about the reminder: the server's alarms with the user's reminder in place
-// of the one the server set. Alarms the dialog does not show stay.
-void prepareAlarms(const Todo::Ptr &mine, const Todo::Ptr &base, const Todo::Ptr &server)
-{
-    const Todo::Ptr others(new Todo(*server));
-    const Alarm::Ptr replaced = shownAlarm(others);
-    if (replaced && !hasAlarm(base, replaced)) {
-        others->removeAlarm(replaced);
-    }
-    mergeAlarms(others, base, mine);
-
-    const Alarm::List alarms = others->alarms();
-    for (const Alarm::Ptr &alarm : alarms) {
-        if (!hasAlarm(mine, alarm)) {
-            addAlarmOf(mine, others, alarm);
-        }
-    }
 }
 
 // Kurrent's own title in the alarms follows the title.
@@ -415,6 +414,24 @@ bool clashes(const Field &field, const Todo::Ptr &base, const Todo::Ptr &user, c
     return !field.same(user, base) && !field.same(server, base) && !field.same(user, server);
 }
 
+void mergeReminder(TaskMerge::Result &result, const Todo::Ptr &base, const Todo::Ptr &user, const Todo::Ptr &server)
+{
+    const Field reminder = reminderField();
+    if (clashes(reminder, base, user, server)) {
+        result.clashes.append(clashOf(reminder, base, user, server));
+        // The user's answer keeps the alarms the dialog does not show.
+        const Todo::Ptr answer(new Todo(*server));
+        mergeAlarms(answer, base, user, Shown::Replace);
+        takeAlarms(result.mine, answer);
+        return;
+    }
+
+    const bool changedHere = !reminder.same(user, base) && !reminder.same(user, server);
+    if (mergeAlarms(result.merged, base, user, changedHere ? Shown::Replace : Shown::Keep)) {
+        result.keepsMine = true;
+    }
+}
+
 // The field `key` of a clash.
 Field fieldOf(const QString &key)
 {
@@ -450,27 +467,26 @@ Result merge(const Todo::Ptr &base, const Todo::Ptr &user, const Todo::Ptr &serv
         result.keepsMine = true;
     }
 
-    const Field reminder = reminderField();
-    if (clashes(reminder, base, user, server)) {
-        result.clashes.append(clashOf(reminder, base, user, server));
-        prepareAlarms(result.mine, base, server);
-    } else if (mergeAlarms(result.merged, base, user)) {
-        result.keepsMine = true;
-    }
-
+    mergeReminder(result, base, user, server);
     if (mergeOrder(result.merged, base, user)) {
         result.keepsMine = true;
     }
     return result;
 }
 
-void take(const QString &key, const Todo::Ptr &to, const Todo::Ptr &from)
+void copy(const QString &key, const Todo::Ptr &to, const Todo::Ptr &from)
 {
     fieldOf(key).take(to, from);
-    if (key == kDueKey && endsBeforeStart(to)) {
-        fieldOf(kStartKey).take(to, from);
-    } else if (key == kStartKey && endsBeforeStart(to)) {
-        fieldOf(kDueKey).take(to, from);
+}
+
+void take(const QStringList &keys, const Todo::Ptr &to, const Todo::Ptr &from)
+{
+    for (const QString &key : keys) {
+        copy(key, to, from);
+    }
+    if ((keys.contains(kDueKey) || keys.contains(kStartKey)) && endsBeforeStart(to) && !endsBeforeStart(from)) {
+        copy(kStartKey, to, from);
+        copy(kDueKey, to, from);
     }
 }
 

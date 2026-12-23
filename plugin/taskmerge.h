@@ -2,6 +2,7 @@
 
 #include <KCalendarCore/Todo>
 
+#include <QStringList>
 #include <QVariantList>
 
 /**
@@ -29,6 +30,8 @@ Result merge(const KCalendarCore::Todo::Ptr &base, const KCalendarCore::Todo::Pt
              const KCalendarCore::Todo::Ptr &server);
 
 /// Writes the value `from` has in the field `key` of a clash into `to`.
-void take(const QString &key, const KCalendarCore::Todo::Ptr &to, const KCalendarCore::Todo::Ptr &from);
+void copy(const QString &key, const KCalendarCore::Todo::Ptr &to, const KCalendarCore::Todo::Ptr &from);
+/// The same for all fields answered with `from`; both dates, if one alone ended the task before its start.
+void take(const QStringList &keys, const KCalendarCore::Todo::Ptr &to, const KCalendarCore::Todo::Ptr &from);
 bool same(const QString &key, const KCalendarCore::Todo::Ptr &a, const KCalendarCore::Todo::Ptr &b);
 }
