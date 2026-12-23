@@ -474,19 +474,14 @@ Result merge(const Todo::Ptr &base, const Todo::Ptr &user, const Todo::Ptr &serv
     return result;
 }
 
-void copy(const QString &key, const Todo::Ptr &to, const Todo::Ptr &from)
-{
-    fieldOf(key).take(to, from);
-}
-
 void take(const QStringList &keys, const Todo::Ptr &to, const Todo::Ptr &from)
 {
     for (const QString &key : keys) {
-        copy(key, to, from);
+        fieldOf(key).take(to, from);
     }
     if ((keys.contains(kDueKey) || keys.contains(kStartKey)) && endsBeforeStart(to) && !endsBeforeStart(from)) {
-        copy(kStartKey, to, from);
-        copy(kDueKey, to, from);
+        fieldOf(kStartKey).take(to, from);
+        fieldOf(kDueKey).take(to, from);
     }
 }
 

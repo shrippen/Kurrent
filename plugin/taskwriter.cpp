@@ -5,6 +5,9 @@
 #include "akonaditaskstore.h"
 #include "taskcalendar.h"
 
+#include <functional>
+#include <utility>
+
 namespace
 {
 const QString kChoiceUser = QStringLiteral("user");
@@ -37,6 +40,22 @@ bool isConflictError(const QString &errorString)
 qint64 pendingMove(const SharedTasks::Entry &cached)
 {
     return cached.persistQueued && cached.persistQueuedMoveId > 0 ? cached.persistQueuedMoveId : cached.submittedMoveId;
+}
+
+// `now` with the user's value for `keys`. The answer refers to the task as it was shown; what
+// changed since is kept.
+KCalendarCore::Todo::Ptr withAnswer(const QStringList &keys, const KCalendarCore::Todo::Ptr &shown,
+                                    const KCalendarCore::Todo::Ptr &user, const KCalendarCore::Todo::Ptr &now)
+{
+    const KCalendarCore::Todo::Ptr answer = cloneTodo(shown);
+    TaskMerge::take(keys, answer, user);
+    const TaskMerge::Result merge = TaskMerge::merge(shown, answer, now);
+    QStringList changedSince;
+    for (const QVariant &clash : merge.clashes) {
+        changedSince.append(clash.toMap().value(kKeyField).toString());
+    }
+    TaskMerge::take(changedSince, merge.merged, merge.mine);
+    return merge.merged;
 }
 }
 
@@ -406,25 +425,32 @@ TaskMerge::Result TaskWriter::applyEdit(SharedTasks::Entry &cached, const QVaria
 // Questions still open for the same task stay, unless their field has changed since.
 void TaskWriter::askAbout(qint64 itemId, const TaskMerge::Result &merge)
 {
-    QStringList asked;
+    Question latest{{}, merge.mine, cloneTodo(merge.merged)};
     QVariantList fields;
     for (const QVariant &clash : merge.clashes) {
-        asked.append(clash.toMap().value(kKeyField).toString());
+        latest.keys.append(clash.toMap().value(kKeyField).toString());
         fields.append(readable(clash.toMap()));
     }
-    for (const QVariant &open : std::as_const(m_pendingMergeFields)) {
-        const QString key = open.toMap().value(kKeyField).toString();
-        if (m_pendingMergeItemId != itemId || asked.contains(key)
-            || !TaskMerge::same(key, merge.merged, m_pendingMergeShown)) {
-            continue;
+
+    QStringList open;
+    QList<Question> questions;
+    for (Question question : m_pendingMergeItemId == itemId ? std::exchange(m_questions, {}) : QList<Question>()) {
+        question.keys.removeIf([&](const QString &key) {
+            return latest.keys.contains(key) || !TaskMerge::same(key, merge.merged, question.shown);
+        });
+        if (!question.keys.isEmpty()) {
+            open += question.keys;
+            questions.append(question);
         }
-        TaskMerge::copy(key, merge.mine, m_pendingMergeUserTodo);
-        fields.append(open);
+    }
+    for (const QVariant &field : std::as_const(m_pendingMergeFields)) {
+        if (open.contains(field.toMap().value(kKeyField).toString())) {
+            fields.append(field);
+        }
     }
 
     m_pendingMergeItemId = itemId;
-    m_pendingMergeUserTodo = merge.mine;
-    m_pendingMergeShown = cloneTodo(merge.merged);
+    m_questions = questions << latest;
     m_pendingMergeFields = fields;
     setConflict(itemId);
     Q_EMIT mergeConflictAvailable(m_pendingMergeFields, itemId);
@@ -457,41 +483,39 @@ QString TaskWriter::titleOf(const QString &uid) const
 void TaskWriter::resolveMergeConflict(const QVariantMap &resolution)
 {
     const qint64 itemId = m_pendingMergeItemId;
-    const KCalendarCore::Todo::Ptr userTodo = m_pendingMergeUserTodo;
-    const KCalendarCore::Todo::Ptr shown = m_pendingMergeShown;
-    QStringList mine;
-    for (const QVariant &field : std::as_const(m_pendingMergeFields)) {
-        const QString key = field.toMap().value(kKeyField).toString();
-        if (resolution.value(key).toString() == kChoiceUser) {
-            mine.append(key);
-        }
-    }
+    const QList<Question> questions = m_questions;
+    const auto answeredMine = [&resolution](const QString &key) {
+        return resolution.value(key).toString() == kChoiceUser;
+    };
     clearPendingMerge();
-    if (itemId < 0 || !userTodo) {
+    if (itemId < 0) {
         return;
     }
 
     dismissConflict();
     auto it = m_shared.tasks().find(itemId);
-    if (it == m_shared.tasks().end() || !it->todo || mine.isEmpty()) {
+    if (it == m_shared.tasks().end() || !it->todo) {
         return;
     }
 
-    logAkonadi(QStringLiteral("resolveMergeConflict: itemId=%1 keeps %2").arg(itemId).arg(mine.join(QLatin1Char(','))));
+    KCalendarCore::Todo::Ptr answered = it->todo;
+    for (const Question &question : questions) {
+        QStringList mine = question.keys;
+        mine.removeIf(std::not_fn(answeredMine));
+        if (!mine.isEmpty()) {
+            answered = withAnswer(mine, question.shown, question.mine, answered);
+        }
+    }
+    if (answered == it->todo) { // nothing to write
+        return;
+    }
+
+    logAkonadi(QStringLiteral("resolveMergeConflict: itemId=%1 writes the user's values").arg(itemId));
     if (!it->revertTodo) {
         it->revertTodo = cloneTodo(it->todo);
         it->revertCollectionId = it->item.parentCollection().id();
     }
-    // The answer refers to the task as it was shown; what changed since is kept.
-    const KCalendarCore::Todo::Ptr answer = cloneTodo(shown);
-    TaskMerge::take(mine, answer, userTodo);
-    const TaskMerge::Result merge = TaskMerge::merge(shown, answer, it->todo);
-    QStringList changedSince;
-    for (const QVariant &clash : merge.clashes) {
-        changedSince.append(clash.toMap().value(kKeyField).toString());
-    }
-    TaskMerge::take(changedSince, merge.merged, merge.mine);
-    persist(it->item, merge.merged, -1);
+    persist(it->item, answered, -1);
 }
 
 void TaskWriter::simulateMergeConflict()
@@ -560,6 +584,5 @@ void TaskWriter::clearPendingMerge()
 {
     m_pendingMergeItemId = -1;
     m_pendingMergeFields.clear();
-    m_pendingMergeUserTodo.clear();
-    m_pendingMergeShown.clear();
+    m_questions.clear();
 }

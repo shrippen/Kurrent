@@ -52,11 +52,15 @@ private Q_SLOTS:
     void editAfterFailedRefetchKeepsBoth();
     void openQuestionSurvivesNextConflict();
     void twoDateQuestionsAnswerApart();
+    void dateAnswerFitsAfterSecondConflict_data();
+    void dateAnswerFitsAfterSecondConflict();
     void laterAlarmSurvivesAnswer();
     void editorKeepsForeignChange();
     void editorAsksAboutAClash();
     void movedTaskRemindsAfterASnooze_data();
     void movedTaskRemindsAfterASnooze();
+    void laterAlarmSurvivesSecondConflict_data();
+    void laterAlarmSurvivesSecondConflict();
     void reloadAppliesFreshItem();
     void reloadClearsConflict();
     void revisionZeroRefetchesBeforeSubmit();
@@ -567,6 +571,58 @@ void TaskControllerConflictTest::twoDateQuestionsAnswerApart()
     QCOMPARE(serverTodo()->dtDue().date(), march(6).date());
 }
 
+void TaskControllerConflictTest::dateAnswerFitsAfterSecondConflict_data()
+{
+    QTest::addColumn<QString>("mineKey");
+    QTest::addColumn<int>("mineDay");
+    QTest::addColumn<QDate>("start");
+    QTest::addColumn<QDate>("due");
+    QTest::newRow("due date") << QStringLiteral("dueDate") << 12 << QDate(2030, 3, 10) << QDate(2030, 3, 12);
+    QTest::newRow("start") << QStringLiteral("startDate") << 13 << QDate(2030, 3, 13) << QDate(2030, 3, 15);
+}
+
+// The other program moved the other date past ours: "Mine" takes both dates, also when another
+// conflict followed before the answer.
+void TaskControllerConflictTest::dateAnswerFitsAfterSecondConflict()
+{
+    QFETCH(QString, mineKey);
+    QFETCH(int, mineDay);
+    QFETCH(QDate, start);
+    QFETCH(QDate, due);
+    const auto march = [](int day) { return QDateTime(QDate(2030, 3, day), QTime(9, 0)); };
+    knowRevision();
+    changeServer([&](const KCalendarCore::Todo::Ptr &todo) {
+        todo->setDtStart(march(10));
+        todo->setDtDue(march(15));
+    });
+    m_controller->testApplyExternalItem(m_store->item(kTaskId));
+    QSignalSpy merge(m_controller, &TaskController::mergeConflictAvailable);
+
+    changeServer([&](const KCalendarCore::Todo::Ptr &todo) {
+        if (mineKey == QLatin1String("dueDate")) {
+            todo->setDtStart(march(14));
+        } else {
+            todo->setDtDue(march(12));
+        }
+    });
+    m_store->failNext(kConflictError);
+    m_controller->updateTaskFull(kTaskId, {{mineKey, march(mineDay)}});
+    QTRY_COMPARE(merge.size(), 1);
+    QTRY_VERIFY(!m_controller->testTaskSyncing(kTaskId));
+
+    changeServer([](const KCalendarCore::Todo::Ptr &todo) {
+        todo->setPriority(kServerPriority);
+    });
+    m_store->failNext(kConflictError);
+    m_controller->updateTaskFull(kTaskId, {{QStringLiteral("priority"), kUserPriority}});
+    QTRY_COMPARE(merge.size(), 2);
+
+    m_controller->resolveMergeConflict({{mineKey, QStringLiteral("user")}});
+    QTRY_VERIFY(!m_controller->testTaskSyncing(kTaskId));
+    QCOMPARE(serverTodo()->dtStart().date(), start);
+    QCOMPARE(serverTodo()->dtDue().date(), due);
+}
+
 // An alarm another program adds while the dialog is open is not part of the question.
 void TaskControllerConflictTest::laterAlarmSurvivesAnswer()
 {
@@ -686,6 +742,54 @@ void TaskControllerConflictTest::movedTaskRemindsAfterASnooze()
     const QDateTime due = serverTodo()->dtDue();
     QVERIFY(due > now.addDays(1));
     QCOMPARE(TaskCalendar::nextReminderTime(serverTodo(), now), due.addSecs(-60 * qMax(0, minutes)));
+}
+
+void TaskControllerConflictTest::laterAlarmSurvivesSecondConflict_data()
+{
+    QTest::addColumn<bool>("soundFirst"); // there when asked and removed since, or added since
+    QTest::newRow("added since") << false;
+    QTest::newRow("removed since") << true;
+}
+
+// As above, but the question about the reminder stays open over a second conflict.
+void TaskControllerConflictTest::laterAlarmSurvivesSecondConflict()
+{
+    QFETCH(bool, soundFirst);
+    const auto addSound = [](const KCalendarCore::Todo::Ptr &todo) {
+        const KCalendarCore::Alarm::Ptr sound = todo->newAlarm();
+        sound->setAudioAlarm(QStringLiteral("bell.ogg"));
+        sound->setEndOffset(KCalendarCore::Duration(-300, KCalendarCore::Duration::Seconds));
+        sound->setEnabled(true);
+    };
+    knowRevision();
+    changeServer([&](const KCalendarCore::Todo::Ptr &todo) {
+        TaskCalendar::setReminderMinutes(todo, 30);
+        if (soundFirst) {
+            addSound(todo);
+        }
+    });
+    QSignalSpy merge(m_controller, &TaskController::mergeConflictAvailable);
+    m_store->failNext(kConflictError);
+    m_controller->updateTaskFull(kTaskId, {{QStringLiteral("reminderMinutes"), 60}});
+    QTRY_COMPARE(merge.size(), 1);
+    QTRY_VERIFY(!m_controller->testTaskSyncing(kTaskId));
+
+    changeServer([&](const KCalendarCore::Todo::Ptr &todo) {
+        todo->setPriority(9);
+        if (soundFirst) {
+            todo->removeAlarm(todo->alarms().constLast());
+        } else {
+            addSound(todo);
+        }
+    });
+    m_store->failNext(kConflictError);
+    m_controller->updateTaskFull(kTaskId, {{QStringLiteral("priority"), 1}});
+    QTRY_COMPARE(merge.size(), 2);
+    QCOMPARE(m_controller->mergeFields().size(), 2);
+
+    m_controller->resolveMergeConflict({{QStringLiteral("reminder"), QStringLiteral("user")}});
+    QTRY_COMPARE(TaskCalendar::reminderMinutesFromTodo(serverTodo()), 60);
+    QCOMPARE(serverTodo()->alarms().size(), soundFirst ? 1 : 2);
 }
 
 void TaskControllerConflictTest::reloadAppliesFreshItem()
