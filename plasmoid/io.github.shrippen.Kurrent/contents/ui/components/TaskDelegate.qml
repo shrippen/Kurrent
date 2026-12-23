@@ -49,14 +49,6 @@ Item {
 
     readonly property var taskCategories: task.categories || []
 
-    function completeToggleAllowed() {
-        if (Plasmoid.configuration.completeNeedsModifier !== true) {
-            return true
-        }
-        var mods = Qt.keyboardModifiers()
-        return (mods & Qt.ShiftModifier) || (mods & Qt.ControlModifier)
-    }
-
     function taskSnapshot() {
         return {
             "itemId": task.itemId,
@@ -354,14 +346,16 @@ Item {
                 }
             }
 
-            QQC2.CheckBox {
+            ModifierCheckBox {
                 id: completedCheck
                 checked: task.completed === true
                 Accessible.name: i18n("Mark as done")
                 enabled: !root.awaitingAkonadi
+
                 onToggled: {
-                    if (!root.completeToggleAllowed()) {
-                        checked = task.completed === true
+                    if (Plasmoid.configuration.completeNeedsModifier === true && !modifierHeld) {
+                        // Keep the binding: the list reuses rows.
+                        checked = Qt.binding(() => task.completed === true)
                         return
                     }
                     controller.setTaskCompleted(task.itemId, checked)

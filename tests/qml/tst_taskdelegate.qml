@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtTest
+import org.kde.plasma.plasmoid
 import "../../plasmoid/io.github.shrippen.Kurrent/contents/ui/components"
 import "../../plasmoid/io.github.shrippen.Kurrent/contents/ui/cardaccess.js" as CardAccess
 
@@ -137,6 +138,57 @@ Item {
                 }
             }
             fail("no frame")
+        }
+
+        function checkBoxOf(item) {
+            if (item instanceof CheckBox) {
+                return item
+            }
+            for (const child of item.children) {
+                const found = checkBoxOf(child)
+                if (found) {
+                    return found
+                }
+            }
+            return null
+        }
+
+        function test_completeNeedsModifier() {
+            Plasmoid.configuration = { completeNeedsModifier: true }
+            scene.completed = []
+            const row = createTemporaryObject(rowScene, scene)
+            waitForRendering(row)
+            const check = checkBoxOf(row)
+
+            mouseClick(check)
+            compare(scene.completed, [])
+            verify(!check.checked)
+            mouseClick(check, check.width / 2, check.height / 2, Qt.LeftButton, Qt.ShiftModifier)
+            compare(scene.completed, [7], "Shift+click")
+            check.checked = false
+            mouseClick(check, check.width / 2, check.height / 2, Qt.LeftButton, Qt.ControlModifier)
+            compare(scene.completed, [7, 7], "Ctrl+click")
+
+            check.checked = false
+            check.forceActiveFocus(Qt.TabFocusReason)
+            keyClick(Qt.Key_Space)
+            compare(scene.completed, [7, 7], "Space alone")
+            keyClick(Qt.Key_Space, Qt.ShiftModifier)
+            compare(scene.completed, [7, 7, 7], "Shift+Space")
+            scene.completed = []
+            Plasmoid.configuration = {}
+        }
+
+        // The list reuses rows: after a refused click the box still has to follow its task.
+        function test_refusedBoxFollowsTheTask() {
+            Plasmoid.configuration = { completeNeedsModifier: true }
+            const row = createTemporaryObject(rowScene, scene)
+            waitForRendering(row)
+            const check = checkBoxOf(row)
+            mouseClick(check)
+            row.model = { itemId: 8, uid: "t8", summary: "Pay rent", completed: true }
+            verify(check.checked)
+            Plasmoid.configuration = {}
         }
 
         function test_keyboard() {
