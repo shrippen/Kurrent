@@ -357,6 +357,8 @@ Item {
                     }
                     KantePlasmaButton {
                         id: newButton
+                        // The editor has no place for these.
+                        visible: !["column", "parent"].includes((root.currentField || {}).key)
                         text: i18n("New")
                         emphasis: root.resolution[(root.currentField || {}).key || ""] === "edit"
                                   ? KantePlasmaButton.Emphasis.Primary : KantePlasmaButton.Emphasis.Normal

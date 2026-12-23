@@ -1,6 +1,7 @@
 #include "taskcalendar.h"
 #include "taskmerge.h"
 
+#include <KCalendarCore/ICalFormat>
 #include <KCalendarCore/Recurrence>
 #include <KCalendarCore/Todo>
 
@@ -8,12 +9,14 @@
 #include <QUrl>
 
 #include <functional>
+#include <tuple>
 
 using Todo = KCalendarCore::Todo;
 
 namespace
 {
 const QDateTime kDue(QDate(2030, 3, 4), QTime(9, 0));
+const int kDayMinutes = 24 * 60;
 
 struct Change {
     QByteArray name;
@@ -78,6 +81,31 @@ QList<Change> seriesChanges()
     };
 }
 
+// The task as the store reads it back. The format changes details: 86400 s become one day.
+Todo::Ptr stored(const Todo::Ptr &todo)
+{
+    KCalendarCore::ICalFormat format;
+    const KCalendarCore::Incidence::Ptr read = format.fromString(format.toICalString(todo));
+    return read.dynamicCast<Todo>();
+}
+
+QByteArray icsOf(const Todo::Ptr &todo)
+{
+    Todo::Ptr copy(new Todo(*todo));
+    // KCalendarCore adds this line once more with every reading and writing.
+    copy->removeNonKDECustomProperty("X-KDE-LIBKCAL-DTRECURRENCE");
+    copy->setCreated(kDue);
+    copy->setLastModified(kDue);
+    QByteArray text;
+    const QStringList lines = KCalendarCore::ICalFormat().toICalString(copy).split(QStringLiteral("\r\n"));
+    for (const QString &line : lines) {
+        if (!line.startsWith(QLatin1String("DTSTAMP"))) {
+            text += line.toUtf8() + '\n';
+        }
+    }
+    return text;
+}
+
 Todo::Ptr with(const Todo::Ptr &base, const QList<Change> &changes)
 {
     Todo::Ptr todo(new Todo(*base));
@@ -108,22 +136,46 @@ private Q_SLOTS:
     void takingMineIsMine();
     void completionAgainstStatus();
     void completedOnBothSides();
+    void removedAlarmStaysRemoved_data();
     void removedAlarmStaysRemoved();
+    void sameReminderIsOne();
+    void takenReminderSparesOthers();
+    void dueBeforeStartIsAsked();
     void reminderClashIsAsked();
 };
 
 void TaskMergeTest::everyPairIsKept_data()
 {
     QTest::addColumn<bool>("series");
-    QTest::newRow("single") << false;
-    QTest::newRow("series") << true;
+    QTest::addColumn<bool>("allDay");
+    QTest::addColumn<bool>("baseStored"); // or as Kurrent wrote it last
+    for (const bool series : {false, true}) {
+        for (const bool allDay : {false, true}) {
+            for (const bool baseStored : {false, true}) {
+                QTest::addRow("%s, %s, base %s", series ? "series" : "single", allDay ? "all day" : "timed",
+                              baseStored ? "stored" : "own")
+                    << series << allDay << baseStored;
+            }
+        }
+    }
 }
 
 // Any edit of Kurrent with any other edit of another program: both are in the result, no question.
 void TaskMergeTest::everyPairIsKept()
 {
     QFETCH(bool, series);
-    const Todo::Ptr base = makeBase(series ? Kind::Series : Kind::Single);
+    QFETCH(bool, allDay);
+    QFETCH(bool, baseStored);
+    Todo::Ptr base = makeBase(series ? Kind::Series : Kind::Single);
+    base->setAllDay(allDay);
+    base->newAlarm()->setAudioAlarm(QStringLiteral("bell.ogg"));
+    base->alarms().constFirst()->setEndOffset(KCalendarCore::Duration(-86400, KCalendarCore::Duration::Seconds));
+    if (series) {
+        TaskCalendar::completeTodo(base, TaskCalendar::CompleteAction::Mark, kDue);
+    }
+    if (baseStored) {
+        base = stored(base);
+    }
     const QList<Change> own = series ? seriesChanges() : singleChanges();
     const QList<Change> all = plainChanges() + own;
     for (qsizetype mine = 0; mine < all.size(); ++mine) {
@@ -133,21 +185,23 @@ void TaskMergeTest::everyPairIsKept()
                 continue;
             }
             const QByteArray pair = all.at(mine).name + " / " + all.at(theirs).name;
-            const TaskMerge::Result result = TaskMerge::merge(base, with(base, {all.at(mine)}), with(base, {all.at(theirs)}));
+            const TaskMerge::Result result = TaskMerge::merge(base, with(base, {all.at(mine)}), stored(with(base, {all.at(theirs)})));
             Todo::Ptr expected = with(base, {all.at(theirs), all.at(mine)});
             if (all.at(theirs).name == "status") { // finishing an occurrence would clear it
                 expected = with(base, {all.at(mine), all.at(theirs)});
             }
             // The alarm carries the title.
             for (const KCalendarCore::Alarm::Ptr &alarm : expected->alarms()) {
-                alarm->setText(expected->summary());
+                if (alarm->type() == KCalendarCore::Alarm::Display) {
+                    alarm->setText(expected->summary());
+                }
             }
 
             QVERIFY2(result.clashes.isEmpty(), pair + ": " + keysOf(result).join(QLatin1Char(' ')).toUtf8());
             QVERIFY2(result.keepsMine, pair);
-            QVERIFY2(*result.merged == *expected, pair);
-            QVERIFY2(result.merged->dtDue() == expected->dtDue() && result.merged->dtStart() == expected->dtStart(), pair);
-            QVERIFY2(result.merged->customProperties() == expected->customProperties(), pair);
+            const QByteArray got = icsOf(stored(result.merged));
+            const QByteArray want = icsOf(stored(expected));
+            QVERIFY2(got == want, pair + "\n" + got + "\ninstead of\n" + want);
         }
     }
 }
@@ -214,14 +268,90 @@ void TaskMergeTest::completedOnBothSides()
     QCOMPARE(result.merged->completed(), kDue.addSecs(60));
 }
 
+void TaskMergeTest::removedAlarmStaysRemoved_data()
+{
+    QTest::addColumn<int>("before");
+    QTest::addColumn<int>("after");
+    QTest::newRow("off") << 15 << -1;
+    QTest::newRow("a day, off") << kDayMinutes << -1;
+    QTest::newRow("other time") << 15 << 60;
+}
+
+// Another program writes its own text into the reminder and changes the title; the reminder itself is
+// changed by the user alone.
 void TaskMergeTest::removedAlarmStaysRemoved()
+{
+    QFETCH(int, before);
+    QFETCH(int, after);
+    const Todo::Ptr base = makeBase(Kind::Single);
+    TaskCalendar::setReminderMinutes(base, before);
+    const Todo::Ptr user = with(base, {{"mine", [after](const Todo::Ptr &t) { TaskCalendar::setReminderMinutes(t, after); }}});
+    const Todo::Ptr server = stored(with(base, {{"text", [](const Todo::Ptr &t) {
+        t->alarms().constFirst()->setText(QStringLiteral("other"));
+        t->setSummary(QStringLiteral("beta"));
+    }}}));
+
+    const TaskMerge::Result result = TaskMerge::merge(base, user, server);
+    QVERIFY(result.clashes.isEmpty());
+    QVERIFY(result.keepsMine);
+    QCOMPARE(TaskCalendar::reminderMinutesFromTodo(result.merged), after);
+    QCOMPARE(result.merged->alarms().size(), after < 0 ? 0 : 1);
+}
+
+// The same choice on both sides is one reminder, whatever text and unit it is stored with.
+void TaskMergeTest::sameReminderIsOne()
+{
+    const Todo::Ptr base = makeBase(Kind::Single);
+    const Todo::Ptr user = with(base, {{"day", [](const Todo::Ptr &t) { TaskCalendar::setReminderMinutes(t, kDayMinutes); }}});
+    const Todo::Ptr server = stored(with(user, {{"text", [](const Todo::Ptr &t) {
+        t->alarms().constFirst()->setText(QStringLiteral("Reminder"));
+    }}}));
+
+    const TaskMerge::Result result = TaskMerge::merge(base, user, server);
+    QVERIFY(result.clashes.isEmpty());
+    QCOMPARE(result.merged->alarms().size(), 1);
+}
+
+// "Mine" replaces the reminder the dialog showed, not an alarm it did not.
+void TaskMergeTest::takenReminderSparesOthers()
 {
     const Todo::Ptr base = makeBase(Kind::Single);
     TaskCalendar::setReminderMinutes(base, 15);
-    const Todo::Ptr user = with(base, {{"off", [](const Todo::Ptr &t) { TaskCalendar::setReminderMinutes(t, -1); }}});
-    const Todo::Ptr server = with(base, {{"title", [](const Todo::Ptr &t) { t->setSummary(QStringLiteral("beta")); }}});
+    const Todo::Ptr user = with(base, {{"60", [](const Todo::Ptr &t) { TaskCalendar::setReminderMinutes(t, 60); }}});
+    const Todo::Ptr server = with(base, {{"30 and a sound", [](const Todo::Ptr &t) {
+        TaskCalendar::setReminderMinutes(t, 30);
+        const KCalendarCore::Alarm::Ptr sound = t->newAlarm();
+        sound->setAudioAlarm(QStringLiteral("bell.ogg"));
+        sound->setEndOffset(KCalendarCore::Duration(-300, KCalendarCore::Duration::Seconds));
+    }}});
 
-    QCOMPARE(TaskMerge::merge(base, user, server).merged->alarms().size(), 0);
+    const TaskMerge::Result result = TaskMerge::merge(base, user, server);
+    QCOMPARE(keysOf(result), QStringList{QStringLiteral("reminder")});
+    TaskMerge::take(QStringLiteral("reminder"), result.merged, result.mine);
+    QCOMPARE(TaskCalendar::reminderMinutesFromTodo(result.merged), 60);
+    QCOMPARE(result.merged->alarms().size(), 2);
+}
+
+// Due earlier here, start later there: each fine alone, together the task would end before it starts.
+void TaskMergeTest::dueBeforeStartIsAsked()
+{
+    const Todo::Ptr base = makeBase(Kind::Single);
+    base->setDtStart(kDue.addDays(-3));
+    const Todo::Ptr dueFirst = with(base, {{"due", [](const Todo::Ptr &t) { t->setDtDue(kDue.addDays(-2), true); }}});
+    const Todo::Ptr startLater = with(base, {{"start", [](const Todo::Ptr &t) { t->setDtStart(kDue.addDays(-1)); }}});
+
+    for (const auto &[user, server, key] : {std::tuple(dueFirst, startLater, QStringLiteral("dueDate")),
+                                            std::tuple(startLater, dueFirst, QStringLiteral("startDate"))}) {
+        const TaskMerge::Result result = TaskMerge::merge(base, user, server);
+        QCOMPARE(keysOf(result), QStringList{key});
+        QCOMPARE(result.merged->dtDue(), server->dtDue());
+        QCOMPARE(result.merged->dtStart(), server->dtStart());
+
+        // "Mine" is the pair of dates the user had.
+        TaskMerge::take(key, result.merged, result.mine);
+        QCOMPARE(result.merged->dtDue(), user->dtDue());
+        QCOMPARE(result.merged->dtStart(), user->dtStart());
+    }
 }
 
 void TaskMergeTest::reminderClashIsAsked()

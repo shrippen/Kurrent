@@ -3,11 +3,11 @@
 #include "akonadiloader.h"
 #include "akonadiutil.h"
 #include "akonaditaskstore.h"
-#include "taskmerge.h"
 
 namespace
 {
 const QString kChoiceUser = QStringLiteral("user");
+const QString kKeyField = QStringLiteral("key");
 const QString kParentField = QStringLiteral("parent");
 
 QString storeKindName(AbstractTaskStore::Kind kind)
@@ -30,6 +30,12 @@ bool isConflictError(const QString &errorString)
 {
     return errorString.contains(QLatin1String("conflict"), Qt::CaseInsensitive)
            || errorString.contains(QLatin1String("Concurrent"), Qt::CaseInsensitive);
+}
+
+// The other list the task was to move to, or -1; the later choice counts.
+qint64 pendingMove(const SharedTasks::Entry &cached)
+{
+    return cached.persistQueued && cached.persistQueuedMoveId > 0 ? cached.persistQueuedMoveId : cached.submittedMoveId;
 }
 }
 
@@ -301,17 +307,29 @@ void TaskWriter::autoResolveConflict(qint64 itemId)
         }
 
         logAkonadi(QStringLiteral("autoResolveConflict: refetch failed for itemId=%1, surfacing error").arg(itemId));
-        auto failed = m_shared.tasks().find(itemId);
-        if (failed != m_shared.tasks().end()) {
-            failed->submittedTodo.clear();
-            failed->syncing = false;
-            failed->inflight = 0;
-            failed->revertTodo.clear();
-            failed->revertCollectionId = -1;
-        }
-        setConflict(itemId);
-        m_shared.notifyTasksChanged();
+        refetchFailed(itemId);
     });
+}
+
+// The other version is unknown. An edit made meanwhile is tried anew: it holds the failed one, and
+// another conflict merges both. revertTodo stays, as the base of that merge.
+void TaskWriter::refetchFailed(qint64 itemId)
+{
+    auto it = m_shared.tasks().find(itemId);
+    if (it != m_shared.tasks().end() && it->persistQueued) {
+        const qint64 moveId = pendingMove(*it);
+        it->persistQueuedMoveId = -1;
+        submitModify(*it, moveId);
+        return;
+    }
+
+    if (it != m_shared.tasks().end()) {
+        it->submittedTodo.clear();
+        it->syncing = false;
+        it->inflight = 0;
+    }
+    setConflict(itemId);
+    m_shared.notifyTasksChanged();
 }
 
 // Three-way merge of a conflict: base (last acknowledged), user (desired), server (fresh). What does
@@ -324,7 +342,7 @@ void TaskWriter::applyFresh(qint64 itemId, const Akonadi::Item &freshItem)
     }
 
     const KCalendarCore::Todo::Ptr userTodo = cloneTodo(it->persistQueued ? it->todo : it->submittedTodo);
-    const qint64 moveId = it->persistQueued && it->persistQueuedMoveId > 0 ? it->persistQueuedMoveId : it->submittedMoveId;
+    const qint64 moveId = pendingMove(*it);
     const KCalendarCore::Todo::Ptr freshTodo = todoFromPayload(freshItem);
     const KCalendarCore::Todo::Ptr baseTodo = it->revertTodo ? it->revertTodo : freshTodo;
 
@@ -351,7 +369,7 @@ void TaskWriter::applyFresh(qint64 itemId, const Akonadi::Item &freshItem)
         settle(*it);
     }
     if (!merge.clashes.isEmpty()) {
-        askAbout(itemId, merge.clashes, userTodo);
+        askAbout(itemId, merge);
     }
 }
 
@@ -367,22 +385,42 @@ void TaskWriter::settle(SharedTasks::Entry &cached)
     m_shared.notifyTasksChanged();
 }
 
-void TaskWriter::askAbout(qint64 itemId, const QVariantList &clashes, const KCalendarCore::Todo::Ptr &userTodo)
+// Questions still open for the same task stay, unless their field has changed since.
+void TaskWriter::askAbout(qint64 itemId, const TaskMerge::Result &merge)
 {
-    m_pendingMergeItemId = itemId;
-    m_pendingMergeUserTodo = userTodo;
-    m_pendingMergeFields.clear();
-    for (const QVariant &clash : clashes) {
-        QVariantMap field = clash.toMap();
-        if (field.value(QStringLiteral("key")).toString() == kParentField) {
-            for (const QString &side : {QStringLiteral("baseValue"), QStringLiteral("userValue"), QStringLiteral("serverValue")}) {
-                field[side] = titleOf(field.value(side).toString());
-            }
-        }
-        m_pendingMergeFields.append(field);
+    QStringList asked;
+    QVariantList fields;
+    for (const QVariant &clash : merge.clashes) {
+        asked.append(clash.toMap().value(kKeyField).toString());
+        fields.append(readable(clash.toMap()));
     }
+    for (const QVariant &open : std::as_const(m_pendingMergeFields)) {
+        const QString key = open.toMap().value(kKeyField).toString();
+        if (m_pendingMergeItemId != itemId || asked.contains(key)
+            || !TaskMerge::same(key, merge.merged, m_pendingMergeShown)) {
+            continue;
+        }
+        TaskMerge::take(key, merge.mine, m_pendingMergeUserTodo);
+        fields.append(open);
+    }
+
+    m_pendingMergeItemId = itemId;
+    m_pendingMergeUserTodo = merge.mine;
+    m_pendingMergeShown = cloneTodo(merge.merged);
+    m_pendingMergeFields = fields;
     setConflict(itemId);
     Q_EMIT mergeConflictAvailable(m_pendingMergeFields, itemId);
+}
+
+// The parent by its title instead of its uid.
+QVariantMap TaskWriter::readable(QVariantMap clash) const
+{
+    if (clash.value(kKeyField).toString() == kParentField) {
+        for (const QString &side : {QStringLiteral("baseValue"), QStringLiteral("userValue"), QStringLiteral("serverValue")}) {
+            clash[side] = titleOf(clash.value(side).toString());
+        }
+    }
+    return clash;
 }
 
 // The title of the task `uid`; the uid itself when it is not loaded.
@@ -404,7 +442,7 @@ void TaskWriter::resolveMergeConflict(const QVariantMap &resolution)
     const KCalendarCore::Todo::Ptr userTodo = m_pendingMergeUserTodo;
     QStringList mine;
     for (const QVariant &field : std::as_const(m_pendingMergeFields)) {
-        const QString key = field.toMap().value(QStringLiteral("key")).toString();
+        const QString key = field.toMap().value(kKeyField).toString();
         if (resolution.value(key).toString() == kChoiceUser) {
             mine.append(key);
         }
@@ -454,10 +492,10 @@ void TaskWriter::simulateMergeConflict()
 
     it->todo = serverTodo;
     it->item.setPayload<KCalendarCore::Todo::Ptr>(serverTodo);
-    const QVariantList clashes = TaskMerge::merge(baseTodo, userTodo, serverTodo).clashes;
+    const TaskMerge::Result merge = TaskMerge::merge(baseTodo, userTodo, serverTodo);
     logAkonadi(QStringLiteral("testMergeConflict: showing %1 conflicting fields for itemId=%2")
-                   .arg(clashes.size()).arg(itemId));
-    askAbout(itemId, clashes, userTodo);
+                   .arg(merge.clashes.size()).arg(itemId));
+    askAbout(itemId, merge);
 }
 
 void TaskWriter::reload(qint64 itemId)
@@ -499,4 +537,5 @@ void TaskWriter::clearPendingMerge()
     m_pendingMergeItemId = -1;
     m_pendingMergeFields.clear();
     m_pendingMergeUserTodo.clear();
+    m_pendingMergeShown.clear();
 }

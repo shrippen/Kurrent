@@ -47,6 +47,9 @@ private Q_SLOTS:
     void resolveUserChoiceSetsEachField();
     void resolveEditKeepsTheOtherChoice();
     void refetchFailureSurfacesConflict();
+    void queuedEditSurvivesFailedRefetch();
+    void editAfterFailedRefetchKeepsBoth();
+    void openQuestionSurvivesNextConflict();
     void reloadAppliesFreshItem();
     void reloadClearsConflict();
     void revisionZeroRefetchesBeforeSubmit();
@@ -454,6 +457,72 @@ void TaskControllerConflictTest::refetchFailureSurfacesConflict()
     QVERIFY(!m_controller->testTaskSyncing(kTaskId));
     QCOMPARE(m_controller->testInflight(kTaskId), 0);
     QCOMPARE(finished.size(), 1);
+}
+
+// The version of the other program cannot be read. An edit made meanwhile is still written, and later
+// changes from outside still arrive.
+void TaskControllerConflictTest::queuedEditSurvivesFailedRefetch()
+{
+    knowRevision();
+    detachServer();
+    m_store->failNext(kConflictError);
+    m_store->failNextFetch();
+    m_controller->updateTaskFull(kTaskId, {{QStringLiteral("location"), QStringLiteral("Berlin")}});
+    m_controller->setTaskPriority(kTaskId, kUserPriority);
+    const int wanted = m_controller->testTaskPriority(kTaskId);
+    QTRY_VERIFY(!m_controller->testTaskSyncing(kTaskId));
+
+    QCOMPARE(serverPriority(), wanted);
+    QCOMPARE(serverTodo()->location(), QStringLiteral("Berlin"));
+    changeServer(kServerPriority, kServerRevision + 5);
+    m_controller->testApplyExternalItem(m_store->item(kTaskId));
+    QCOMPARE(m_controller->testTaskPriority(kTaskId), kServerPriority);
+}
+
+// Nothing was written; the next edit meets the same conflict and must know what was there before both.
+void TaskControllerConflictTest::editAfterFailedRefetchKeepsBoth()
+{
+    knowRevision();
+    changeServer([](const KCalendarCore::Todo::Ptr &todo) {
+        todo->setSummary(QStringLiteral("beta"));
+    });
+    m_store->failNext(kConflictError);
+    m_store->failNextFetch();
+    m_controller->updateTaskFull(kTaskId, {{QStringLiteral("location"), QStringLiteral("Berlin")}});
+    QTRY_COMPARE(m_controller->conflictItemId(), kTaskId);
+
+    m_store->failNext(kConflictError);
+    m_controller->setTaskPriority(kTaskId, kUserPriority);
+    QTRY_VERIFY(!m_controller->testTaskSyncing(kTaskId));
+    QCOMPARE(serverTodo()->summary(), QStringLiteral("beta"));
+    QCOMPARE(serverTodo()->location(), QStringLiteral("Berlin"));
+}
+
+// The dialog asks about the title; the next edit clashes as well. Both are asked, both answers count.
+void TaskControllerConflictTest::openQuestionSurvivesNextConflict()
+{
+    knowRevision();
+    changeServer([](const KCalendarCore::Todo::Ptr &todo) {
+        todo->setSummary(QStringLiteral("beta"));
+    });
+    QSignalSpy merge(m_controller, &TaskController::mergeConflictAvailable);
+    m_store->failNext(kConflictError);
+    m_controller->updateTaskFull(kTaskId, {{QStringLiteral("summary"), QStringLiteral("gamma")}});
+    QTRY_COMPARE(merge.size(), 1);
+    QTRY_VERIFY(!m_controller->testTaskSyncing(kTaskId));
+
+    changeServer([](const KCalendarCore::Todo::Ptr &todo) {
+        todo->setLocation(QStringLiteral("Rome"));
+    });
+    m_store->failNext(kConflictError);
+    m_controller->updateTaskFull(kTaskId, {{QStringLiteral("location"), QStringLiteral("Berlin")}});
+    QTRY_COMPARE(merge.size(), 2);
+    QCOMPARE(m_controller->mergeFields().size(), 2);
+
+    m_controller->resolveMergeConflict({{QStringLiteral("summary"), QStringLiteral("user")},
+                                        {QStringLiteral("location"), QStringLiteral("user")}});
+    QTRY_COMPARE(serverTodo()->summary(), QStringLiteral("gamma"));
+    QCOMPARE(serverTodo()->location(), QStringLiteral("Berlin"));
 }
 
 void TaskControllerConflictTest::reloadAppliesFreshItem()

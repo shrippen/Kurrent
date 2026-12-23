@@ -17,6 +17,9 @@ using Recurrence = KCalendarCore::Recurrence;
 const QByteArray kKurrentApp("KURRENT");
 const QByteArray kOriginKey("OCCURRENCE-ORIGIN");
 
+const QString kDueKey = QStringLiteral("dueDate");
+const QString kStartKey = QStringLiteral("startDate");
+
 struct Field {
     QString key;
     QString label;
@@ -72,13 +75,40 @@ bool occurrenceMoved(const Todo::Ptr &todo)
     return todo->recurs() && (todo->dtStart() != todo->dtStart(true) || todo->dtDue() != todo->dtDue(true));
 }
 
+// Without its time, which an all-day date has only until it is stored.
+QDateTime dayOf(const Todo::Ptr &todo, const QDateTime &value)
+{
+    return todo->allDay() && value.isValid() ? value.date().startOfDay() : value;
+}
+
+bool sameStart(const Todo::Ptr &a, const Todo::Ptr &b)
+{
+    return dayOf(a, a->dtStart(true)) == dayOf(b, b->dtStart(true));
+}
+
+bool sameDue(const Todo::Ptr &a, const Todo::Ptr &b)
+{
+    return dayOf(a, a->dtDue(true)) == dayOf(b, b->dtDue(true));
+}
+
+// A rule holds the start as well; that is compared with the dates.
+bool sameRules(const Todo::Ptr &a, const Todo::Ptr &b)
+{
+    Recurrence left(*a->recurrence());
+    Recurrence right(*b->recurrence());
+    left.setStartDateTime(a->dtStart(true), a->allDay());
+    right.setStartDateTime(a->dtStart(true), a->allDay());
+    return left == right;
+}
+
 bool sameSeries(const Todo::Ptr &a, const Todo::Ptr &b)
 {
-    if (a->recurs() != b->recurs() || (a->recurs() && *a->recurrence() != *b->recurrence())) {
+    if (a->recurs() != b->recurs() || (a->recurs() && !sameRules(a, b))) {
         return false;
     }
-    return a->allDay() == b->allDay() && a->dtStart(true) == b->dtStart(true) && a->dtDue(true) == b->dtDue(true)
-           && a->dtStart() == b->dtStart() && a->dtDue() == b->dtDue() && sameProgress(a, b);
+    return a->allDay() == b->allDay() && sameStart(a, b) && sameDue(a, b)
+           && dayOf(a, a->dtStart()) == dayOf(b, b->dtStart()) && dayOf(a, a->dtDue()) == dayOf(b, b->dtDue())
+           && sameProgress(a, b);
 }
 
 void copyRules(Recurrence *to, const Recurrence *from)
@@ -135,25 +165,43 @@ QVariant seriesValue(const Todo::Ptr &todo)
                        {QStringLiteral("percent"), todo->isCompleted() ? 100 : todo->percentComplete()}};
 }
 
-// Kurrent writes the title into the alarm; another title alone is no other reminder.
-bool sameAlarm(const Alarm::Ptr &a, const Alarm::Ptr &b, const QStringList &titles)
+// Text and unit are the storing program's choice: 86400 s and one day are the same reminder.
+Alarm plainAlarm(const Alarm::Ptr &alarm)
 {
-    Alarm left(*a);
-    Alarm right(*b);
-    for (Alarm *alarm : {&left, &right}) {
-        if (alarm->type() == Alarm::Display && titles.contains(alarm->text())) {
-            alarm->setText(QString());
-        }
+    using KCalendarCore::Duration;
+    Alarm plain(*alarm);
+    if (plain.type() == Alarm::Display) {
+        plain.setText(QString());
     }
-    return left == right;
+    if (plain.hasEndOffset()) {
+        plain.setEndOffset(Duration(plain.endOffset().asSeconds(), Duration::Seconds));
+    } else if (plain.hasStartOffset()) {
+        plain.setStartOffset(Duration(plain.startOffset().asSeconds(), Duration::Seconds));
+    }
+    return plain;
 }
 
-bool hasAlarm(const Todo::Ptr &todo, const Alarm::Ptr &wanted, const QStringList &titles)
+bool sameAlarm(const Alarm::Ptr &a, const Alarm::Ptr &b)
+{
+    return plainAlarm(a) == plainAlarm(b);
+}
+
+bool hasAlarm(const Todo::Ptr &todo, const Alarm::Ptr &wanted)
 {
     const Alarm::List alarms = todo->alarms();
     return std::any_of(alarms.cbegin(), alarms.cend(), [&](const Alarm::Ptr &alarm) {
-        return sameAlarm(alarm, wanted, titles);
+        return sameAlarm(alarm, wanted);
     });
+}
+
+// The alarm Kurrent shows as the reminder (TaskCalendar::reminderMinutesFromTodo).
+Alarm::Ptr shownAlarm(const Todo::Ptr &todo)
+{
+    const Alarm::List alarms = todo->alarms();
+    const auto shown = std::find_if(alarms.cbegin(), alarms.cend(), [](const Alarm::Ptr &alarm) {
+        return alarm->enabled() && (alarm->hasEndOffset() || alarm->hasStartOffset() || alarm->time().isValid());
+    });
+    return shown == alarms.cend() ? Alarm::Ptr() : *shown;
 }
 
 void addAlarmOf(const Todo::Ptr &to, const Todo::Ptr &from, const Alarm::Ptr &alarm)
@@ -178,16 +226,15 @@ void takeAlarms(const Todo::Ptr &to, const Todo::Ptr &from)
 // Alarms are a set: what the user removed goes, what the user added comes to the server's.
 bool mergeAlarms(const Todo::Ptr &to, const Todo::Ptr &base, const Todo::Ptr &user)
 {
-    const QStringList titles{base->summary(), user->summary(), to->summary()};
     bool changed = false;
     const Alarm::List before = base->alarms();
     for (const Alarm::Ptr &old : before) {
-        if (hasAlarm(user, old, titles)) {
+        if (hasAlarm(user, old)) {
             continue;
         }
         const Alarm::List current = to->alarms();
         for (const Alarm::Ptr &alarm : current) {
-            if (sameAlarm(alarm, old, titles)) {
+            if (sameAlarm(alarm, old)) {
                 to->removeAlarm(alarm);
                 changed = true;
             }
@@ -195,12 +242,31 @@ bool mergeAlarms(const Todo::Ptr &to, const Todo::Ptr &base, const Todo::Ptr &us
     }
     const Alarm::List mine = user->alarms();
     for (const Alarm::Ptr &alarm : mine) {
-        if (!hasAlarm(base, alarm, titles) && !hasAlarm(to, alarm, titles)) {
+        if (!hasAlarm(base, alarm) && !hasAlarm(to, alarm)) {
             addAlarmOf(to, user, alarm);
             changed = true;
         }
     }
     return changed;
+}
+
+// The user's side of a clash about the reminder: the server's alarms with the user's reminder in place
+// of the one the server set. Alarms the dialog does not show stay.
+void prepareAlarms(const Todo::Ptr &mine, const Todo::Ptr &base, const Todo::Ptr &server)
+{
+    const Todo::Ptr others(new Todo(*server));
+    const Alarm::Ptr replaced = shownAlarm(others);
+    if (replaced && !hasAlarm(base, replaced)) {
+        others->removeAlarm(replaced);
+    }
+    mergeAlarms(others, base, mine);
+
+    const Alarm::List alarms = others->alarms();
+    for (const Alarm::Ptr &alarm : alarms) {
+        if (!hasAlarm(mine, alarm)) {
+            addAlarmOf(mine, others, alarm);
+        }
+    }
 }
 
 // Kurrent's own title in the alarms follows the title.
@@ -240,15 +306,33 @@ QList<Field> textFields()
     };
 }
 
+bool endsBeforeStart(const Todo::Ptr &todo)
+{
+    return todo->hasStartDate() && todo->hasDueDate() && todo->dtDue(true) < todo->dtStart(true);
+}
+
+// Taking `field` alone would end the task before it starts, for the server changed the other date.
+bool crossesDates(const Field &field, const Todo::Ptr &base, const Todo::Ptr &user, const Todo::Ptr &server)
+{
+    const bool due = field.key == kDueKey;
+    if (!due && field.key != kStartKey) {
+        return false;
+    }
+    const bool otherChanged = due ? !sameStart(server, base) : !sameDue(server, base);
+    const Todo::Ptr trial(new Todo(*server));
+    field.take(trial, user);
+    return otherChanged && endsBeforeStart(trial);
+}
+
 // Of a single task start, due and progress can come from different sides.
 QList<Field> dateFields()
 {
     return {
-        {QStringLiteral("dueDate"), i18n("Due date"),
-         [](const auto &a, const auto &b) { return a->dtDue(true) == b->dtDue(true) && a->allDay() == b->allDay(); },
+        {kDueKey, i18n("Due date"),
+         [](const auto &a, const auto &b) { return sameDue(a, b) && a->allDay() == b->allDay(); },
          [](const auto &t) { return dateOrNull(t->dtDue(true)); }, takeDue},
-        simpleField(QStringLiteral("startDate"), i18n("Start date"), [](const auto &t) { return dateOrNull(t->dtStart(true)); },
-                    [](const auto &to, const auto &from) { to->setDtStart(from->dtStart(true)); }),
+        {kStartKey, i18n("Start date"), sameStart, [](const auto &t) { return dateOrNull(t->dtStart(true)); },
+         [](const auto &to, const auto &from) { to->setDtStart(from->dtStart(true)); }},
         {QStringLiteral("percentComplete"), i18n("Progress"), sameProgress,
          [](const auto &t) { return t->isCompleted() ? 100 : t->percentComplete(); }, takeProgress},
     };
@@ -303,6 +387,20 @@ QList<Field> mergeFields(bool series)
     return fields;
 }
 
+// The place on the board is not worth a question: the last move counts.
+bool mergeOrder(const Todo::Ptr &to, const Todo::Ptr &base, const Todo::Ptr &user)
+{
+    bool changed = false;
+    const QList<Field> orders = orderFields();
+    for (const Field &field : orders) {
+        if (!field.same(user, base) && !field.same(user, to)) {
+            field.take(to, user);
+            changed = true;
+        }
+    }
+    return changed;
+}
+
 QVariantMap clashOf(const Field &field, const Todo::Ptr &base, const Todo::Ptr &user, const Todo::Ptr &server)
 {
     return {{QStringLiteral("key"), field.key},
@@ -316,6 +414,15 @@ bool clashes(const Field &field, const Todo::Ptr &base, const Todo::Ptr &user, c
 {
     return !field.same(user, base) && !field.same(server, base) && !field.same(user, server);
 }
+
+// The field `key` of a clash.
+Field fieldOf(const QString &key)
+{
+    const QList<Field> fields = QList<Field>{seriesField(), statusField(), reminderField()} + textFields() + dateFields();
+    return *std::find_if(fields.cbegin(), fields.cend(), [&key](const Field &field) {
+        return field.key == key;
+    });
+}
 }
 
 namespace TaskMerge
@@ -324,6 +431,7 @@ Result merge(const Todo::Ptr &base, const Todo::Ptr &user, const Todo::Ptr &serv
 {
     Result result;
     result.merged = Todo::Ptr(new Todo(*server));
+    result.mine = Todo::Ptr(new Todo(*user));
 
     // Where one side finished the task, the progress has settled the status too.
     const bool open = !user->isCompleted() && !server->isCompleted();
@@ -332,7 +440,7 @@ Result merge(const Todo::Ptr &base, const Todo::Ptr &user, const Todo::Ptr &serv
         if (field.same(user, base) || field.same(user, server)) {
             continue;
         }
-        if (!field.same(server, base)) {
+        if (!field.same(server, base) || crossesDates(field, base, user, server)) {
             if (open || field.key != QLatin1String("status")) {
                 result.clashes.append(clashOf(field, base, user, server));
             }
@@ -345,29 +453,29 @@ Result merge(const Todo::Ptr &base, const Todo::Ptr &user, const Todo::Ptr &serv
     const Field reminder = reminderField();
     if (clashes(reminder, base, user, server)) {
         result.clashes.append(clashOf(reminder, base, user, server));
+        prepareAlarms(result.mine, base, server);
     } else if (mergeAlarms(result.merged, base, user)) {
         result.keepsMine = true;
     }
 
-    // The place on the board is not worth a question: the last move counts.
-    const QList<Field> orders = orderFields();
-    for (const Field &field : orders) {
-        if (!field.same(user, base) && !field.same(user, server)) {
-            field.take(result.merged, user);
-            result.keepsMine = true;
-        }
+    if (mergeOrder(result.merged, base, user)) {
+        result.keepsMine = true;
     }
     return result;
 }
 
 void take(const QString &key, const Todo::Ptr &to, const Todo::Ptr &from)
 {
-    const QList<Field> fields = QList<Field>{seriesField(), statusField(), reminderField()} + textFields() + dateFields();
-    for (const Field &field : fields) {
-        if (field.key == key) {
-            field.take(to, from);
-            return;
-        }
+    fieldOf(key).take(to, from);
+    if (key == kDueKey && endsBeforeStart(to)) {
+        fieldOf(kStartKey).take(to, from);
+    } else if (key == kStartKey && endsBeforeStart(to)) {
+        fieldOf(kDueKey).take(to, from);
     }
+}
+
+bool same(const QString &key, const Todo::Ptr &a, const Todo::Ptr &b)
+{
+    return fieldOf(key).same(a, b);
 }
 }

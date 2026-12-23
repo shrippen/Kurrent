@@ -72,6 +72,17 @@ Item {
                       data.text + " in " + scene.textsOf(dialog).join(" | "))
         }
 
+        // "New" opens the editor, which has no field for the column or the parent task.
+        function test_newOnlyWhereEditable_data() {
+            return [{ tag: "column", key: "column", offered: false }, { tag: "parent", key: "parent", offered: false },
+                    { tag: "location", key: "location", offered: true }]
+        }
+        function test_newOnlyWhereEditable(data) {
+            dialog.openDialog([{ key: data.key, label: data.key, baseValue: "a", userValue: "b", serverValue: "c" }])
+            tryVerify(() => scene.textsOf(dialog).includes(i18n("Mine")))
+            compare(scene.buttonOf(dialog, i18n("New")).visible, data.offered)
+        }
+
         // A date goes through the locale, never through toString() ("Mon Mar 4 …").
         function test_dateFollowsLocale() {
             dialog.openDialog([{ key: "dueDate", label: "Due date", baseValue: undefined,

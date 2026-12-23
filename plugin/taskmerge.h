@@ -19,6 +19,8 @@ struct Result {
     /// Fields to ask the user about: key, label, baseValue, userValue, serverValue. `merged` holds
     /// the server's value of them.
     QVariantList clashes;
+    /// The user's version, to take the answers from. Its alarms include the server's other ones.
+    KCalendarCore::Todo::Ptr mine;
     /// `merged` holds something of the user the server does not have.
     bool keepsMine = false;
 };
@@ -28,4 +30,5 @@ Result merge(const KCalendarCore::Todo::Ptr &base, const KCalendarCore::Todo::Pt
 
 /// Writes the value `from` has in the field `key` of a clash into `to`.
 void take(const QString &key, const KCalendarCore::Todo::Ptr &to, const KCalendarCore::Todo::Ptr &from);
+bool same(const QString &key, const KCalendarCore::Todo::Ptr &a, const KCalendarCore::Todo::Ptr &b);
 }

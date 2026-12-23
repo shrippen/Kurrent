@@ -1,6 +1,7 @@
 #pragma once
 
 #include "sharedtasks.h"
+#include "taskmerge.h"
 #include "taskstore.h"
 
 #include <KCalendarCore/Todo>
@@ -69,9 +70,11 @@ private:
     void onStoreFinished(const AbstractTaskStore::Result &result);
     void submitModify(SharedTasks::Entry &cached, qint64 moveToCollectionId);
     void autoResolveConflict(qint64 itemId);
+    void refetchFailed(qint64 itemId);
     void applyFresh(qint64 itemId, const Akonadi::Item &freshItem);
     void settle(SharedTasks::Entry &cached);
-    void askAbout(qint64 itemId, const QVariantList &clashes, const KCalendarCore::Todo::Ptr &userTodo);
+    void askAbout(qint64 itemId, const TaskMerge::Result &merge);
+    QVariantMap readable(QVariantMap clash) const;
     QString titleOf(const QString &uid) const;
     enum class Failure { Error, Conflict };
     void rollBack(SharedTasks::Entry &cached, qint64 itemId, const QString &errorString, Failure failure);
@@ -85,4 +88,5 @@ private:
     qint64 m_pendingMergeItemId = -1;
     QVariantList m_pendingMergeFields;
     KCalendarCore::Todo::Ptr m_pendingMergeUserTodo;
+    KCalendarCore::Todo::Ptr m_pendingMergeShown; // the task as it was when the user was asked
 };
