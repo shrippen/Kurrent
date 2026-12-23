@@ -140,7 +140,7 @@ void TaskControllerStoreTest::modifyFailRollsBack()
     QSignalSpy err(m_controller, &TaskController::error);
 
     m_store->failNext(QStringLiteral("boom"));
-    m_controller->updateTask(2, QStringLiteral("after"), QString(), QDateTime(), true, 0, {});
+    m_controller->updateTaskFull(2, {{QStringLiteral("summary"), QStringLiteral("after")}});
     QCOMPARE(m_controller->testTaskSummary(2), QStringLiteral("after"));
     QVERIFY(m_controller->testTaskSyncing(2));
 

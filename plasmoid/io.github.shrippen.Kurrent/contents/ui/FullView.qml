@@ -8,6 +8,7 @@ import io.github.shrippen.Kurrent 1.0
 import "views"
 import "components"
 import "colors.js" as Colors
+import "dropnow.js" as DropNow
 import "." as KurrentUi
 import "Kante"
 
@@ -273,9 +274,7 @@ Item {
         dragProxyOffsetX = gap.x
         dragProxyOffsetY = gap.y
         draggingTask = payload
-        if (useTaskDragProxy) {
-            dragProxy.Drag.active = true
-        }
+        dragProxy.Drag.active = useTaskDragProxy
     }
 
     function updateTaskDragPosition(globalX, globalY) {
@@ -295,7 +294,7 @@ Item {
 
     function endTaskDrag() {
         if (useTaskDragProxy && dragProxy.Drag.active) {
-            dragProxy.Drag.drop()
+            DropNow.drop(dragProxy)
         }
         dragProxy.Drag.active = false
         draggingTask = null

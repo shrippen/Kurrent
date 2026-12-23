@@ -7,6 +7,7 @@ import io.github.shrippen.Kurrent 1.0
 import "../colors.js" as Colors
 import "../cardaccess.js" as CardAccess
 import "../datetime.js" as DateTime
+import "../dropnow.js" as DropNow
 import "../taskmeta.js" as TaskMeta
 import "../taps.js" as Taps
 import ".."
@@ -67,7 +68,7 @@ Kirigami.AbstractCard {
                 kanbanView.beginKanbanCardDrag(columnKey, cardIndex)
             } else {
                 if (kanbanView.kanbanDragCommitted) {
-                    root.Drag.drop()
+                    DropNow.drop(root)
                     root.Drag.active = false
                     if (dragHomeParent) {
                         root.parent = dragHomeParent

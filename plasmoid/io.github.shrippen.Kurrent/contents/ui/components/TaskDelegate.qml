@@ -303,7 +303,8 @@ Item {
             }
         }
         onDropped: function(drop) {
-            if (!root.taskListRoot) {
+            // The task may have gone while another was held over it; no uid would mean "no parent".
+            if (!root.taskListRoot || !task.uid) {
                 return
             }
             if (root.taskListRoot.acceptDropAsParent(task.uid)) {

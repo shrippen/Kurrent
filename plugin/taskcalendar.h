@@ -61,6 +61,9 @@ QDateTime nextReminderTime(const KCalendarCore::Todo::Ptr &todo, const QDateTime
 // A reminder at `when` fires in the scan window (from, now], unless it was the last one sent (`lastSent`).
 bool isReminderDue(const QDateTime &when, const QDateTime &from, const QDateTime &now, const QDateTime &lastSent);
 void snoozeReminder(const KCalendarCore::Todo::Ptr &todo, const QString &preset, const QDateTime &now);
+/// After an edit that moved the due date: a reminder at a fixed time (a snooze) belongs to the old
+/// one and goes; without another reminder the task reminds when it is due.
+void endSnooze(const KCalendarCore::Todo::Ptr &todo, const QDateTime &oldDue);
 
 /** Due/start for list/editor: empty when unset; local midnight for date-only values. */
 QDateTime dueDateFromTodo(const KCalendarCore::Todo::Ptr &todo);

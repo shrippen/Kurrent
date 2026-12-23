@@ -497,14 +497,9 @@ public:
     /** Opens a task's meeting link or map location in the default app; false without one. */
     Q_INVOKABLE bool openJoinLink(qint64 itemId) const;
     Q_INVOKABLE bool openMapLink(qint64 itemId) const;
-    Q_INVOKABLE void updateTask(qint64 itemId,
-                                const QString &summary,
-                                const QString &description,
-                                const QDateTime &dueDate,
-                                bool clearDue,
-                                int priority,
-                                const QStringList &categories);
-    Q_INVOKABLE void updateTaskFull(qint64 itemId, const QVariantMap &fields);
+    /// `opened`: editBase() from when an editor opened; changes from elsewhere since then are kept.
+    Q_INVOKABLE void updateTaskFull(qint64 itemId, const QVariantMap &fields, const QVariant &opened = QVariant());
+    Q_INVOKABLE QVariant editBase(qint64 itemId) const;
     Q_INVOKABLE void createTaskFull(const QVariantMap &fields);
     Q_INVOKABLE void setTaskParent(qint64 itemId, const QString &parentUid);
     /** Same-project parent options for the full editor (excludes self and descendants). */

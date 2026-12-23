@@ -7,6 +7,7 @@ import "../components"
 import ".."
 import "../Kante"
 import "../datetime.js" as DateTime
+import "../editedfields.js" as EditedFields
 import "../reminder.js" as Reminder
 
 // Direction B: details of the clicked task beside the task pane (wide layout).
@@ -48,6 +49,9 @@ Item {
 
     // Inline editor: title, description and location become fields until saved or cancelled.
     property bool editing: false
+    // The task as it was when the editor opened (TaskController::updateTaskFull).
+    property var editBase
+    property var loadedFields: ({})
     onItemIdChanged: editing = false
 
     onHasTaskChanged: {
@@ -60,16 +64,18 @@ Item {
         titleField.text = task.summary || ""
         descriptionField.text = task.description || ""
         locationField.text = task.location || ""
+        editBase = controller.editBase(itemId)
+        loadedFields = readFields()
         editing = true
         titleField.forceActiveFocus()
     }
 
+    function readFields() {
+        return { summary: titleField.text, description: descriptionField.text, location: locationField.text }
+    }
+
     function saveEditing() {
-        controller.updateTaskFull(itemId, {
-            summary: titleField.text,
-            description: descriptionField.text,
-            location: locationField.text
-        })
+        controller.updateTaskFull(itemId, EditedFields.changed(readFields(), loadedFields), editBase)
         editing = false
     }
 

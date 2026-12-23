@@ -4,6 +4,7 @@ import QtQuick.Layouts 1.15
 import org.kde.kirigami 2.20 as Kirigami
 import "../colors.js" as Colors
 import "../datetime.js" as DateTime
+import "../editedfields.js" as EditedFields
 import ".."
 import "."
 import "../Kante"
@@ -23,6 +24,9 @@ Item {
 
     property bool clearDueRequested: false
     /** Why Save did not close: a date the fields cannot hold. */
+    // The task and the fields as they were when the editor opened (TaskController::updateTaskFull).
+    property var editBase
+    property var loadedFields: ({})
     property string dateError: ""
     property real openReveal: 1
 
@@ -56,15 +60,18 @@ Item {
         labelPicker.selectedLabels = (task.categories || []).slice()
         clearDueRequested = false
         dateError = ""
+        editBase = controller.editBase(task.itemId)
+        loadedFields = readFields() || {}
     }
 
-    function save() {
+    // The fields as they stand; null and `dateError` for a date they cannot hold.
+    function readFields() {
         // A date the fields cannot hold (31.02., 25:00) keeps the editor open and says so.
         var dueResult = DateTime.resolveDateFields(dueDateField.text, dueTimeField.text, allDayCheck.checked, clearDueRequested)
         if (!dueResult) {
             dateError = i18n("The due date is not a valid date. Format: %1",
                              DateTime.datePlaceholder() + (allDayCheck.checked ? "" : " " + DateTime.timePlaceholder()))
-            return
+            return null
         }
         dateError = ""
 
@@ -79,7 +86,15 @@ Item {
         if (!dueResult.clear && dueResult.date) {
             fields.dueDate = dueResult.date
         }
-        controller.updateTaskFull(task.itemId, fields)
+        return fields
+    }
+
+    function save() {
+        var fields = readFields()
+        if (!fields) {
+            return
+        }
+        controller.updateTaskFull(task.itemId, EditedFields.changed(fields, loadedFields), editBase)
         root.saved()
     }
 

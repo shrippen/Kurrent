@@ -7,6 +7,7 @@
 
 #include <KCalendarCore/Todo>
 
+#include <QJSEngine>
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTest>
@@ -52,9 +53,14 @@ private Q_SLOTS:
     void openQuestionSurvivesNextConflict();
     void twoDateQuestionsAnswerApart();
     void laterAlarmSurvivesAnswer();
+    void editorKeepsForeignChange();
+    void editorAsksAboutAClash();
+    void movedTaskRemindsAfterASnooze_data();
+    void movedTaskRemindsAfterASnooze();
     void reloadAppliesFreshItem();
     void reloadClearsConflict();
     void revisionZeroRefetchesBeforeSubmit();
+    void revisionZeroKeepsForeignChange();
     void revisionZeroRefetchFailureSubmitsAnyway();
 
 private:
@@ -68,6 +74,8 @@ private:
     KCalendarCore::Todo::Ptr serverTodo() const;
     // `change` arrives from another program while an edit of the user is on its way.
     void changeServer(const std::function<void(const KCalendarCore::Todo::Ptr &)> &change);
+    // All fields the full editor writes, as it shows them for `todo`.
+    static QVariantMap editorFields(const KCalendarCore::Todo::Ptr &todo);
     void provokeFieldClash(QSignalSpy &merge);
     void waitFinished(QSignalSpy &spy, int count);
 
@@ -583,6 +591,103 @@ void TaskControllerConflictTest::laterAlarmSurvivesAnswer()
     QCOMPARE(serverTodo()->alarms().size(), 2);
 }
 
+QVariantMap TaskControllerConflictTest::editorFields(const KCalendarCore::Todo::Ptr &todo)
+{
+    return {{QStringLiteral("summary"), todo->summary()},
+            {QStringLiteral("description"), todo->description()},
+            {QStringLiteral("location"), todo->location()},
+            {QStringLiteral("section"), QString()},
+            {QStringLiteral("allDay"), todo->allDay()},
+            {QStringLiteral("priority"), todo->priority()},
+            {QStringLiteral("categories"), todo->categories()},
+            {QStringLiteral("completed"), todo->isCompleted()},
+            {QStringLiteral("percentComplete"), todo->percentComplete()},
+            {QStringLiteral("status"), int(todo->status())},
+            {QStringLiteral("secrecy"), int(todo->secrecy())},
+            {QStringLiteral("recurrencePreset"), QStringLiteral("none")},
+            {QStringLiteral("reminderMinutes"), TaskCalendar::reminderMinutesFromTodo(todo)},
+            {QStringLiteral("clearDue"), true},
+            {QStringLiteral("clearStart"), true}};
+}
+
+// Another program's change arrives while the editor is open. The editor writes all its fields back.
+void TaskControllerConflictTest::editorKeepsForeignChange()
+{
+    knowRevision();
+    const QVariant opened = m_controller->editBase(kTaskId);
+    QVariantMap fields = editorFields(serverTodo());
+    fields[QStringLiteral("location")] = QStringLiteral("Berlin");
+    changeServer([](const KCalendarCore::Todo::Ptr &todo) {
+        todo->setSummary(QStringLiteral("beta"));
+        TaskCalendar::setReminderMinutes(todo, 15);
+    });
+    m_controller->testApplyExternalItem(m_store->item(kTaskId));
+    QSignalSpy merge(m_controller, &TaskController::mergeConflictAvailable);
+
+    QJSEngine engine; // the editor keeps it in a QML property
+    m_controller->updateTaskFull(kTaskId, fields, engine.toScriptValue(opened).toVariant());
+    QTRY_VERIFY(!m_controller->testTaskSyncing(kTaskId));
+    QCOMPARE(serverTodo()->location(), QStringLiteral("Berlin"));
+    QCOMPARE(serverTodo()->summary(), QStringLiteral("beta"));
+    QCOMPARE(TaskCalendar::reminderMinutesFromTodo(serverTodo()), 15);
+    QCOMPARE(merge.size(), 0);
+}
+
+// Both changed the title: asked, and "Mine" writes the one from the editor.
+void TaskControllerConflictTest::editorAsksAboutAClash()
+{
+    knowRevision();
+    const QVariant opened = m_controller->editBase(kTaskId);
+    QVariantMap fields = editorFields(serverTodo());
+    fields[QStringLiteral("summary")] = QStringLiteral("gamma");
+    fields[QStringLiteral("location")] = QStringLiteral("Berlin");
+    changeServer([](const KCalendarCore::Todo::Ptr &todo) {
+        todo->setSummary(QStringLiteral("beta"));
+    });
+    m_controller->testApplyExternalItem(m_store->item(kTaskId));
+    QSignalSpy merge(m_controller, &TaskController::mergeConflictAvailable);
+
+    m_controller->updateTaskFull(kTaskId, fields, opened);
+    QCOMPARE(merge.size(), 1);
+    QCOMPARE(m_controller->mergeFields().size(), 1);
+    QTRY_VERIFY(!m_controller->testTaskSyncing(kTaskId));
+    QCOMPARE(serverTodo()->summary(), QStringLiteral("beta"));
+    QCOMPARE(serverTodo()->location(), QStringLiteral("Berlin"));
+
+    m_controller->resolveMergeConflict({{QStringLiteral("summary"), QStringLiteral("user")}});
+    QTRY_COMPARE(serverTodo()->summary(), QStringLiteral("gamma"));
+    QCOMPARE(serverTodo()->location(), QStringLiteral("Berlin"));
+}
+
+void TaskControllerConflictTest::movedTaskRemindsAfterASnooze_data()
+{
+    QTest::addColumn<int>("minutes"); // the reminder before the snooze; -1: the snooze alone, as 0.9.0 left it
+    QTest::newRow("15 minutes before") << 15;
+    QTest::newRow("snooze only") << -1;
+}
+
+// The menu, the key T and a finished occurrence move the date without a word about alarms.
+void TaskControllerConflictTest::movedTaskRemindsAfterASnooze()
+{
+    QFETCH(int, minutes);
+    const QDateTime now = QDateTime::currentDateTime();
+    Akonadi::Item item = m_store->item(kTaskId);
+    const KCalendarCore::Todo::Ptr todo = item.payload<KCalendarCore::Todo::Ptr>();
+    todo->setDtDue(now.addSecs(60));
+    TaskCalendar::setReminderMinutes(todo, minutes);
+    m_store->seedItem(item);
+    knowRevision();
+
+    m_controller->snoozeTask(kTaskId, QStringLiteral("tomorrow"));
+    QTRY_VERIFY(!m_controller->testTaskSyncing(kTaskId));
+    m_controller->rescheduleTask(kTaskId, QStringLiteral("next-week"));
+    QTRY_VERIFY(!m_controller->testTaskSyncing(kTaskId));
+
+    const QDateTime due = serverTodo()->dtDue();
+    QVERIFY(due > now.addDays(1));
+    QCOMPARE(TaskCalendar::nextReminderTime(serverTodo(), now), due.addSecs(-60 * qMax(0, minutes)));
+}
+
 void TaskControllerConflictTest::reloadAppliesFreshItem()
 {
     changeServer(kServerPriority, kServerRevision);
@@ -613,13 +718,29 @@ void TaskControllerConflictTest::revisionZeroRefetchesBeforeSubmit()
 
     m_controller->setTaskPriority(kTaskId, kUserPriority);
 
-    // The submit waits for the fetch.
+    // The submit waits for the fetch, which counts as a write on its way.
     QCOMPARE(finished.size(), 0);
-    QCOMPARE(m_controller->testInflight(kTaskId), 0);
+    QCOMPARE(m_controller->testInflight(kTaskId), 1);
 
     waitFinished(finished, 1);
     QCOMPARE(m_store->item(kTaskId).revision(), kServerRevision + 1);
     QCOMPARE(m_controller->testTaskRevision(kTaskId), kServerRevision + 1);
+}
+
+// The fetch before the write brings another program's change with it.
+void TaskControllerConflictTest::revisionZeroKeepsForeignChange()
+{
+    knowRevision(0);
+    changeServer([](const KCalendarCore::Todo::Ptr &todo) {
+        todo->setSummary(QStringLiteral("beta"));
+    });
+    m_controller->updateTaskFull(kTaskId, {{QStringLiteral("location"), QStringLiteral("Berlin")}});
+    m_controller->setTaskPriority(kTaskId, kUserPriority);
+    const int wanted = m_controller->testTaskPriority(kTaskId);
+    QTRY_VERIFY(!m_controller->testTaskSyncing(kTaskId));
+    QCOMPARE(serverTodo()->summary(), QStringLiteral("beta"));
+    QCOMPARE(serverTodo()->location(), QStringLiteral("Berlin"));
+    QCOMPARE(serverPriority(), wanted);
 }
 
 void TaskControllerConflictTest::revisionZeroRefetchFailureSubmitsAnyway()

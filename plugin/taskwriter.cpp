@@ -3,6 +3,7 @@
 #include "akonadiloader.h"
 #include "akonadiutil.h"
 #include "akonaditaskstore.h"
+#include "taskcalendar.h"
 
 namespace
 {
@@ -231,19 +232,21 @@ void TaskWriter::persist(const Akonadi::Item &item, const KCalendarCore::Todo::P
     // server rejects (412). Fetch the item first for its real revision.
     if (online && it->item.revision() == 0) {
         logAkonadi(QStringLiteral("persistTodo: revision=0 for itemId=%1, refetching before submit").arg(itemId));
-        m_store->fetch(it->item, this,
-                       [this, itemId, todo, moveToCollectionId](const Akonadi::Item &freshItem, const QString &error) {
+        // Counts as a write on its way: another edit waits, and what the fetch brings is merged.
+        it->submittedTodo = cloneTodo(todo);
+        it->submittedMoveId = moveToCollectionId;
+        it->inflight = 1;
+        m_store->fetch(it->item, this, [this, itemId](const Akonadi::Item &freshItem, const QString &error) {
             auto fresh = m_shared.tasks().find(itemId);
             if (fresh == m_shared.tasks().end()) {
                 return;
             }
-            // A failed fetch submits anyway; a conflict is settled by autoResolveConflict.
             if (error.isEmpty()) {
-                fresh->item = freshItem;
-                fresh->item.setPayload<KCalendarCore::Todo::Ptr>(todo);
-                logAkonadi(QStringLiteral("persistTodo: refetched itemId=%1, now rev=%2").arg(itemId).arg(freshItem.revision()));
+                applyFresh(itemId, freshItem);
+                return;
             }
-            submitModify(*fresh, moveToCollectionId);
+            // A failed fetch submits anyway; a conflict is settled by autoResolveConflict.
+            submitModify(*fresh, pendingMove(*fresh));
         });
         return;
     }
@@ -383,6 +386,21 @@ void TaskWriter::settle(SharedTasks::Entry &cached)
     cached.syncing = false;
     cached.inflight = 0;
     m_shared.notifyTasksChanged();
+}
+
+TaskMerge::Result TaskWriter::applyEdit(SharedTasks::Entry &cached, const QVariantMap &fields,
+                                        const KCalendarCore::Todo::Ptr &opened)
+{
+    if (!opened || *opened == *cached.todo) {
+        TaskCalendar::applyEditorFields(cached.todo, fields);
+        return {};
+    }
+
+    const KCalendarCore::Todo::Ptr mine = cloneTodo(opened);
+    TaskCalendar::applyEditorFields(mine, fields);
+    const TaskMerge::Result merge = TaskMerge::merge(opened, mine, cached.todo);
+    cached.todo = merge.merged;
+    return merge;
 }
 
 // Questions still open for the same task stay, unless their field has changed since.

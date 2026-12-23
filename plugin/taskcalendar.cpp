@@ -559,11 +559,41 @@ void snoozeReminder(const KCalendarCore::Todo::Ptr &todo, const QString &preset,
     if (!when.isValid()) {
         return;
     }
-    todo->clearAlarms();
+    // A reminder still to come before `when` is postponed, an older snooze replaced. The others
+    // stay: they remind again when the task gets a new date.
+    const KCalendarCore::Alarm::List alarms = todo->alarms();
+    for (const KCalendarCore::Alarm::Ptr &alarm : alarms) {
+        const QDateTime next = alarm->nextTime(now);
+        const bool postponed = !todo->recurs() && next.isValid() && next <= when;
+        if (alarm->enabled() && (alarm->hasTime() || postponed)) {
+            todo->removeAlarm(alarm);
+        }
+    }
+
     KCalendarCore::Alarm::Ptr alarm = todo->newAlarm();
     alarm->setDisplayAlarm(todo->summary());
     alarm->setEnabled(true);
     alarm->setTime(when);
+}
+
+void endSnooze(const KCalendarCore::Todo::Ptr &todo, const QDateTime &oldDue)
+{
+    const QDateTime due = dueDateFromTodo(todo);
+    if (!oldDue.isValid() || !due.isValid() || due == oldDue) {
+        return;
+    }
+
+    bool snoozed = false;
+    const KCalendarCore::Alarm::List alarms = todo->alarms();
+    for (const KCalendarCore::Alarm::Ptr &alarm : alarms) {
+        if (alarm->enabled() && alarm->hasTime()) {
+            todo->removeAlarm(alarm);
+            snoozed = true;
+        }
+    }
+    if (snoozed && reminderMinutesFromTodo(todo) < 0) {
+        setReminderMinutes(todo, 0);
+    }
 }
 
 QDateTime dueDateFromTodo(const KCalendarCore::Todo::Ptr &todo)

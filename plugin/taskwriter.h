@@ -50,6 +50,11 @@ public:
     /// Fetches the task again, applies it and clears its conflict.
     void reload(qint64 itemId);
     void dismissConflict();
+    /// Writes an editor's fields into the task. `opened`: the task as the editor showed it, or null.
+    /// What changed elsewhere since then stays; the clashes are for askAbout() after the write.
+    static TaskMerge::Result applyEdit(SharedTasks::Entry &cached, const QVariantMap &fields,
+                                       const KCalendarCore::Todo::Ptr &opened);
+    void askAbout(qint64 itemId, const TaskMerge::Result &merge);
     void resolveMergeConflict(const QVariantMap &resolution);
     /// Debug: shows the merge dialog for the first task with made-up changes.
     void simulateMergeConflict();
@@ -73,7 +78,6 @@ private:
     void refetchFailed(qint64 itemId);
     void applyFresh(qint64 itemId, const Akonadi::Item &freshItem);
     void settle(SharedTasks::Entry &cached);
-    void askAbout(qint64 itemId, const TaskMerge::Result &merge);
     QVariantMap readable(QVariantMap clash) const;
     QString titleOf(const QString &uid) const;
     enum class Failure { Error, Conflict };

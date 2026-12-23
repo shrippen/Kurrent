@@ -10,7 +10,7 @@ DragHandler {
     target: null
     acceptedButtons: Qt.LeftButton
     acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad | PointerDevice.TouchScreen
-    enabled: !row.awaitingAkonadi
+    enabled: active || !row.awaitingAkonadi // a sync does not end a drag
     // Let a click still expand the row; only a real drag starts DND.
     dragThreshold: Math.round(Kirigami.Units.gridUnit * 0.6)
     grabPermissions: PointerHandler.CanTakeOverFromItems
@@ -23,7 +23,7 @@ DragHandler {
     }
 
     onActiveChanged: {
-        if (!row.dragHost || row.awaitingAkonadi) {
+        if (!row.dragHost) {
             return
         }
         if (!active) {

@@ -6,6 +6,7 @@ import org.kde.plasma.plasmoid 2.0
 import "../components"
 import "../colors.js" as Colors
 import "../datetime.js" as DateTime
+import "../editedfields.js" as EditedFields
 import "../recurrence.js" as Recurrence
 import "../reminder.js" as Reminder
 import ".."
@@ -40,6 +41,9 @@ FocusScope {
     property bool clearStartRequested: false
     /** Why Save did not close: a date the fields cannot hold. */
     property string dateError: ""
+    // The task and the fields as they were when the editor opened (TaskController::updateTaskFull).
+    property var editBase
+    property var loadedFields: ({})
     property int statusValue: 0
     property int secrecyValue: 0
 
@@ -83,6 +87,8 @@ FocusScope {
         projectPicker.collectionId = task.collectionId || -1
         projectPicker.controller = controller
         projectPicker.rebuild()
+        editBase = task.itemId > 0 ? controller.editBase(task.itemId) : undefined
+        loadedFields = readFields() || {}
     }
 
     function normalizeStatus(status) {
@@ -95,18 +101,19 @@ FocusScope {
         return 0
     }
 
-    function accept() {
+    // The fields as they stand; null and `dateError` for a date they cannot hold.
+    function readFields() {
         // A date the fields cannot hold (31.02., 25:00) keeps the editor open and says so.
         var inputFormat = DateTime.datePlaceholder() + (allDayCheck.checked ? "" : " " + DateTime.timePlaceholder())
         var dueResult = DateTime.resolveDateFields(dueDateField.text, dueTimeField.text, allDayCheck.checked, clearDueRequested)
         if (!dueResult) {
             dateError = i18n("The due date is not a valid date. Format: %1", inputFormat)
-            return
+            return null
         }
         var startResult = DateTime.resolveDateFields(startDateField.text, startTimeField.text, allDayCheck.checked, clearStartRequested)
         if (!startResult) {
             dateError = i18n("The start is not a valid date. Format: %1", inputFormat)
-            return
+            return null
         }
         dateError = ""
 
@@ -135,9 +142,19 @@ FocusScope {
         if (!startResult.clear && startResult.date) {
             fields.startDate = startResult.date
         }
+        return fields
+    }
+
+    function accept() {
+        var fields = readFields()
+        if (!fields) {
+            return
+        }
 
         if (task.itemId > 0) {
-            controller.updateTaskFull(task.itemId, fields)
+            var edited = EditedFields.changed(fields, loadedFields)
+            edited.reminderMinutes = fields.reminderMinutes // a new title or date goes into the alarms with it
+            controller.updateTaskFull(task.itemId, edited, editBase)
         } else {
             controller.createTaskFull(fields)
         }

@@ -57,6 +57,7 @@
 #include <QtGlobal>
 #include <QDBusConnection>
 #include <algorithm>
+#include <utility>
 
 #ifdef KURRENT_HAS_GLOBALACCEL
 #include <KGlobalAccel>
@@ -2842,6 +2843,7 @@ SharedTasks::Entry *TaskController::prepareEdit(qint64 itemId)
         it->revertTodo = cloneTodo(it->todo);
         it->revertCollectionId = it->item.parentCollection().id();
     }
+    it->dueBefore = TaskCalendar::dueDateFromTodo(it->todo);
     return &*it;
 }
 
@@ -2890,6 +2892,10 @@ void TaskController::onStoreFinished(const AbstractTaskStore::Result &result)
 
 void TaskController::persistTodo(const Akonadi::Item &item, const KCalendarCore::Todo::Ptr &todo, qint64 moveToCollectionId)
 {
+    const auto it = m_shared.tasks().find(item.id());
+    if (it != m_shared.tasks().end()) {
+        TaskCalendar::endSnooze(todo, std::exchange(it->dueBefore, {}));
+    }
     m_writer->persist(item, todo, moveToCollectionId);
 }
 
@@ -2935,40 +2941,12 @@ TaskEntry TaskController::makeTaskEntry(const SharedTasks::Entry &cached, int in
     return TaskEntries::fromShared(m_shared, cached, indentLevel, hasChildren);
 }
 
-void TaskController::updateTask(qint64 itemId,
-                                const QString &summary,
-                                const QString &description,
-                                const QDateTime &dueDate,
-                                bool clearDue,
-                                int priority,
-                                const QStringList &categories)
+QVariant TaskController::editBase(qint64 itemId) const
 {
-    SharedTasks::Entry *cache = prepareEdit(itemId);
-    if (!cache) {
-        Q_EMIT error(i18n("Task not found."));
-        return;
-    }
-
-    if (!m_undo->applying()) {
-        m_undo->push(TaskUndo::snapshot(TaskLogic::UndoRecord::Kind::Edit, *cache));
-    }
-
-    KCalendarCore::Todo::Ptr todo = cache->todo;
-    todo->setSummary(summary.trimmed());
-    todo->setDescription(description);
-    todo->setPriority(priority);
-    todo->setCategories(categories);
-
-    if (clearDue) {
-        todo->setDtDue(QDateTime());
-    } else if (dueDate.isValid()) {
-        todo->setDtDue(dueDate);
-    }
-
-    persistTodo(cache->item, todo);
+    return QVariant::fromValue(cloneTodo(m_shared.tasks().value(itemId).todo));
 }
 
-void TaskController::updateTaskFull(qint64 itemId, const QVariantMap &fields)
+void TaskController::updateTaskFull(qint64 itemId, const QVariantMap &fields, const QVariant &opened)
 {
     SharedTasks::Entry *cache = prepareEdit(itemId);
     if (!cache) {
@@ -2976,14 +2954,13 @@ void TaskController::updateTaskFull(qint64 itemId, const QVariantMap &fields)
         return;
     }
 
-    KCalendarCore::Todo::Ptr todo = cache->todo;
     const Akonadi::Item originalItem = cache->item;
 
     if (!m_undo->applying()) {
         m_undo->push(TaskUndo::snapshot(TaskLogic::UndoRecord::Kind::Edit, *cache));
     }
 
-    TaskCalendar::applyEditorFields(todo, fields);
+    const TaskMerge::Result edit = TaskWriter::applyEdit(*cache, fields, opened.value<KCalendarCore::Todo::Ptr>());
 
     qint64 moveToCollectionId = -1;
     if (fields.contains(QStringLiteral("collectionId"))) {
@@ -3006,7 +2983,10 @@ void TaskController::updateTaskFull(qint64 itemId, const QVariantMap &fields)
         applyParentUid(cache, fields.value(QStringLiteral("parentUid")).toString(), effectiveCollectionId);
     }
 
-    persistTodo(originalItem, todo, moveToCollectionId);
+    persistTodo(originalItem, cache->todo, moveToCollectionId);
+    if (!edit.clashes.isEmpty()) {
+        m_writer->askAbout(itemId, edit);
+    }
 }
 
 void TaskController::createTaskFull(const QVariantMap &fields)

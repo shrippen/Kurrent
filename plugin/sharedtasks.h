@@ -46,6 +46,7 @@ public:
         KCalendarCore::Todo::Ptr submittedTodo;
         qint64 submittedMoveId = -1;
         qint64 revertCollectionId = -1;
+        QDateTime dueBefore; // when the edit under way began
     };
 
     /// The one instance of the process, created on first use (parent: the application).

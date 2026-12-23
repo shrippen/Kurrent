@@ -366,6 +366,20 @@ Item {
             compare(scene.log, ["drag 1", "drop"])
         }
 
+        // A sync starts to save the dragged task: the drag still ends with the release.
+        function test_draggedRowSyncs() {
+            const few = fewTasks()
+            mousePress(scene, 250, 10)
+            for (let y = 20; y <= 60; y += 10) {
+                mouseMove(scene, 250, y, 10, Qt.LeftButton)
+            }
+            fewRows.setProperty(0, "syncing", true)
+            waitForRendering(few, 50)
+            compare(scene.log, ["drag 1"])
+            mouseRelease(scene, 250, 60)
+            compare(scene.log, ["drag 1", "drop"])
+        }
+
         // The editor of an open row lies in the list, but in no row.
         function test_typingInTheOpenEditor() {
             const few = fewTasks()

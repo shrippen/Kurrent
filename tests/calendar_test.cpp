@@ -44,6 +44,8 @@ private Q_SLOTS:
     void nullTodoIsSafe();
     void reminderOffAtDueAndBefore();
     void snoozeSetsAbsoluteTime();
+    void snoozeKeepsTheReminder();
+    void snoozeReplacesASnooze();
     void reminderDueWindow();
     void dueAndStartFromTodo();
     void busyIntervalsAndIsBusyAt();
@@ -308,7 +310,7 @@ void CalendarTest::movedDueReplacesASnooze()
 
     const QVariantMap unchanged{{QStringLiteral("dueDate"), due}, {QStringLiteral("reminderMinutes"), 0}};
     TaskCalendar::applyEditorFields(todo, unchanged);
-    QCOMPARE(TaskCalendar::nextReminderTime(todo, due), due.addSecs(3600));
+    QCOMPARE(TaskCalendar::nextReminderTime(todo, due.addSecs(60)), due.addSecs(3600)); // the one at `due` has rung
 
     const QDateTime moved = due.addDays(7);
     TaskCalendar::applyEditorFields(todo, {{QStringLiteral("dueDate"), moved}, {QStringLiteral("reminderMinutes"), 0}});
@@ -499,6 +501,35 @@ void CalendarTest::snoozeSetsAbsoluteTime()
     QCOMPARE(TaskCalendar::nextReminderTime(todo, now), now.addSecs(15 * 60));
     TaskCalendar::snoozeReminder(todo, QStringLiteral("tomorrow"), now);
     QCOMPARE(TaskCalendar::nextReminderTime(todo, now).date(), QDate(2026, 8, 18));
+}
+
+// Snoozed, then moved by the menu, which knows nothing of alarms: the new date still reminds.
+void CalendarTest::snoozeKeepsTheReminder()
+{
+    const QDateTime due(QDate(2026, 8, 13), QTime(10, 0));
+    KCalendarCore::Todo::Ptr todo(new KCalendarCore::Todo);
+    todo->setSummary(QStringLiteral("Call bank"));
+    todo->setDtDue(due);
+    TaskCalendar::setReminderMinutes(todo, 15);
+    TaskCalendar::snoozeReminder(todo, QStringLiteral("1h"), due);
+    QCOMPARE(TaskCalendar::nextReminderTime(todo, due), due.addSecs(3600));
+
+    const QDateTime moved = due.addDays(7);
+    todo->setDtDue(moved);
+    QCOMPARE(TaskCalendar::nextReminderTime(todo, due.addDays(1)), moved.addSecs(-15 * 60));
+}
+
+void CalendarTest::snoozeReplacesASnooze()
+{
+    const QDateTime due(QDate(2026, 8, 13), QTime(10, 0));
+    KCalendarCore::Todo::Ptr todo(new KCalendarCore::Todo);
+    todo->setSummary(QStringLiteral("Call bank"));
+    todo->setDtDue(due);
+    TaskCalendar::setReminderMinutes(todo, 0);
+    TaskCalendar::snoozeReminder(todo, QStringLiteral("15m"), due);
+    TaskCalendar::snoozeReminder(todo, QStringLiteral("1h"), due);
+    QCOMPARE(todo->alarms().size(), 2);
+    QCOMPARE(TaskCalendar::nextReminderTime(todo, due.addSecs(60)), due.addSecs(3600));
 }
 
 void CalendarTest::reminderDueWindow()
