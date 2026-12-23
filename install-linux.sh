@@ -274,7 +274,7 @@ warn_immutable_distro() {
             warn "       rpm-ostree install plasma-workspace kf6-kcalendarcore kf6-ki18n kf6-kconfig \\"
             warn "         kf6-knotifications kf6-kglobalaccel kf6-kirigami akonadi-server akonadi-calendar"
             warn "     For a source build, also layer: cmake extra-cmake-modules gcc-c++ git gettext \\"
-            warn "       qt6-qtbase-devel qt6-qtdeclarative-devel kf6-*-devel akonadi-devel"
+            warn "       qt6-qtbase-devel qt6-qtdeclarative-devel kf6-*-devel akonadi-server-devel"
             warn "     Then: curl … | bash -s -- --no-deps --from-source"
             warn "  B) Run the normal installer inside Toolbx/Distrobox (mutable container)."
             warn "     Kurrent still installs to ~/.local on your user account."
@@ -504,10 +504,7 @@ install_build_deps() {
                 qt6-qtbase-devel qt6-qtdeclarative-devel \
                 kf6-kcalendarcore-devel kf6-ki18n-devel kf6-kconfig-devel \
                 kf6-knotifications-devel kf6-kglobalaccel-devel kf6-kirigami-devel \
-                kf6-kpackage plasma-workspace
-            if ! run_root dnf install -y kf6-akonadi-devel; then
-                run_root dnf install -y akonadi-devel
-            fi
+                kf6-krunner-devel kf6-kpackage akonadi-server-devel plasma-workspace
             run_root dnf install -y akonadi-calendar-devel || true
             ;;
         debian)

@@ -42,7 +42,7 @@ sudo dnf install cmake extra-cmake-modules gcc-c++ gettext \
     plasma-workspace
 ```
 
-Without the KRunner package the build leaves out the KRunner entries. `./install.sh` also starts the widget once to test it and needs `plasma-sdk` for that; `SKIP_PLASMOIDVIEWER=1` leaves the test out. To build on Fedora, install the packages above yourself, then run `./install.sh` or `install-linux.sh --from-source --no-deps`: the script does not choose the right ones there.
+Without the KRunner package the build leaves out the KRunner entries. `./install.sh` also starts the widget once to test it and needs `plasma-sdk` for that; `SKIP_PLASMOIDVIEWER=1` leaves the test out.
 
 ## Set up your accounts
 
