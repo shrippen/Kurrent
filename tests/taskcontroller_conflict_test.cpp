@@ -52,6 +52,8 @@ private Q_SLOTS:
     void openQuestionSurvivesNextConflict();
     void twoDateQuestionsAnswerApart();
     void laterAlarmSurvivesAnswer();
+    void laterAlarmSurvivesSecondConflict_data();
+    void laterAlarmSurvivesSecondConflict();
     void reloadAppliesFreshItem();
     void reloadClearsConflict();
     void revisionZeroRefetchesBeforeSubmit();
@@ -581,6 +583,54 @@ void TaskControllerConflictTest::laterAlarmSurvivesAnswer()
     m_controller->resolveMergeConflict({{QStringLiteral("reminder"), QStringLiteral("user")}});
     QTRY_COMPARE(TaskCalendar::reminderMinutesFromTodo(serverTodo()), 60);
     QCOMPARE(serverTodo()->alarms().size(), 2);
+}
+
+void TaskControllerConflictTest::laterAlarmSurvivesSecondConflict_data()
+{
+    QTest::addColumn<bool>("soundFirst"); // there when asked and removed since, or added since
+    QTest::newRow("added since") << false;
+    QTest::newRow("removed since") << true;
+}
+
+// As above, but the question about the reminder stays open over a second conflict.
+void TaskControllerConflictTest::laterAlarmSurvivesSecondConflict()
+{
+    QFETCH(bool, soundFirst);
+    const auto addSound = [](const KCalendarCore::Todo::Ptr &todo) {
+        const KCalendarCore::Alarm::Ptr sound = todo->newAlarm();
+        sound->setAudioAlarm(QStringLiteral("bell.ogg"));
+        sound->setEndOffset(KCalendarCore::Duration(-300, KCalendarCore::Duration::Seconds));
+        sound->setEnabled(true);
+    };
+    knowRevision();
+    changeServer([&](const KCalendarCore::Todo::Ptr &todo) {
+        TaskCalendar::setReminderMinutes(todo, 30);
+        if (soundFirst) {
+            addSound(todo);
+        }
+    });
+    QSignalSpy merge(m_controller, &TaskController::mergeConflictAvailable);
+    m_store->failNext(kConflictError);
+    m_controller->updateTaskFull(kTaskId, {{QStringLiteral("reminderMinutes"), 60}});
+    QTRY_COMPARE(merge.size(), 1);
+    QTRY_VERIFY(!m_controller->testTaskSyncing(kTaskId));
+
+    changeServer([&](const KCalendarCore::Todo::Ptr &todo) {
+        todo->setPriority(9);
+        if (soundFirst) {
+            todo->removeAlarm(todo->alarms().constLast());
+        } else {
+            addSound(todo);
+        }
+    });
+    m_store->failNext(kConflictError);
+    m_controller->updateTaskFull(kTaskId, {{QStringLiteral("priority"), 1}});
+    QTRY_COMPARE(merge.size(), 2);
+    QCOMPARE(m_controller->mergeFields().size(), 2);
+
+    m_controller->resolveMergeConflict({{QStringLiteral("reminder"), QStringLiteral("user")}});
+    QTRY_COMPARE(TaskCalendar::reminderMinutesFromTodo(serverTodo()), 60);
+    QCOMPARE(serverTodo()->alarms().size(), soundFirst ? 1 : 2);
 }
 
 void TaskControllerConflictTest::reloadAppliesFreshItem()

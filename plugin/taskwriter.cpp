@@ -37,6 +37,22 @@ qint64 pendingMove(const SharedTasks::Entry &cached)
 {
     return cached.persistQueued && cached.persistQueuedMoveId > 0 ? cached.persistQueuedMoveId : cached.submittedMoveId;
 }
+
+// `now` with the user's value for `keys`. The answer refers to the task as it was shown; what
+// changed since is kept.
+KCalendarCore::Todo::Ptr withAnswer(const QStringList &keys, const KCalendarCore::Todo::Ptr &shown,
+                                    const KCalendarCore::Todo::Ptr &user, const KCalendarCore::Todo::Ptr &now)
+{
+    const KCalendarCore::Todo::Ptr answer = cloneTodo(shown);
+    TaskMerge::take(keys, answer, user);
+    const TaskMerge::Result merge = TaskMerge::merge(shown, answer, now);
+    QStringList changedSince;
+    for (const QVariant &clash : merge.clashes) {
+        changedSince.append(clash.toMap().value(kKeyField).toString());
+    }
+    TaskMerge::take(changedSince, merge.merged, merge.mine);
+    return merge.merged;
+}
 }
 
 TaskWriter::TaskWriter(SharedTasks &shared, Online online, QObject *parent)
@@ -400,7 +416,7 @@ void TaskWriter::askAbout(qint64 itemId, const TaskMerge::Result &merge)
             || !TaskMerge::same(key, merge.merged, m_pendingMergeShown)) {
             continue;
         }
-        TaskMerge::copy(key, merge.mine, m_pendingMergeUserTodo);
+        TaskMerge::copy(key, merge.mine, withAnswer({key}, m_pendingMergeShown, m_pendingMergeUserTodo, merge.merged));
         fields.append(open);
     }
 
@@ -464,16 +480,7 @@ void TaskWriter::resolveMergeConflict(const QVariantMap &resolution)
         it->revertTodo = cloneTodo(it->todo);
         it->revertCollectionId = it->item.parentCollection().id();
     }
-    // The answer refers to the task as it was shown; what changed since is kept.
-    const KCalendarCore::Todo::Ptr answer = cloneTodo(shown);
-    TaskMerge::take(mine, answer, userTodo);
-    const TaskMerge::Result merge = TaskMerge::merge(shown, answer, it->todo);
-    QStringList changedSince;
-    for (const QVariant &clash : merge.clashes) {
-        changedSince.append(clash.toMap().value(kKeyField).toString());
-    }
-    TaskMerge::take(changedSince, merge.merged, merge.mine);
-    persist(it->item, merge.merged, -1);
+    persist(it->item, withAnswer(mine, shown, userTodo, it->todo), -1);
 }
 
 void TaskWriter::simulateMergeConflict()
