@@ -434,6 +434,9 @@ msgstr "Réduire les sous-tâches"
 msgid "Colour %1"
 msgstr "Couleur %1"
 
+msgid "Column"
+msgstr "Colonne"
+
 msgid "Column axis"
 msgstr "Axe des colonnes"
 
