@@ -29,9 +29,7 @@ struct Result {
 Result merge(const KCalendarCore::Todo::Ptr &base, const KCalendarCore::Todo::Ptr &user,
              const KCalendarCore::Todo::Ptr &server);
 
-/// Writes the value `from` has in the field `key` of a clash into `to`.
-void copy(const QString &key, const KCalendarCore::Todo::Ptr &to, const KCalendarCore::Todo::Ptr &from);
-/// The same for all fields answered with `from`; both dates, if one alone ended the task before its start.
+/// Writes the values `from` has in the fields `keys` of clashes into `to`; both dates, if one alone ended the task before its start.
 void take(const QStringList &keys, const KCalendarCore::Todo::Ptr &to, const KCalendarCore::Todo::Ptr &from);
 bool same(const QString &key, const KCalendarCore::Todo::Ptr &a, const KCalendarCore::Todo::Ptr &b);
 }

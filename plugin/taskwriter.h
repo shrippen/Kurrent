@@ -87,6 +87,11 @@ private:
     qint64 m_conflictItemId = -1;
     qint64 m_pendingMergeItemId = -1;
     QVariantList m_pendingMergeFields;
-    KCalendarCore::Todo::Ptr m_pendingMergeUserTodo;
-    KCalendarCore::Todo::Ptr m_pendingMergeShown; // the task as it was when the user was asked
+    // What one conflict asked: each answer refers to the task as that conflict showed it.
+    struct Question {
+        QStringList keys;
+        KCalendarCore::Todo::Ptr mine;
+        KCalendarCore::Todo::Ptr shown;
+    };
+    QList<Question> m_questions; // of m_pendingMergeItemId, oldest first
 };

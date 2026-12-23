@@ -51,6 +51,8 @@ private Q_SLOTS:
     void editAfterFailedRefetchKeepsBoth();
     void openQuestionSurvivesNextConflict();
     void twoDateQuestionsAnswerApart();
+    void dateAnswerFitsAfterSecondConflict_data();
+    void dateAnswerFitsAfterSecondConflict();
     void laterAlarmSurvivesAnswer();
     void laterAlarmSurvivesSecondConflict_data();
     void laterAlarmSurvivesSecondConflict();
@@ -559,6 +561,58 @@ void TaskControllerConflictTest::twoDateQuestionsAnswerApart()
                                         {QStringLiteral("dueDate"), QStringLiteral("server")}});
     QTRY_COMPARE(serverTodo()->dtStart().date(), march(5).date());
     QCOMPARE(serverTodo()->dtDue().date(), march(6).date());
+}
+
+void TaskControllerConflictTest::dateAnswerFitsAfterSecondConflict_data()
+{
+    QTest::addColumn<QString>("mineKey");
+    QTest::addColumn<int>("mineDay");
+    QTest::addColumn<QDate>("start");
+    QTest::addColumn<QDate>("due");
+    QTest::newRow("due date") << QStringLiteral("dueDate") << 12 << QDate(2030, 3, 10) << QDate(2030, 3, 12);
+    QTest::newRow("start") << QStringLiteral("startDate") << 13 << QDate(2030, 3, 13) << QDate(2030, 3, 15);
+}
+
+// The other program moved the other date past ours: "Mine" takes both dates, also when another
+// conflict followed before the answer.
+void TaskControllerConflictTest::dateAnswerFitsAfterSecondConflict()
+{
+    QFETCH(QString, mineKey);
+    QFETCH(int, mineDay);
+    QFETCH(QDate, start);
+    QFETCH(QDate, due);
+    const auto march = [](int day) { return QDateTime(QDate(2030, 3, day), QTime(9, 0)); };
+    knowRevision();
+    changeServer([&](const KCalendarCore::Todo::Ptr &todo) {
+        todo->setDtStart(march(10));
+        todo->setDtDue(march(15));
+    });
+    m_controller->testApplyExternalItem(m_store->item(kTaskId));
+    QSignalSpy merge(m_controller, &TaskController::mergeConflictAvailable);
+
+    changeServer([&](const KCalendarCore::Todo::Ptr &todo) {
+        if (mineKey == QLatin1String("dueDate")) {
+            todo->setDtStart(march(14));
+        } else {
+            todo->setDtDue(march(12));
+        }
+    });
+    m_store->failNext(kConflictError);
+    m_controller->updateTaskFull(kTaskId, {{mineKey, march(mineDay)}});
+    QTRY_COMPARE(merge.size(), 1);
+    QTRY_VERIFY(!m_controller->testTaskSyncing(kTaskId));
+
+    changeServer([](const KCalendarCore::Todo::Ptr &todo) {
+        todo->setPriority(kServerPriority);
+    });
+    m_store->failNext(kConflictError);
+    m_controller->updateTaskFull(kTaskId, {{QStringLiteral("priority"), kUserPriority}});
+    QTRY_COMPARE(merge.size(), 2);
+
+    m_controller->resolveMergeConflict({{mineKey, QStringLiteral("user")}});
+    QTRY_VERIFY(!m_controller->testTaskSyncing(kTaskId));
+    QCOMPARE(serverTodo()->dtStart().date(), start);
+    QCOMPARE(serverTodo()->dtDue().date(), due);
 }
 
 // An alarm another program adds while the dialog is open is not part of the question.
