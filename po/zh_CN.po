@@ -434,9 +434,6 @@ msgstr "折叠子任务"
 msgid "Colour %1"
 msgstr "颜色 %1"
 
-msgid "Column"
-msgstr "列"
-
 msgid "Column axis"
 msgstr "列轴"
 

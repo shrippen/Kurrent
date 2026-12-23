@@ -434,9 +434,6 @@ msgstr "サブタスクを折りたたむ"
 msgid "Colour %1"
 msgstr "色 %1"
 
-msgid "Column"
-msgstr "列"
-
 msgid "Column axis"
 msgstr "列の軸"
 

@@ -4,11 +4,14 @@
 #include "akonadiutil.h"
 #include "akonaditaskstore.h"
 
+#include <KLocalizedString>
+
+#include <QHash>
+
 namespace
 {
 const QString kChoiceUser = QStringLiteral("user");
-const QString kKeyField = QStringLiteral("key");
-const QString kParentField = QStringLiteral("parent");
+const QString kChoiceEdit = QStringLiteral("edit");
 
 QString storeKindName(AbstractTaskStore::Kind kind)
 {
@@ -32,10 +35,85 @@ bool isConflictError(const QString &errorString)
            || errorString.contains(QLatin1String("Concurrent"), Qt::CaseInsensitive);
 }
 
-// The other list the task was to move to, or -1; the later choice counts.
-qint64 pendingMove(const SharedTasks::Entry &cached)
+QVariant dateOrNull(bool has, const QDateTime &value)
 {
-    return cached.persistQueued && cached.persistQueuedMoveId > 0 ? cached.persistQueuedMoveId : cached.submittedMoveId;
+    return has ? QVariant(value) : QVariant();
+}
+
+// Fields both the user and the server changed away from base, e.g. priority 5 → 1 (user), 5 → 9 (server).
+QVariantList computeMergeDiff(const KCalendarCore::Todo::Ptr &base,
+                              const KCalendarCore::Todo::Ptr &user,
+                              const KCalendarCore::Todo::Ptr &server)
+{
+    QVariantList conflicts;
+    if (!base || !user || !server) {
+        return conflicts;
+    }
+
+    auto addIfConflict = [&](const QString &key, const QString &label,
+                             const QVariant &baseVal, const QVariant &userVal, const QVariant &serverVal) {
+        if (userVal == baseVal || serverVal == baseVal) {
+            return;
+        }
+        QVariantMap m;
+        m[QStringLiteral("key")] = key;
+        m[QStringLiteral("label")] = label;
+        m[QStringLiteral("userValue")] = userVal;
+        m[QStringLiteral("serverValue")] = serverVal;
+        m[QStringLiteral("baseValue")] = baseVal;
+        conflicts.append(m);
+    };
+    const QString comma = QStringLiteral(",");
+
+    addIfConflict(QStringLiteral("summary"), i18n("Summary"), base->summary(), user->summary(), server->summary());
+    addIfConflict(QStringLiteral("description"), i18n("Description"),
+                  base->description(), user->description(), server->description());
+    addIfConflict(QStringLiteral("priority"), i18n("Priority"), base->priority(), user->priority(), server->priority());
+    addIfConflict(QStringLiteral("percentComplete"), i18n("Progress"),
+                  base->percentComplete(), user->percentComplete(), server->percentComplete());
+    addIfConflict(QStringLiteral("categories"), i18n("Labels"), base->categories().join(comma),
+                  user->categories().join(comma), server->categories().join(comma));
+    addIfConflict(QStringLiteral("location"), i18n("Location"), base->location(), user->location(), server->location());
+    addIfConflict(QStringLiteral("dueDate"), i18n("Due date"), dateOrNull(base->hasDueDate(), base->dtDue()),
+                  dateOrNull(user->hasDueDate(), user->dtDue()), dateOrNull(server->hasDueDate(), server->dtDue()));
+    addIfConflict(QStringLiteral("startDate"), i18n("Start date"),
+                  dateOrNull(base->hasStartDate(), base->dtStart()),
+                  dateOrNull(user->hasStartDate(), user->dtStart()),
+                  dateOrNull(server->hasStartDate(), server->dtStart()));
+    return conflicts;
+}
+
+// Writes the user's value of one merge field into `merged`, by key.
+void applyUserValue(const KCalendarCore::Todo::Ptr &merged, const QString &key, const QVariant &uv)
+{
+    using Setter = std::function<void(const KCalendarCore::Todo::Ptr &, const QVariant &)>;
+    static const QHash<QString, Setter> setters = {
+        {QStringLiteral("summary"), [](const auto &t, const QVariant &v) { t->setSummary(v.toString()); }},
+        {QStringLiteral("description"), [](const auto &t, const QVariant &v) { t->setDescription(v.toString()); }},
+        {QStringLiteral("priority"), [](const auto &t, const QVariant &v) { t->setPriority(v.toInt()); }},
+        {QStringLiteral("percentComplete"), [](const auto &t, const QVariant &v) { t->setPercentComplete(v.toInt()); }},
+        {QStringLiteral("categories"),
+         [](const auto &t, const QVariant &v) { t->setCategories(v.toString().split(QLatin1Char(','), Qt::SkipEmptyParts)); }},
+        {QStringLiteral("location"), [](const auto &t, const QVariant &v) { t->setLocation(v.toString()); }},
+        {QStringLiteral("dueDate"), [](const auto &t, const QVariant &v) { t->setDtDue(v.toDateTime()); }},
+        {QStringLiteral("startDate"), [](const auto &t, const QVariant &v) { t->setDtStart(v.toDateTime()); }},
+    };
+    const auto setter = setters.constFind(key);
+    if (setter != setters.cend()) {
+        (*setter)(merged, uv);
+    }
+}
+
+// The merge field `key` of `fields`; empty when the dialog did not offer it.
+QVariantMap fieldOf(const QVariantList &fields, const QString &key)
+{
+    for (const QVariant &fv : fields) {
+        const QVariantMap field = fv.toMap();
+        if (field.value(QStringLiteral("key")).toString() == key) {
+            return field;
+        }
+    }
+    return {};
 }
 }
 
@@ -255,7 +333,6 @@ void TaskWriter::submitModify(SharedTasks::Entry &cached, qint64 moveToCollectio
 {
     KCalendarCore::Todo::Ptr snapshot = cloneTodo(cached.todo);
     cached.submittedTodo = snapshot;
-    cached.submittedMoveId = moveToCollectionId;
     cached.syncing = true;
     cached.inflight = 1;
     cached.persistQueued = false;
@@ -295,185 +372,122 @@ void TaskWriter::autoResolveConflict(qint64 itemId)
         return;
     }
 
-    // An edit made meanwhile waits like behind a write; it is merged too.
-    it->inflight = 1;
+    // The user's desired state, reapplied on the fresh item.
+    const KCalendarCore::Todo::Ptr desiredTodo = cloneTodo(it->submittedTodo);
     logAkonadi(QStringLiteral("autoResolveConflict: refetching itemId=%1 to reapply changes").arg(itemId));
 
     m_store->fetch(Akonadi::Item(itemId), this,
-                   [this, itemId](const Akonadi::Item &freshItem, const QString &error) {
+                   [this, itemId, desiredTodo](const Akonadi::Item &freshItem, const QString &error) {
         if (error.isEmpty()) {
-            applyFresh(itemId, freshItem);
+            applyFresh(itemId, freshItem, desiredTodo);
             return;
         }
 
         logAkonadi(QStringLiteral("autoResolveConflict: refetch failed for itemId=%1, surfacing error").arg(itemId));
-        refetchFailed(itemId);
+        auto failed = m_shared.tasks().find(itemId);
+        if (failed != m_shared.tasks().end()) {
+            failed->submittedTodo.clear();
+            failed->syncing = false;
+            failed->inflight = 0;
+            failed->revertTodo.clear();
+            failed->revertCollectionId = -1;
+        }
+        setConflict(itemId);
+        m_shared.notifyTasksChanged();
     });
 }
 
-// The other version is unknown. An edit made meanwhile is tried anew: it holds the failed one, and
-// another conflict merges both. revertTodo stays, as the base of that merge.
-void TaskWriter::refetchFailed(qint64 itemId)
-{
-    auto it = m_shared.tasks().find(itemId);
-    if (it != m_shared.tasks().end() && it->persistQueued) {
-        const qint64 moveId = pendingMove(*it);
-        it->persistQueuedMoveId = -1;
-        submitModify(*it, moveId);
-        return;
-    }
-
-    if (it != m_shared.tasks().end()) {
-        it->submittedTodo.clear();
-        it->syncing = false;
-        it->inflight = 0;
-    }
-    setConflict(itemId);
-    m_shared.notifyTasksChanged();
-}
-
-// Three-way merge of a conflict: base (last acknowledged), user (desired), server (fresh). What does
-// not clash is saved at once; the user is asked about the rest.
-void TaskWriter::applyFresh(qint64 itemId, const Akonadi::Item &freshItem)
+// Three-way merge of a conflict: base (last acknowledged), user (desired), server (fresh).
+void TaskWriter::applyFresh(qint64 itemId, const Akonadi::Item &freshItem, const KCalendarCore::Todo::Ptr &desiredTodo)
 {
     auto it = m_shared.tasks().find(itemId);
     if (it == m_shared.tasks().end()) {
         return;
     }
 
-    const KCalendarCore::Todo::Ptr userTodo = cloneTodo(it->persistQueued ? it->todo : it->submittedTodo);
-    const qint64 moveId = pendingMove(*it);
     const KCalendarCore::Todo::Ptr freshTodo = todoFromPayload(freshItem);
-    const KCalendarCore::Todo::Ptr baseTodo = it->revertTodo ? it->revertTodo : freshTodo;
-
-    TaskMerge::Result merge;
-    if (freshTodo) {
-        merge = TaskMerge::merge(baseTodo, userTodo, freshTodo);
-    } else {
-        merge.merged = userTodo;
-        merge.keepsMine = true;
-    }
-    logAkonadi(QStringLiteral("autoResolveConflict: itemId=%1 fresh rev=%2 clashes=%3 keepsMine=%4")
-                   .arg(itemId).arg(freshItem.revision()).arg(merge.clashes.size()).arg(merge.keepsMine));
-
     it->item = freshItem;
-    it->todo = merge.merged;
-    it->item.setPayload<KCalendarCore::Todo::Ptr>(merge.merged);
-    it->revertTodo = freshTodo ? cloneTodo(freshTodo) : KCalendarCore::Todo::Ptr();
+    if (freshTodo) {
+        it->todo = freshTodo;
+    }
     it->revertCollectionId = freshItem.parentCollection().id();
+
+    const KCalendarCore::Todo::Ptr baseTodo = it->revertTodo ? it->revertTodo : freshTodo;
+    const QVariantList conflicts = computeMergeDiff(baseTodo, desiredTodo, freshTodo);
+    if (!conflicts.isEmpty()) {
+        logAkonadi(QStringLiteral("autoResolveConflict: %1 conflicts for itemId=%2, showing dialog")
+                       .arg(conflicts.size()).arg(itemId));
+        m_pendingMergeItemId = itemId;
+        m_pendingMergeFields = conflicts;
+        m_pendingMergeFreshTodo = freshTodo;
+        setConflict(itemId);
+        Q_EMIT mergeConflictAvailable(conflicts, itemId);
+        return;
+    }
+
+    logAkonadi(QStringLiteral("autoResolveConflict: no field conflicts, auto-applying itemId=%1 with fresh rev=%2")
+                   .arg(itemId).arg(freshItem.revision()));
+    it->todo = desiredTodo;
+    it->item.setPayload<KCalendarCore::Todo::Ptr>(desiredTodo);
+    it->revertTodo = freshTodo ? cloneTodo(freshTodo) : KCalendarCore::Todo::Ptr();
+
+    const qint64 moveId = it->persistQueuedMoveId;
     it->persistQueuedMoveId = -1;
-
-    if (merge.keepsMine || moveId > 0) {
-        submitModify(*it, moveId);
-    } else {
-        settle(*it);
-    }
-    if (!merge.clashes.isEmpty()) {
-        askAbout(itemId, merge);
-    }
+    submitModify(*it, moveId);
 }
 
-// Nothing is on its way any more.
-void TaskWriter::settle(SharedTasks::Entry &cached)
-{
-    cached.submittedTodo.clear();
-    cached.revertTodo.clear();
-    cached.revertCollectionId = -1;
-    cached.persistQueued = false;
-    cached.syncing = false;
-    cached.inflight = 0;
-    m_shared.notifyTasksChanged();
-}
-
-// Questions still open for the same task stay, unless their field has changed since.
-void TaskWriter::askAbout(qint64 itemId, const TaskMerge::Result &merge)
-{
-    QStringList asked;
-    QVariantList fields;
-    for (const QVariant &clash : merge.clashes) {
-        asked.append(clash.toMap().value(kKeyField).toString());
-        fields.append(readable(clash.toMap()));
-    }
-    for (const QVariant &open : std::as_const(m_pendingMergeFields)) {
-        const QString key = open.toMap().value(kKeyField).toString();
-        if (m_pendingMergeItemId != itemId || asked.contains(key)
-            || !TaskMerge::same(key, merge.merged, m_pendingMergeShown)) {
-            continue;
-        }
-        TaskMerge::copy(key, merge.mine, m_pendingMergeUserTodo);
-        fields.append(open);
-    }
-
-    m_pendingMergeItemId = itemId;
-    m_pendingMergeUserTodo = merge.mine;
-    m_pendingMergeShown = cloneTodo(merge.merged);
-    m_pendingMergeFields = fields;
-    setConflict(itemId);
-    Q_EMIT mergeConflictAvailable(m_pendingMergeFields, itemId);
-}
-
-// The parent by its title instead of its uid.
-QVariantMap TaskWriter::readable(QVariantMap clash) const
-{
-    if (clash.value(kKeyField).toString() == kParentField) {
-        for (const QString &side : {QStringLiteral("baseValue"), QStringLiteral("userValue"), QStringLiteral("serverValue")}) {
-            clash[side] = titleOf(clash.value(side).toString());
-        }
-    }
-    return clash;
-}
-
-// The title of the task `uid`; the uid itself when it is not loaded.
-QString TaskWriter::titleOf(const QString &uid) const
-{
-    for (const SharedTasks::Entry &entry : std::as_const(m_shared.tasks())) {
-        if (entry.todo && entry.todo->uid() == uid) {
-            return entry.todo->summary();
-        }
-    }
-    return uid;
-}
-
-// The task holds the server's value of every field asked about: "server" is there already, "edit"
-// waits for the editor, "user" is written now, for the editor may be cancelled.
 void TaskWriter::resolveMergeConflict(const QVariantMap &resolution)
 {
     const qint64 itemId = m_pendingMergeItemId;
-    const KCalendarCore::Todo::Ptr userTodo = m_pendingMergeUserTodo;
-    const KCalendarCore::Todo::Ptr shown = m_pendingMergeShown;
-    QStringList mine;
-    for (const QVariant &field : std::as_const(m_pendingMergeFields)) {
-        const QString key = field.toMap().value(kKeyField).toString();
-        if (resolution.value(key).toString() == kChoiceUser) {
-            mine.append(key);
+    if (itemId < 0 || !m_pendingMergeFreshTodo) {
+        return;
+    }
+
+    auto it = m_shared.tasks().find(itemId);
+    if (it == m_shared.tasks().end()) {
+        clearPendingMerge();
+        return;
+    }
+
+    logAkonadi(QStringLiteral("resolveMergeConflict: applying resolution for itemId=%1 fields=%2")
+                   .arg(itemId).arg(resolution.size()));
+
+    // Start from the server's version; "server" keeps its value, "user" takes the user's.
+    KCalendarCore::Todo::Ptr merged(new KCalendarCore::Todo(*m_pendingMergeFreshTodo));
+    bool needsEditor = false;
+    bool keepsMine = false;
+    for (auto choice = resolution.constBegin(); choice != resolution.constEnd(); ++choice) {
+        const QString value = choice.value().toString();
+        if (value == kChoiceEdit) {
+            needsEditor = true;
+            continue;
+        }
+        const QVariantMap field = fieldOf(m_pendingMergeFields, choice.key());
+        if (value == kChoiceUser && !field.isEmpty()) {
+            applyUserValue(merged, choice.key(), field.value(QStringLiteral("userValue")));
+            keepsMine = true;
         }
     }
+
+    it->todo = merged;
+    it->item.setPayload<KCalendarCore::Todo::Ptr>(merged);
+    it->revertTodo = cloneTodo(m_pendingMergeFreshTodo);
+    it->revertCollectionId = it->item.parentCollection().id();
     clearPendingMerge();
-    if (itemId < 0 || !userTodo) {
+    m_conflictItemId = -1;
+    Q_EMIT conflictItemIdChanged();
+
+    // "edit" waits for the editor, at the server's value. What was chosen besides is saved now,
+    // for the editor may be cancelled.
+    if (needsEditor && !keepsMine) {
+        it->syncing = false;
+        m_shared.notifyTasksChanged();
         return;
     }
 
-    dismissConflict();
-    auto it = m_shared.tasks().find(itemId);
-    if (it == m_shared.tasks().end() || !it->todo || mine.isEmpty()) {
-        return;
-    }
-
-    logAkonadi(QStringLiteral("resolveMergeConflict: itemId=%1 keeps %2").arg(itemId).arg(mine.join(QLatin1Char(','))));
-    if (!it->revertTodo) {
-        it->revertTodo = cloneTodo(it->todo);
-        it->revertCollectionId = it->item.parentCollection().id();
-    }
-    // The answer refers to the task as it was shown; what changed since is kept.
-    const KCalendarCore::Todo::Ptr answer = cloneTodo(shown);
-    TaskMerge::take(mine, answer, userTodo);
-    const TaskMerge::Result merge = TaskMerge::merge(shown, answer, it->todo);
-    QStringList changedSince;
-    for (const QVariant &clash : merge.clashes) {
-        changedSince.append(clash.toMap().value(kKeyField).toString());
-    }
-    TaskMerge::take(changedSince, merge.merged, merge.mine);
-    persist(it->item, merge.merged, -1);
+    it->submittedTodo = cloneTodo(merged);
+    it->syncing = true;
+    submitModify(*it, -1);
 }
 
 void TaskWriter::simulateMergeConflict()
@@ -482,7 +496,7 @@ void TaskWriter::simulateMergeConflict()
         logAkonadi(QStringLiteral("testMergeConflict: no tasks in cache"));
         return;
     }
-    auto it = m_shared.tasks().begin();
+    auto it = m_shared.tasks().constBegin();
     const qint64 itemId = it.key();
     if (!it->todo) {
         return;
@@ -496,12 +510,12 @@ void TaskWriter::simulateMergeConflict()
     userTodo->setPriority(1);
     serverTodo->setPriority(9);
 
-    it->todo = serverTodo;
-    it->item.setPayload<KCalendarCore::Todo::Ptr>(serverTodo);
-    const TaskMerge::Result merge = TaskMerge::merge(baseTodo, userTodo, serverTodo);
+    m_pendingMergeItemId = itemId;
+    m_pendingMergeFreshTodo = serverTodo;
+    m_pendingMergeFields = computeMergeDiff(baseTodo, userTodo, serverTodo);
     logAkonadi(QStringLiteral("testMergeConflict: showing %1 conflicting fields for itemId=%2")
-                   .arg(merge.clashes.size()).arg(itemId));
-    askAbout(itemId, merge);
+                   .arg(m_pendingMergeFields.size()).arg(itemId));
+    Q_EMIT mergeConflictAvailable(m_pendingMergeFields, itemId);
 }
 
 void TaskWriter::reload(qint64 itemId)
@@ -542,6 +556,5 @@ void TaskWriter::clearPendingMerge()
 {
     m_pendingMergeItemId = -1;
     m_pendingMergeFields.clear();
-    m_pendingMergeUserTodo.clear();
-    m_pendingMergeShown.clear();
+    m_pendingMergeFreshTodo.clear();
 }

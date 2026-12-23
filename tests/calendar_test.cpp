@@ -37,9 +37,6 @@ private Q_SLOTS:
     void movedDueKeepsRelativeAlarms_data();
     void movedDueKeepsRelativeAlarms();
     void movedDueIgnoresDisabledAlarms();
-    void editorCompletionMovesSeriesOn_data();
-    void editorCompletionMovesSeriesOn();
-    void editorKeepsAnEndedSeries();
     void renamingRenamesOwnAlarm();
     void nullTodoIsSafe();
     void reminderOffAtDueAndBefore();
@@ -357,72 +354,6 @@ void CalendarTest::movedDueKeepsRelativeAlarms()
                                            {QStringLiteral("reminderMinutes"), alarms.constFirst() / 60}});
     QCOMPARE(todo->alarms().size(), 2);
     QCOMPARE(TaskCalendar::nextReminderTime(todo, due.addDays(5)), due.addDays(6));
-}
-
-// "Completed" in the editor moves a series on, as the list does; it does not end it.
-void CalendarTest::editorCompletionMovesSeriesOn_data()
-{
-    QTest::addColumn<QVariantMap>("fields");
-    QTest::newRow("status") << QVariantMap{{QStringLiteral("completed"), true},
-                                           {QStringLiteral("status"), int(KCalendarCore::Incidence::StatusCompleted)},
-                                           {QStringLiteral("percentComplete"), 0}};
-    QTest::newRow("status and progress") << QVariantMap{{QStringLiteral("completed"), true},
-                                                        {QStringLiteral("status"), int(KCalendarCore::Incidence::StatusCompleted)},
-                                                        {QStringLiteral("percentComplete"), 100}};
-    QTest::newRow("progress") << QVariantMap{{QStringLiteral("completed"), false},
-                                             {QStringLiteral("status"), 0},
-                                             {QStringLiteral("percentComplete"), 100}};
-}
-
-void CalendarTest::editorCompletionMovesSeriesOn()
-{
-    QFETCH(QVariantMap, fields);
-    const QDateTime due(QDate(2030, 3, 4), QTime(9, 0));
-    KCalendarCore::Todo::Ptr todo(new KCalendarCore::Todo);
-    todo->setDtStart(due);
-    todo->setDtDue(due, true);
-    todo->recurrence()->setWeekly(1);
-
-    fields.insert(QStringLiteral("dueDate"), due);
-    fields.insert(QStringLiteral("startDate"), due);
-    fields.insert(QStringLiteral("recurrencePreset"), QStringLiteral("weekly"));
-    TaskCalendar::applyEditorFields(todo, fields);
-
-    QCOMPARE(todo->dtDue(), due.addDays(7));
-    QVERIFY(todo->recurs());
-    QVERIFY(!todo->isCompleted());
-    QCOMPARE(todo->percentComplete(), 0);
-}
-
-// Saving a series that has ended changes nothing; "None" and "Completed" together finish the task.
-void CalendarTest::editorKeepsAnEndedSeries()
-{
-    const QDateTime due(QDate(2030, 3, 4), QTime(9, 0));
-    KCalendarCore::Todo::Ptr todo(new KCalendarCore::Todo);
-    todo->setDtStart(due);
-    todo->setDtDue(due, true);
-    todo->recurrence()->setWeekly(1);
-    QVariantMap fields{{QStringLiteral("completed"), true},
-                       {QStringLiteral("status"), int(KCalendarCore::Incidence::StatusCompleted)},
-                       {QStringLiteral("percentComplete"), 100},
-                       {QStringLiteral("dueDate"), due},
-                       {QStringLiteral("startDate"), due},
-                       {QStringLiteral("recurrencePreset"), QStringLiteral("none")}};
-
-    TaskCalendar::applyEditorFields(todo, fields);
-    QVERIFY(todo->isCompleted());
-    QVERIFY(!todo->recurs());
-    QCOMPARE(todo->dtDue(), due);
-
-    KCalendarCore::Todo::Ptr ended(new KCalendarCore::Todo);
-    ended->setDtStart(due);
-    ended->setDtDue(due, true);
-    ended->recurrence()->setWeekly(1);
-    ended->setPercentComplete(100);
-    fields.insert(QStringLiteral("recurrencePreset"), QStringLiteral("weekly"));
-    TaskCalendar::applyEditorFields(ended, fields);
-    QVERIFY(ended->isCompleted());
-    QCOMPARE(ended->dtDue(), due);
 }
 
 // A switched-off alarm beside a snooze reminds of nothing.

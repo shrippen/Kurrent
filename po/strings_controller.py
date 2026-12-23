@@ -11,7 +11,6 @@ CONTROLLER = {
         "Add Kurrent task": "Kurrent-Aufgabe hinzufügen",
         "Akonadi is not available.": "Akonadi ist nicht verfügbar.",
         "Cannot create a circular task hierarchy.": "Aufgaben können nicht im Kreis voneinander abhängen.",
-        "Column": "Spalte",
         "Drop tasks onto a specific period, not onto Overdue or Later.":
             "Aufgaben auf einen bestimmten Zeitraum ziehen, nicht auf Überfällig oder Später.",
         "Due %1": "Fällig %1",
@@ -38,7 +37,6 @@ CONTROLLER = {
         "Add Kurrent task": "Añadir tarea de Kurrent",
         "Akonadi is not available.": "Akonadi no está disponible.",
         "Cannot create a circular task hierarchy.": "No se puede crear una jerarquía de tareas circular.",
-        "Column": "Columna",
         "Drop tasks onto a specific period, not onto Overdue or Later.":
             "Suelta las tareas en un periodo concreto, no en Vencidas ni en Más adelante.",
         "Due %1": "Vence %1",
@@ -65,7 +63,6 @@ CONTROLLER = {
         "Add Kurrent task": "Ajouter une tâche Kurrent",
         "Akonadi is not available.": "Akonadi n’est pas disponible.",
         "Cannot create a circular task hierarchy.": "Impossible de créer une hiérarchie de tâches circulaire.",
-        "Column": "Colonne",
         "Drop tasks onto a specific period, not onto Overdue or Later.":
             "Déposez les tâches sur une période précise, pas sur En retard ou Plus tard.",
         "Due %1": "Échéance %1",
@@ -92,7 +89,6 @@ CONTROLLER = {
         "Add Kurrent task": "Kurrent タスクを追加",
         "Akonadi is not available.": "Akonadi を利用できません。",
         "Cannot create a circular task hierarchy.": "循環するタスク階層は作成できません。",
-        "Column": "列",
         "Drop tasks onto a specific period, not onto Overdue or Later.":
             "タスクは「期限超過」や「それ以降」ではなく、特定の期間にドロップしてください。",
         "Due %1": "期限 %1",
@@ -119,7 +115,6 @@ CONTROLLER = {
         "Add Kurrent task": "添加 Kurrent 任务",
         "Akonadi is not available.": "Akonadi 不可用。",
         "Cannot create a circular task hierarchy.": "无法创建循环的任务层级。",
-        "Column": "列",
         "Drop tasks onto a specific period, not onto Overdue or Later.":
             "请将任务拖放到具体时段，而不是“逾期”或“更晚”。",
         "Due %1": "到期 %1",

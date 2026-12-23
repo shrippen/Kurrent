@@ -145,7 +145,7 @@ Beide teilen sich `components/MatrixGrid.qml`: **ein** `GridLayout` in einer `Fl
 - Geteilte Kalender = Projekte; Schreibregeln wie heute.
 - **ATTENDEE / ORGANIZER:** read-only anzeigen wenn im VTODO; Editor nur wenn Server schreibt.
 - **COMMENT:** anzeigen/anhängen wenn Roundtrip; sonst **DESCRIPTION**.
-- **CLASS**, **PERCENT-COMPLETE**, **URL/LOCATION/GEO** wie Editor/Join; Konflikt beim Speichern → Item neu laden, 3-Wege-Abgleich je Feld (`plugin/taskmerge.*`); der Dialog fragt nur bei Widerspruch.
+- **CLASS**, **PERCENT-COMPLETE**, **URL/LOCATION/GEO** wie Editor/Join; Konflikt bei Job-Fehler → Item neu laden, kein 3-Wege-Merge in 1.0.
 - Anhänge, volles Kommentar-Threading, Einladungs-Workflow **nach 1.0**.
 
 ### Custom Properties (Kanban)

@@ -44,7 +44,6 @@ public:
         qint64 persistQueuedMoveId = -1;
         KCalendarCore::Todo::Ptr revertTodo;
         KCalendarCore::Todo::Ptr submittedTodo;
-        qint64 submittedMoveId = -1;
         qint64 revertCollectionId = -1;
     };
 

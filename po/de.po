@@ -434,9 +434,6 @@ msgstr "Unteraufgaben einklappen"
 msgid "Colour %1"
 msgstr "Farbe %1"
 
-msgid "Column"
-msgstr "Spalte"
-
 msgid "Column axis"
 msgstr "Spaltenachse"
 

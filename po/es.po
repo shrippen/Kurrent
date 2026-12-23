@@ -434,9 +434,6 @@ msgstr "Contraer subtareas"
 msgid "Colour %1"
 msgstr "Color %1"
 
-msgid "Column"
-msgstr "Columna"
-
 msgid "Column axis"
 msgstr "Eje de columnas"
 

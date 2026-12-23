@@ -1,7 +1,6 @@
 #pragma once
 
 #include "sharedtasks.h"
-#include "taskmerge.h"
 #include "taskstore.h"
 
 #include <KCalendarCore/Todo>
@@ -22,9 +21,9 @@
  *        └── finished (create, delete) ───┘  └──────── finished ──────────┘
  *
  * A conflict refetches the task and merges the user's edit into the server's
- * version (TaskMerge; three-way: last acknowledged, user, server). The result is
- * submitted again on the fresh revision; fields both sides changed differently
- * keep the server's value and go to the user (mergeConflictAvailable).
+ * version (three-way: last acknowledged, user, server). Fields both sides
+ * changed go to the user (mergeConflictAvailable); otherwise the edit is
+ * submitted again on the fresh revision.
  */
 class TaskWriter : public QObject
 {
@@ -70,12 +69,7 @@ private:
     void onStoreFinished(const AbstractTaskStore::Result &result);
     void submitModify(SharedTasks::Entry &cached, qint64 moveToCollectionId);
     void autoResolveConflict(qint64 itemId);
-    void refetchFailed(qint64 itemId);
-    void applyFresh(qint64 itemId, const Akonadi::Item &freshItem);
-    void settle(SharedTasks::Entry &cached);
-    void askAbout(qint64 itemId, const TaskMerge::Result &merge);
-    QVariantMap readable(QVariantMap clash) const;
-    QString titleOf(const QString &uid) const;
+    void applyFresh(qint64 itemId, const Akonadi::Item &freshItem, const KCalendarCore::Todo::Ptr &desiredTodo);
     enum class Failure { Error, Conflict };
     void rollBack(SharedTasks::Entry &cached, qint64 itemId, const QString &errorString, Failure failure);
     void setConflict(qint64 itemId);
@@ -87,6 +81,5 @@ private:
     qint64 m_conflictItemId = -1;
     qint64 m_pendingMergeItemId = -1;
     QVariantList m_pendingMergeFields;
-    KCalendarCore::Todo::Ptr m_pendingMergeUserTodo;
-    KCalendarCore::Todo::Ptr m_pendingMergeShown; // the task as it was when the user was asked
+    KCalendarCore::Todo::Ptr m_pendingMergeFreshTodo;
 };
