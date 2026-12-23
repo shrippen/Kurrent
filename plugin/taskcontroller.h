@@ -6,6 +6,7 @@
 #include "sharedtasks.h"
 #include "taskagenda.h"
 #include "taskcalendar.h"
+#include "taskentry.h"
 #include "tasklistmodel.h"
 #include "taskreminders.h"
 #include "tasklogic.h"
@@ -315,6 +316,7 @@ public:
     Q_INVOKABLE QVariantMap taskRowSnapshot(int row) const;
     // Inspector: current state of one task by item id (empty if unknown / being deleted).
     Q_INVOKABLE QVariantMap taskSnapshotById(qint64 itemId) const;
+    Q_INVOKABLE QVariantMap paletteMatches(const QString &title) const; // palette: `tasks`, `exists`
     // Inspector: direct subtasks (RELATED-TO == uid), sorted by summary.
     Q_INVOKABLE QVariantList childTasks(const QString &uid) const;
     Q_INVOKABLE void moveTaskToKanbanColumn(qint64 itemId, const QString &columnKey);
@@ -394,11 +396,7 @@ public:
     Q_INVOKABLE QVariantMap heatmapCountsAll(const QDate &start, const QDate &end, const QString &mode) const { return m_agenda->heatmapCountsAll(start, end, mode); }
     /** Heatmap of the shown period: the month of `monthStart`, or the `years` listed (newest
      *  first). {counts, total, perDay, bestCount, bestKey} (TaskLogic::summarizeHeatmap). */
-    Q_INVOKABLE QVariantMap heatmapPeriod(const QDate &monthStart, const QVariantList &years,
-                                          const QString &mode) const
-    {
-        return m_agenda->heatmapPeriod(visibleTasks(), monthStart, years, mode);
-    }
+    Q_INVOKABLE QVariantMap heatmapPeriod(const QDate &monthStart, const QVariantList &years, const QString &mode) const { return m_agenda->heatmapPeriod(visibleTasks(), monthStart, years, mode); }
     /** Tasks behind one heatmap cell (same sources as the counts), sorted by summary. */
     Q_INVOKABLE QVariantList heatmapTasksForDay(const QDate &day, const QString &mode) const { return m_agenda->heatmapTasksForDay(visibleTasks(), day, mode); }
     /** Installed task app for the settings ("KOrganizer" / "Merkuro"); empty if none. */
@@ -426,12 +424,14 @@ public:
     Q_INVOKABLE QStringList sidebarLocations() const;
     /** Projects a new task can go to: enabled, writable, not hidden; {collectionId, name}. */
     Q_INVOKABLE QVariantList writableProjects() const;
-    /** Project for a new task without a Quick Add project: the selected one, else the
+    /** Project for a new task without a Quick Add project: `selected` (-1 = none), else the
      *  newTaskProjectMode rule, else the only writable one. {collectionId, ask, choices}. */
-    Q_INVOKABLE QVariantMap newTaskTarget() const;
+    Q_INVOKABLE QVariantMap newTaskTarget(qint64 selected) const;
     /** Project picker rows; scope "sidebar" (writable, not hidden, with tasks) or "all"
-     *  (every writable one). The current project always stays listed. */
+     *  (every writable one) or "enabled" (read-only too, not hidden). The current one stays. */
     Q_INVOKABLE QVariantList projectChoices(qint64 currentId, const QString &scope) const;
+    /** The Focus layout's rows (TaskEntries::focusRows); the sidebar's selection does not apply. */
+    Q_INVOKABLE QVariantList focusRows(const QString &search, qint64 collectionId) const { return TaskEntries::focusRows(snapshotAllTasks(), search, collectionId); }
     void setCatchUpEnabled(bool enabled);
     void setCatchUpDays(int days);
     void setMorningHour(int hour);
@@ -479,6 +479,9 @@ public:
     Q_INVOKABLE void selectMatrixHorizon(int periods);
     /** Persist a plain preference (e.g. "planShowUndated", "sidebarWidthUnits"). */
     Q_INVOKABLE void storeSetting(const QString &key, const QVariant &value);
+    /** What the update check remembers: no setting, so "Apply" cannot bring an old state back. */
+    Q_INVOKABLE QString updateMemory() const;
+    Q_INVOKABLE void storeUpdateMemory(const QString &memory);
     Q_INVOKABLE void refresh();
     Q_INVOKABLE void syncNow();
     Q_INVOKABLE void createTask(const QString &summary, qint64 collectionId);
@@ -657,7 +660,6 @@ private:
     bool isProjectHidden(qint64 collectionId) const;
     const TaskLogic::SmartViewDef *smartViewFor(const QString &viewId) const;
     TaskLogic::QuickAddContext quickAddContext(const QString &uiLanguage, const QVariantList &projects) const;
-    QVariantMap quickAddToVariant(const TaskLogic::QuickAdd &parsed) const;
     void updateEmptyKind();
     void applyUndoRecord(const TaskLogic::UndoRecord &record);
     bool undoNonEdit(const TaskLogic::UndoRecord &record);

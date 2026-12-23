@@ -22,7 +22,7 @@ ColumnLayout {
     property bool interactionsSuspended: false
 
     property var expandedItemId: -1
-    property var selectedItemId: -1
+    property var selectedItemId: -1 // the row that had the focus last: E, X, T and Delete act on it
     property int expandedIndex: -1
     property bool deleteModeEnabled: false
 
@@ -99,13 +99,13 @@ ColumnLayout {
         return ids
     }
 
-    function openSelectedFullEditor() {
-        if (selectedItemId < 0 || !dragHost || !dragHost.openFullEditor) {
+    function openRow(itemId) {
+        if (itemId < 0 || !dragHost || !dragHost.openFullEditor) {
             return
         }
         for (var i = 0; i < taskList.count; ++i) {
             var item = taskList.itemAtIndex(i)
-            if (item && item.task && item.task.itemId === selectedItemId) {
+            if (item && item.task && item.task.itemId === itemId) {
                 dragHost.openFullEditor(item.taskSnapshot ? item.taskSnapshot() : item.task)
                 return
             }
@@ -113,15 +113,8 @@ ColumnLayout {
     }
 
     function requestDelete(itemId) {
-        if (Plasmoid.configuration.confirmDelete) {
-            pendingDeleteId = itemId
-            confirmDeleteDialog.open()
-            return
-        }
-        controller.deleteTask(itemId)
+        confirmDelete.request(itemId)
     }
-
-    property var pendingDeleteId: -1
 
     Timer {
         id: searchDebounce
@@ -227,15 +220,6 @@ ColumnLayout {
 
     Kirigami.PlaceholderMessage {
         Layout.fillWidth: true
-        Layout.fillHeight: true
-        visible: controller.emptyKind === "no-collections"
-        icon.name: "view-calendar-tasks"
-        text: i18n("No task lists")
-        explanation: i18n("Enable a calendar in Configure Kurrent → Projects, or add a CalDAV resource in Merkuro or KOrganizer.")
-    }
-
-    Kirigami.PlaceholderMessage {
-        Layout.fillWidth: true
         visible: controller.emptyKind === "error"
         icon.name: "dialog-error"
         text: i18n("Could not load tasks")
@@ -316,12 +300,13 @@ ColumnLayout {
         Layout.fillHeight: true
         implicitHeight: 0
 
-        ListView {
+        CardListView {
         id: taskList
         anchors.fill: parent
         implicitHeight: 0
         clip: true
         model: controller.taskModel
+        onRowFocused: itemId => root.selectedItemId = itemId
         visible: controller.emptyKind === "" || controller.emptyKind === "empty"
         reuseItems: true
         // True while Kirigami.WheelHandler is driving contentY (moving/flicking stay false).
@@ -406,7 +391,6 @@ ColumnLayout {
         }
         // Prefetch ~2 viewports so scroll rarely instantiates rows mid-gesture.
         cacheBuffer: Math.max(Math.round(height * 2), Math.round(Kirigami.Units.gridUnit * 24))
-        spacing: 0
 
         // When the model is applying chunked row operations, snap rows
         // instantly (duration 0) to prevent displaced-transition overlap
@@ -826,26 +810,10 @@ ColumnLayout {
         }
     }
 
-    QQC2.Dialog {
-        id: confirmDeleteDialog
-        KanteDialogSkin { dialog: confirmDeleteDialog }
+    ConfirmDelete {
+        id: confirmDelete
+        controller: root.controller
         parent: root.dragHost || root
-        popupType: QQC2.Popup.Item
-        modal: true
-        title: i18n("Delete task?")
-        standardButtons: QQC2.Dialog.Yes | QQC2.Dialog.No
-        onAccepted: {
-            if (root.pendingDeleteId >= 0) {
-                controller.deleteTask(root.pendingDeleteId)
-            }
-            root.pendingDeleteId = -1
-        }
-        onRejected: root.pendingDeleteId = -1
-        QQC2.Label {
-            text: i18n("Delete this task?")
-            wrapMode: Text.WordWrap
-            width: Kirigami.Units.gridUnit * 16
-        }
     }
 
     // hiddenProjects only re-triggers the binding; the controller applies it.

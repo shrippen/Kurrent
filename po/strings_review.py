@@ -4,6 +4,39 @@ Each row: msgid (as written in QML, escapes kept), de, es, fr, ja, zh_CN. None =
 """
 
 _ROWS = [
+    ('Custom rule', 'Eigene Regel', 'Regla propia', 'Règle personnalisée', 'カスタムルール', '自定义规则'),
+    ('Someday', 'Irgendwann', 'Algún día', 'Un jour', 'いつか', '将来'),
+    ('Soon', 'Bald', 'Pronto', 'Bientôt', '近いうち', '近期'),
+    ('Now', 'Jetzt', 'Ahora', 'Maintenant', '今', '现在'),
+    ('Focus', 'Fokus', 'Enfoque', 'Focus', 'フォーカス', '专注'),
+    ('Classic', 'Klassisch', 'Clásico', 'Classique', 'クラシック', '经典'),
+    ('Layout', 'Aufbau', 'Diseño', 'Disposition', 'レイアウト', '布局'),
+    ('Settings', 'Einstellungen', 'Ajustes', 'Paramètres', '設定', '设置'),
+    ('How do you work?', 'Wie arbeitest du?', '¿Cómo trabajas?', 'Comment travaillez-vous ?', 'どのように作業しますか？', '你习惯怎样工作？'),
+    ('Only what is due now', 'Nur was jetzt ansteht', 'Solo lo que toca ahora', 'Seulement ce qui presse', '今やることだけ', '只看当前要做的'),
+    ('Everything in view', 'Alles im Blick', 'Todo a la vista', 'Tout en vue', 'すべてを表示', '一览全部'),
+    ('Reschedule', 'Verschieben', 'Reprogramar', 'Reporter', '日付を変更', '改期'),
+    ('Down: results · Enter: apply · Esc: close', '↓: Ergebnisse · Enter: anwenden · Esc: schließen', '↓: resultados · Intro: aplicar · Esc: cerrar', '↓ : résultats · Entrée : appliquer · Échap : fermer', '↓: 結果 · Enter: 適用 · Esc: 閉じる', '↓：结果 · Enter：应用 · Esc：关闭'),
+    ('j/k: move · x: complete · t: tomorrow · e: edit · /: field', 'j/k: bewegen · x: erledigen · t: morgen · e: bearbeiten · /: Feld', 'j/k: mover · x: completar · t: mañana · e: editar · /: campo', 'j/k : déplacer · x : terminer · t : demain · e : modifier · / : champ', 'j/k: 移動 · x: 完了 · t: 明日 · e: 編集 · /: 入力欄', 'j/k：移动 · x：完成 · t：明天 · e：编辑 · /：输入框'),
+    ('Type to add a task or find one', 'Tippen, um eine Aufgabe anzulegen oder zu finden', 'Escribe para añadir o buscar una tarea', 'Tapez pour ajouter ou trouver une tâche', '入力してタスクを追加または検索', '输入以添加或查找任务'),
+    ('Already exists', 'Gibt es schon', 'Ya existe', 'Existe déjà', 'すでにあります', '已存在'),
+    ('Add: %1', 'Anlegen: %1', 'Añadir: %1', 'Ajouter : %1', '追加: %1', '添加：%1'),
+    ('Add or find a task…', 'Aufgabe anlegen oder finden…', 'Añadir o buscar una tarea…', 'Ajouter ou trouver une tâche…', 'タスクを追加または検索…', '添加或查找任务…'),
+    ('Fetches https://shrippen.github.io/versions.json once a day, without parameters or cookies.', 'Ruft einmal am Tag https://shrippen.github.io/versions.json ab, ohne Parameter oder Cookies.', 'Descarga https://shrippen.github.io/versions.json una vez al día, sin parámetros ni cookies.', 'Récupère https://shrippen.github.io/versions.json une fois par jour, sans paramètres ni cookies.', '1日1回 https://shrippen.github.io/versions.json を取得します。パラメータや Cookie は送りません。', '每天获取一次 https://shrippen.github.io/versions.json，不带参数或 Cookie。'),
+    ('Check for a newer release', 'Nach neuer Version suchen', 'Buscar una versión nueva', 'Rechercher une nouvelle version', '新しいバージョンを確認する', '检查新版本'),
+    ('Updates', 'Updates', 'Actualizaciones', 'Mises à jour', 'アップデート', '更新'),
+    ('Release notes', 'Versionshinweise', 'Notas de la versión', 'Notes de version', 'リリースノート', '发行说明'),
+    ('Version %1 is available.', 'Version %1 ist verfügbar.', 'La versión %1 está disponible.', 'La version %1 est disponible.', 'バージョン %1 が利用できます。', '版本 %1 已可用。'),
+    ('Check again', 'Erneut prüfen', 'Comprobar de nuevo', 'Vérifier à nouveau', '再確認', '重新检查'),
+    ('Neither Merkuro nor KOrganizer was found; install one of them first.', 'Weder Merkuro noch KOrganizer wurde gefunden; installiere zuerst eines davon.', 'No se ha encontrado Merkuro ni KOrganizer; instala primero uno de ellos.', 'Ni Merkuro ni KOrganizer n’a été trouvé ; installez d’abord l’un des deux.', 'MerkuroもKOrganizerも見つかりません。まずどちらかをインストールしてください。', '未找到 Merkuro 或 KOrganizer；请先安装其中一个。'),
+    ('Kurrent needs a calendar that can hold tasks; it has no login of its own.', 'Kurrent braucht einen Kalender, der Aufgaben aufnimmt; eine eigene Anmeldung hat es nicht.', 'Kurrent necesita un calendario que admita tareas; no tiene inicio de sesión propio.', 'Kurrent a besoin d’un calendrier qui accepte les tâches ; il n’a pas de connexion propre.', 'Kurrentにはタスクを保存できるカレンダーが必要です。Kurrent自体にログイン機能はありません。', 'Kurrent 需要一个可存放任务的日历；它本身没有登录功能。'),
+    ('Come back: the lists appear by themselves.', 'Komm zurück: Die Listen erscheinen von selbst.', 'Vuelve: las listas aparecen solas.', 'Revenez : les listes apparaissent d’elles-mêmes.', 'ここに戻ると、リストが自動的に表示されます。', '返回此处：列表会自动出现。'),
+    ('Add a calendar or account there.', 'Füge dort einen Kalender oder ein Konto hinzu.', 'Añade allí un calendario o una cuenta.', 'Ajoutez-y un calendrier ou un compte.', 'そこでカレンダーまたはアカウントを追加します。', '在其中添加日历或账户。'),
+    ('Open the calendar app.', 'Öffne die Kalender-App.', 'Abre la aplicación de calendario.', 'Ouvrez l’application de calendrier.', 'カレンダーアプリを開きます。', '打开日历应用。'),
+    ('Due %1', 'Fällig %1', 'Vence %1', 'Échéance %1', '期限 %1', '到期 %1'),
+    ('Notify once a day about tasks due today and overdue', 'Einmal am Tag über heute fällige und überfällige Aufgaben benachrichtigen', 'Notificar una vez al día las tareas que vencen hoy y las atrasadas', 'Notifier une fois par jour les tâches dues aujourd’hui et en retard', '今日が期限のタスクと期限切れのタスクを1日1回通知する', '每天通知一次今天到期和已逾期的任务'),
+    ('Morning summary', 'Morgen-Zusammenfassung', 'Resumen matutino', 'Résumé du matin', '朝のまとめ', '早间摘要'),
+    ('Link', 'Link', 'Enlace', 'Lien', 'リンク', '链接'),
     ('%1 %2 on %3', '%1 %2 am %3', '%1 %2 el %3', '%1 %2 le %3', '%3: %1 %2', '%3：%1 %2'),
     ('0 = show all time periods', '0 = alle Zeiträume anzeigen', '0 = mostrar todos los periodos', '0 = afficher toutes les périodes', '0 = すべての期間を表示', '0 = 显示所有时间段'),
     ('0–25%', '0–25 %', '0–25 %', '0–25 %', '0–25%', '0–25%'),
@@ -254,6 +287,16 @@ _ROWS = [
     ('to', 'bis', 'a', 'à', 'から', '到'),
     ('Writes and sync state', 'Schreibvorgänge und Sync-Status', 'Escrituras y estado de sincronización', 'Écritures et état de synchro', '書き込みと同期状態', '写入与同步状态'),
     ('Fetch, monitor and collection details', 'Abruf-, Monitor- und Sammlungsdetails', 'Detalles de obtención, monitor y colecciones', 'Détails de récupération, de suivi et de collections', '取得・監視・コレクションの詳細', '获取、监视与集合详情'),
+    # The merge dialog (MergeConflictDialog.qml).
+    ('Merge conflict', 'Bearbeitungskonflikt', 'Conflicto de edición', 'Conflit de modification', '編集の競合', '编辑冲突'),
+    ('Conflict %1 of %2', 'Konflikt %1 von %2', 'Conflicto %1 de %2', 'Conflit %1 sur %2', '競合 %1/%2', '冲突 %1/%2'),
+    ('Which version do you want to keep?', 'Welche Fassung möchtest du behalten?', '¿Qué versión quieres conservar?', 'Quelle version voulez-vous conserver ?', 'どちらの内容を残しますか?', '要保留哪个版本？'),
+    ('Mine', 'Meine', 'La mía', 'La mienne', '自分の変更', '我的'),
+    ('New', 'Neu eingeben', 'Escribir de nuevo', 'Saisir à nouveau', '新しく入力', '重新输入'),
+    ('(empty)', '(leer)', '(vacío)', '(vide)', '(空)', '（空）'),
+    ('1 (Highest)', '1 (Höchste)', '1 (Máxima)', '1 (La plus haute)', '1 (最高)', '1（最高）'),
+    ('5 (Normal)', '5 (Normal)', '5 (Normal)', '5 (Normale)', '5 (標準)', '5（普通）'),
+    ('9 (Lowest)', '9 (Niedrigste)', '9 (Mínima)', '9 (La plus basse)', '9 (最低)', '9（最低）'),
 ]
 
 _LANGS = ["de", "es", "fr", "ja", "zh_CN"]
@@ -272,8 +315,24 @@ REVIEW_OVERRIDES = {
     },
 }
 
-# Relative due dates in the inspector, settings counts (i18np).
+# Relative due dates in the inspector, settings counts, panel tooltip, bulk bar (i18np).
 PLURAL_REVIEW = {
+    '%1 due today': {
+        'msgid_plural': '%1 due today',
+        'de': ['%1 heute fällig', '%1 heute fällig'],
+        'es': ['%1 vence hoy', '%1 vencen hoy'],
+        'fr': ['%1 pour aujourd’hui', '%1 pour aujourd’hui'],
+        'ja': ['今日が期限: %1 件'],
+        'zh_CN': ['%1 个今天到期'],
+    },
+    '%1 task selected': {
+        'msgid_plural': '%1 tasks selected',
+        'de': ['%1 Aufgabe ausgewählt', '%1 Aufgaben ausgewählt'],
+        'es': ['%1 tarea seleccionada', '%1 tareas seleccionadas'],
+        'fr': ['%1 tâche sélectionnée', '%1 tâches sélectionnées'],
+        'ja': ['%1 件のタスクを選択中'],
+        'zh_CN': ['已选择 %1 个任务'],
+    },
     '%1 calendar': {
         'msgid_plural': '%1 calendars',
         'de': ['%1 Kalender', '%1 Kalender'],

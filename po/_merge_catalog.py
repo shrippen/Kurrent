@@ -23,7 +23,7 @@ QML_I18N = re.compile(r'i18n(?:c\s*\(\s*"[^"]*"\s*,\s*)?\(\s*"((?:[^"\\]|\\.)*)"
 def extract_qml_strings() -> list[str]:
     root = PO_DIR.parent / "plasmoid"
     found: set[str] = set()
-    for qml in sorted(root.rglob("*.qml")):
+    for qml in sorted(root.rglob("*.qml")) + sorted(root.rglob("*.js")):
         for match in QML_I18N.finditer(qml.read_text(encoding="utf-8")):
             found.add(match.group(1))
     return sorted(found)

@@ -22,12 +22,27 @@ Inbox, Today, Scheduled, Projects, and Labels with a native Plasma / Kirigami UI
 
 - KDE Plasma 6
 - Akonadi running with at least one configured resource that provides task (VTODO) collections, set up in KOrganizer or Merkuro
-- Build dependencies on Arch Linux:
+
+Only to build it yourself, on Arch Linux:
 
 ```bash
-sudo pacman -S cmake extra-cmake-modules qt6-declarative \
-    kcalendarcore akonadi akonadi-calendar kirigami plasma-workspace
+sudo pacman -S base-devel cmake extra-cmake-modules gettext qt6-base qt6-declarative \
+    kcalendarcore ki18n kconfig knotifications kglobalaccel krunner kirigami \
+    akonadi akonadi-calendar plasma-workspace
 ```
+
+On Fedora:
+
+```bash
+sudo dnf install cmake extra-cmake-modules gcc-c++ gettext \
+    qt6-qtbase-devel qt6-qtdeclarative-devel \
+    kf6-kcalendarcore-devel kf6-ki18n-devel kf6-kconfig-devel \
+    kf6-knotifications-devel kf6-kglobalaccel-devel kf6-krunner-devel \
+    kf6-kirigami-devel kf6-kpackage akonadi-server-devel akonadi-calendar-devel \
+    plasma-workspace
+```
+
+Without the KRunner package the build leaves out the KRunner entries. `./install.sh` also starts the widget once to test it and needs `plasma-sdk` for that; `SKIP_PLASMOIDVIEWER=1` leaves the test out. To build on Fedora, install the packages above yourself, then run `./install.sh` or `install-linux.sh --from-source --no-deps`: the script does not choose the right ones there.
 
 ## Set up your accounts
 
@@ -92,15 +107,42 @@ kpackagetool6 -t Plasma/Applet -i io.github.shrippen.Kurrent-X.Y.Z.plasmoid
 
 The Akonadi backend is a compiled QML plugin. The `.plasmoid` from the KDE Store is only the widget UI — if you install that alone, Kurrent shows how to get the plugin instead of a QML error. Full task access needs the one-liner, `./install.sh`, or a distro package so `libkurrentplugin.so` is on the QML import path. The prebuilt tarball is linked against Arch’s Plasma 6 / KDE PIM; on other distros the installer falls back to compiling from source.
 
+## Update check
+
+The prebuilt widget from the GitHub release (what the one-liner above installs, unless it has to compile) says when a newer release exists. At most once a day it fetches `https://shrippen.github.io/versions.json` (without a network it tries again an hour later): a plain GET without parameters or cookies, nothing about you or your tasks. The server sees what any web request shows, such as the IP address. It downloads and installs nothing.
+
+Switch it off under **Configure Kurrent → General → Check for a newer release**.
+
+The KDE Store `.plasmoid`, distribution packages and builds from source (`./install.sh`, `--from-source`, the one-liner's fallback) have no update check.
+
 ## Features
 
-- Panel and desktop widget (compact icon + full view)
-- Reads todos from existing Akonadi collections
-- Views: Inbox, Today, Tomorrow, Scheduled, Anytime, Recurring, Unlabeled, Completed
-- Create, edit, complete, and delete tasks; subtasks, labels, and priorities
-- Shared configuration between desktop and panel instances
-- Optional blurred wallpaper background via Plasma
-- Manual sync via toolbar button
+Which tasks (sidebar): Inbox, Today, Overdue, Tomorrow, Scheduled, Anytime, Recurring, Unlabeled, Completed and more, plus projects, labels, priorities and your own Smart Views.
+
+How they are shown (buttons at the top):
+
+| View | Shows |
+|---|---|
+| **List** | tasks and subtasks, grouped and sorted; an inspector beside it when there is room |
+| **Kanban** | columns by status, label, project, priority, due date and more; drag a card to change it |
+| **Swimlanes** | a matrix: projects, labels, priorities or parent tasks as rows, time as columns; drag a card to move it |
+| **Project plan** | a matrix of projects and time periods with the number of tasks in each cell |
+| **Heatmap** | how many tasks are due, or were done, on each day |
+| **Agenda** | day, week and month with your calendar events; drag a task onto an hour or a day |
+
+Or the layout **Focus** (General → Layout) instead: one column with Now, Soon and Someday.
+
+And:
+
+- Panel and desktop widget (compact icon + full view), with shared settings
+- Quick Add: `Bins every Monday 18:00 !high #home @Household` reads date, time, repetition, priority, label and project, in English and your own language
+- Command palette (Ctrl+K): add a task or find one from any view
+- Morning summary: a notification with what is due today and overdue
+- Create, edit, complete and delete tasks; subtasks, reminders, undo, changing several tasks at once
+- Works with the tasks of your existing accounts; a task changed in two places at once asks which version to keep
+- KRunner: `task Buy milk` adds or searches, `task today` opens a view
+- Keyboard and screen reader support; German, Spanish, French, Japanese, Chinese and English
+- Plasma style by default, "Kante" as an option
 - Terminal client `kurrent-tui`: Now / Soon / Someday, Quick Add, search, overdue triage (needs a running Akonadi session)
 
 ## Roadmap
@@ -111,9 +153,10 @@ See [ROADMAP.md](ROADMAP.md) for the remaining path to 1.0 (AUR + COPR, then OBS
 
 Right-click the widget → **Configure Kurrent**:
 
-- Default view, completed tasks, appearance (blur)
-- Sidebar row size and default project for new tasks
-- Which calendars/projects and labels are enabled or hidden
+- Layout (Classic or Focus), default view, default project for new tasks, completed tasks
+- Appearance: style, blur; sidebar: sections, row size
+- Notifications: reminders, quiet hours, morning summary
+- Which calendars, projects and labels are shown
 
 Settings are stored in `~/.config/io.github.shrippen.Kurrent/kurrentrc` and apply to every Kurrent instance.
 

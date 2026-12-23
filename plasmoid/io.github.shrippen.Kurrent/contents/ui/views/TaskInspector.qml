@@ -7,6 +7,7 @@ import "../components"
 import ".."
 import "../Kante"
 import "../datetime.js" as DateTime
+import "../reminder.js" as Reminder
 
 // Direction B: details of the clicked task beside the task pane (wide layout).
 // Reads the task live from the backend (taskSnapshotById), so edits made elsewhere show up;
@@ -127,22 +128,6 @@ Item {
         }
     }
 
-    function reminderText(m) {
-        if (m === undefined || m < 0) {
-            return i18n("Off")
-        }
-        if (m === 0) {
-            return i18n("At due time")
-        }
-        if (m % 1440 === 0) {
-            return i18np("%1 day before", "%1 days before", m / 1440)
-        }
-        if (m % 60 === 0) {
-            return i18np("%1 hour before", "%1 hours before", m / 60)
-        }
-        return i18np("%1 minute before", "%1 minutes before", m)
-    }
-
     readonly property font labelFont: KanteStyle.active ? KanteStyle.labelFont() : Kirigami.Theme.smallFont
 
     // Widest property label; its width sizes the label column.
@@ -152,6 +137,8 @@ Item {
         Repeater {
             model: [i18n("Due"), i18n("Priority"), i18n("Project"), i18n("Labels"), i18n("Status"),
                     i18n("Reminder"), i18n("Progress"), i18n("Secrecy"), i18n("Location")]
+                   .concat(linkRows.hasLink ? [i18n("Link")] : [])
+                   .concat(linkRows.hasAttendees ? [i18n("Assignees")] : [])
             QQC2.Label {
                 required property string modelData
                 text: modelData
@@ -390,7 +377,7 @@ Item {
                               tone: KanteStyle.textColor },
                             { k: i18n("Status"), v: inspector.statusText(inspector.task.status) || "–", menu: statusMenu,
                               tone: KanteStyle.textColor },
-                            { k: i18n("Reminder"), v: inspector.reminderText(inspector.task.reminderMinutes), tone: KanteStyle.textColor },
+                            { k: i18n("Reminder"), v: Reminder.text(inspector.task.reminderMinutes), tone: KanteStyle.textColor },
                             { k: i18n("Progress"), v: (inspector.task.percentComplete || 0) + " %", menu: progressMenu, mono: true,
                               tone: KanteStyle.textColor },
                             { k: i18n("Secrecy"), v: inspector.secrecyText(inspector.task.secrecy), menu: secrecyMenu,
@@ -447,6 +434,8 @@ Item {
                                     spacing: 0
                                     QQC2.Label {
                                         Layout.fillWidth: true
+                                        // From the server: no markup.
+                                        textFormat: Text.PlainText
                                         text: propItem.modelData.v
                                         wrapMode: Text.Wrap
                                         color: propItem.modelData.tone
@@ -474,6 +463,16 @@ Item {
                                 onTapped: propItem.modelData.menu.popup(propItem, labelProbe.width + Design.spaceMedium, propItem.height)
                             }
                         }
+                    }
+
+                    InspectorLinks {
+                        id: linkRows
+                        Layout.columnSpan: 2
+                        Layout.fillWidth: true
+                        controller: inspector.controller
+                        task: inspector.task
+                        labelWidth: labelProbe.width
+                        labelFont: inspector.labelFont
                     }
                 }
 

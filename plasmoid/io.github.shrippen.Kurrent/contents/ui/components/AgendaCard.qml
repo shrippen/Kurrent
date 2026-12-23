@@ -6,6 +6,7 @@ import io.github.shrippen.Kurrent 1.0
 import ".."
 import "../Kante"
 import "../taps.js" as Taps
+import "../cardaccess.js" as CardAccess
 import "../datetime.js" as DateTime
 import "../daymath.js" as DayMath
 
@@ -58,6 +59,7 @@ Rectangle {
             Layout.preferredWidth: implicitIndicatorWidth
             padding: 0
             checked: card.task.completed
+            Accessible.name: i18n("Mark as done")
             enabled: !card.interactionsSuspended
             onToggled: card.controller.setTaskCompleted(card.task.itemId, checked)
             QQC2.ToolTip.text: card.task.completed ? i18n("Mark as not done") : i18n("Mark as done")
@@ -128,20 +130,39 @@ Rectangle {
         enabled: !card.interactionsSuspended
     }
 
+    function activate(tapCount) {
+        if (!card.dragHost) {
+            return
+        }
+        var action = Taps.tapAction(tapCount, !!card.dragHost.inspectorActive)
+        if (action === "inspect") {
+            card.dragHost.inspectTask(card.task.itemId)
+        } else if (action === "edit" && card.dragHost.openFullEditor) {
+            card.dragHost.openFullEditor(card.controller.taskSnapshotById(card.task.itemId))
+        }
+    }
     TapHandler {
         enabled: !card.interactionsSuspended
         onTapped: {
-            if (!card.dragHost) {
-                return
-            }
-            var action = Taps.tapAction(tapCount, !!card.dragHost.inspectorActive)
-            if (action === "inspect") {
-                card.dragHost.inspectTask(card.task.itemId)
-            } else if (action === "edit" && card.dragHost.openFullEditor) {
-                card.dragHost.openFullEditor(card.controller.taskSnapshotById(card.task.itemId))
-            }
+            focusFrame.click()
+            card.activate(tapCount)
         }
     }
+
+    // Spoken with the block's time and the due day, which the week column only shows around it.
+    function spokenWhen() {
+        var clock = task.start !== undefined ? DayMath.clockOfMinute(task.start) : ""
+        var due = DateTime.isValidDate(task.dueDate)
+                ? CardAccess.dueText(Qt.locale().toString(new Date(task.dueDate), DateTime.weekdayNumericFormat())) : ""
+        return [clock, due].filter(Boolean).join(", ")
+    }
+    activeFocusOnTab: !interactionsSuspended || activeFocus // Qt refuses false while focused
+    Accessible.role: Accessible.ListItem
+    Accessible.name: CardAccess.name(task, spokenWhen())
+    Accessible.onPressAction: activate(1)
+    Keys.onReturnPressed: function(event) { CardAccess.enter(card, event) }
+    Keys.onEnterPressed: function(event) { CardAccess.enter(card, event) }
+    CardFocusFrame { id: focusFrame }
 
     AgendaTaskDrag {
         task: card.task

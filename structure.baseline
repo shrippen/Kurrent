@@ -8,13 +8,12 @@ exclude	po/new_strings.py
 exclude	po/strings_*.py
 install-linux.sh	-	lines=1111
 krunner/kurrentrunner.cpp	KurrentRunner::match	ccn=19
-plasmoid/io.github.shrippen.Kurrent/contents/ui/FullView.qml	-	lines=2082
-plasmoid/io.github.shrippen.Kurrent/contents/ui/FullView.qml	openNewTaskEditor	ccn=21
+plasmoid/io.github.shrippen.Kurrent/contents/ui/FullView.qml	-	lines=2081
+plasmoid/io.github.shrippen.Kurrent/contents/ui/FullView.qml	openNewTaskEditor	ccn=20
 plasmoid/io.github.shrippen.Kurrent/contents/ui/ScreenshotRunner.qml	buildQueue	nesting=5
 plasmoid/io.github.shrippen.Kurrent/contents/ui/ScreenshotRunner.qml	step	ccn=39 length=130
 plasmoid/io.github.shrippen.Kurrent/contents/ui/SmokeTest.qml	nextStep	ccn=62 length=209
 plasmoid/io.github.shrippen.Kurrent/contents/ui/components/ParentPicker.qml	rebuild	ccn=16
-plasmoid/io.github.shrippen.Kurrent/contents/ui/components/TaskDelegate.qml	-	lines=811
 plasmoid/io.github.shrippen.Kurrent/contents/ui/configViews.qml	-	lines=857
 plasmoid/io.github.shrippen.Kurrent/contents/ui/configViews.qml	duplicateBuiltinView	nesting=5
 plasmoid/io.github.shrippen.Kurrent/contents/ui/datetime.js	-	lines=831
@@ -25,20 +24,18 @@ plasmoid/io.github.shrippen.Kurrent/contents/ui/sidebarheight.js	distribute	ccn=
 plasmoid/io.github.shrippen.Kurrent/contents/ui/taskmeta.js	listSectionIcon	ccn=17
 plasmoid/io.github.shrippen.Kurrent/contents/ui/views/AgendaDayView.qml	reasonsOf	nesting=6
 plasmoid/io.github.shrippen.Kurrent/contents/ui/views/SidebarView.qml	-	lines=1131
-plasmoid/io.github.shrippen.Kurrent/contents/ui/views/TaskListView.qml	-	lines=858
+plasmoid/io.github.shrippen.Kurrent/contents/ui/views/TaskListView.qml	-	lines=826
 plugin/agendalogic.cpp	AgendaLogic::rankSuggestions	ccn=22
-plugin/quickadd.cpp	-	lines=969
+plugin/quickadd.cpp	-	lines=866
 plugin/quickadd.cpp	TaskLogic::datePhrasesFor	length=89
-plugin/quickadd.cpp	TaskLogic::parseQuickAdd	ccn=63 length=186
-plugin/quickadd.cpp	TaskLogic::parseTimeToken	ccn=17
-plugin/quickadd.cpp	TaskLogic::suggestQuickAdd	ccn=19 length=106
-plugin/sharedsettings.cpp	SharedSettings::specs	length=100
+plugin/quickadd.cpp	TaskLogic::parseQuickAdd	ccn=32 length=115
+plugin/quickadd.cpp	TaskLogic::suggestQuickAdd	ccn=18 length=101
 plugin/taskagenda.cpp	TaskAgenda::agendaDays	ccn=20 length=127
 plugin/taskagenda.cpp	TaskAgenda::agendaTasksForRange	ccn=18
 plugin/taskcalendar.cpp	TaskCalendar::appendBusyIntervals	ccn=19
 plugin/taskcalendar.cpp	TaskCalendar::completeTodo	ccn=28 length=83
-plugin/taskcontroller.cpp	-	lines=4366
-plugin/taskcontroller.cpp	TaskController::createQuickTask	ccn=26 length=86 nesting=6
+plugin/taskcontroller.cpp	-	lines=4363
+plugin/taskcontroller.cpp	TaskController::createQuickTask	ccn=24 length=83 nesting=6
 plugin/taskcontroller.cpp	TaskController::kanbanColumnKeysForVisibleTasks	ccn=19
 plugin/taskcontroller.cpp	TaskController::listGroupLabelForKey	ccn=29
 plugin/taskcontroller.cpp	TaskController::loadSettings	length=83
@@ -46,7 +43,7 @@ plugin/taskcontroller.cpp	TaskController::moveTaskToMatrixCell	ccn=23
 plugin/taskcontroller.cpp	TaskController::reorderKanbanCard	ccn=16
 plugin/taskcontroller.cpp	TaskController::selectKanbanSource	nesting=5
 plugin/taskcontroller.cpp	TaskController::swimlaneMatrixForVisibleTasks	ccn=21 nesting=6
-plugin/taskcontroller.h	-	lines=840
+plugin/taskcontroller.h	-	lines=842
 plugin/tasklistmodel.cpp	TaskListModel::chunkStep	ccn=17
 plugin/tasklistmodel.cpp	TaskListModel::data	ccn=42 length=81
 plugin/tasklistmodel.cpp	TaskListModel::setTasks	ccn=20 length=102
@@ -63,7 +60,7 @@ plugin/tasklogic.cpp	TaskLogic::matchesView	ccn=19
 plugin/tasklogic.cpp	TaskLogic::rescheduleDue	ccn=21
 plugin/tasklogic.cpp	TaskLogic::sortFlatForListGroup	ccn=27 length=94
 po/generate_po.py	main	ccn=18
-tests/taskcontroller_store_test.cpp	-	lines=1368
+tests/taskcontroller_store_test.cpp	-	lines=1370
 tests/taskcontroller_store_test.cpp	TaskControllerStoreTest::seriesBlockAtOtherTimeDetaches	length=83
 tests/tasklogic_test.cpp	-	lines=1956
 tests/tasklogic_test.cpp	TaskLogicTest::planMatrixGridOverdueConsolidationAndHorizon	length=84

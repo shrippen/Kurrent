@@ -216,7 +216,7 @@ RowLayout {
             }
         }
 
-        ListView {
+        CardListView {
             id: suggestionList
             Layout.fillWidth: true
             Layout.fillHeight: true

@@ -131,6 +131,9 @@
         <entry name="confirmDelete" type="Bool">
             <default>false</default>
         </entry>
+        <entry name="layout" type="String">
+            <default>classic</default>
+        </entry>
         <entry name="clickAction" type="String">
             <default>inline</default>
         </entry>
@@ -224,6 +227,13 @@
         <entry name="busyCalendarIds" type="String">
             <default></default>
         </entry>
+        <entry name="digestEnabled" type="Bool">
+            <default>true</default>
+        </entry>
+        <!-- Morning summary: minutes after midnight, 480 = 08:00 -->
+        <entry name="digestTime" type="Int">
+            <default>480</default>
+        </entry>
         <entry name="mainPaneMode" type="String">
             <default>list</default>
         </entry>
@@ -283,6 +293,9 @@
             <default>false</default>
         </entry>
         <entry name="infoJournalLogging" type="Bool">
+            <default>true</default>
+        </entry>
+        <entry name="updateCheck" type="Bool">
             <default>true</default>
         </entry>
     </group>

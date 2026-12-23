@@ -7,6 +7,7 @@ import "../components"
 import "../colors.js" as Colors
 import "../datetime.js" as DateTime
 import "../recurrence.js" as Recurrence
+import "../reminder.js" as Reminder
 import ".."
 import "."
 import "../Kante"
@@ -78,7 +79,7 @@ FocusScope {
         statusValue = normalizeStatus(task.status || 0)
         secrecyValue = Math.max(0, Math.min(2, task.secrecy || 0))
         recurrenceBox.currentIndex = Recurrence.indexFor(task.recurrencePreset || "none")
-        reminderBox.currentIndex = reminderIndexFor(task.reminderMinutes)
+        reminderBox.currentIndex = Reminder.indexFor(task.reminderMinutes)
         projectPicker.collectionId = task.collectionId || -1
         projectPicker.controller = controller
         projectPicker.rebuild()
@@ -92,25 +93,6 @@ FocusScope {
             }
         }
         return 0
-    }
-
-    function reminderIndexFor(minutes) {
-        var n = Number(minutes)
-        if (n === 0) return 1
-        if (n === 15) return 2
-        if (n === 60) return 3
-        if (n === 1440) return 4
-        return 0
-    }
-
-    function reminderValueFor(index) {
-        switch (index) {
-        case 1: return 0
-        case 2: return 15
-        case 3: return 60
-        case 4: return 1440
-        default: return -1
-        }
     }
 
     function accept() {
@@ -141,7 +123,7 @@ FocusScope {
             "status": statusValue,
             "secrecy": secrecyValue,
             "recurrencePreset": Recurrence.valueFor(recurrenceBox.currentIndex),
-            "reminderMinutes": reminderValueFor(reminderBox.currentIndex),
+            "reminderMinutes": Reminder.valueFor(reminderBox.currentIndex, task.reminderMinutes),
             "clearDue": dueResult.clear,
             "clearStart": startResult.clear,
             "collectionId": projectPicker.collectionId
@@ -457,13 +439,7 @@ FocusScope {
                 id: recurrenceBox
                 KanteFieldSkin { control: parent }
                 Layout.fillWidth: true
-                model: [
-                    i18n("None"),
-                    i18n("Daily"),
-                    i18n("Weekly"),
-                    i18n("Monthly"),
-                    i18n("Yearly")
-                ]
+                model: Recurrence.labels(root.task.recurrencePreset)
             }
 
             FieldLabel { text: i18n("Reminder") }
@@ -471,13 +447,7 @@ FocusScope {
                 id: reminderBox
                 KanteFieldSkin { control: parent }
                 Layout.fillWidth: true
-                model: [
-                    i18n("Off"),
-                    i18n("At due time"),
-                    i18n("15 minutes before"),
-                    i18n("1 hour before"),
-                    i18n("1 day before")
-                ]
+                model: Reminder.labels(root.task.reminderMinutes)
             }
 
             Kirigami.Heading {
@@ -577,6 +547,8 @@ FocusScope {
                 visible: !!(task.attendees && task.attendees.length > 0)
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
+                // Names come from the server: no markup.
+                textFormat: Text.PlainText
                 text: (task.attendees || []).join(", ")
                 opacity: 0.85
             }

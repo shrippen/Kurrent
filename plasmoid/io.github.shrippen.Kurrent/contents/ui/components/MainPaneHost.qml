@@ -263,6 +263,7 @@ Item {
     Item {
         id: viewStage
         anchors.fill: parent
+        visible: !firstRunCard.wanted
 
         Item {
             anchors.top: parent.top
@@ -409,6 +410,13 @@ Item {
                 }
             }
         }
+    }
+
+    // Without any task list, one card replaces every view's empty state.
+    FirstRunCard {
+        id: firstRunCard
+        anchors.fill: parent
+        controller: host.controller
     }
 
     // A failed write shows over every view.

@@ -3,7 +3,7 @@ import QtQuick.Controls 2.15 as QQC2
 import QtQuick.Layouts 1.15
 import org.kde.kirigami 2.20 as Kirigami
 import org.kde.plasma.plasmoid 2.0
-import "../colors.js" as Colors
+import "../cardaccess.js" as CardAccess
 import "../datetime.js" as DateTime
 import "../taskmeta.js" as TaskMeta
 import ".."
@@ -81,9 +81,55 @@ Item {
             "collectionName": task.collectionName,
             "indentLevel": task.indentLevel,
             "hasChildren": task.hasChildren,
-            "section": task.section
+            "section": task.section,
+            // The full editor writes these back.
+            "reminderMinutes": task.reminderMinutes,
+            "attendees": task.attendees,
+            "geoUrl": task.geoUrl
         }
     }
+
+    // A click, or Enter on the focused row (tapCount 1).
+    function activate(tapCount, modifiers) {
+        if (taskListRoot && taskListRoot.multiSelectEnabled && (modifiers & Qt.ControlModifier)) {
+            controller.toggleTaskSelection(task.itemId, true, false)
+            return
+        }
+        var action = Plasmoid.configuration.clickAction || "inline"
+        if (taskListRoot) {
+            taskListRoot.selectedItemId = task.itemId
+        }
+        if (tapCount >= 2) {
+            if (action === "full") {
+                root.requestExpand(task.itemId)
+            } else {
+                root.requestOpenFullEditor(root.taskSnapshot())
+            }
+            return
+        }
+        // Inspector (wide layout): a single click shows the task beside the list.
+        if (dragHost && dragHost.inspectorActive) {
+            dragHost.inspectTask(task.itemId)
+            return
+        }
+        if (action === "full") {
+            root.requestOpenFullEditor(root.taskSnapshot())
+        } else if (action === "select") {
+            return
+        } else if (root.expanded) {
+            root.requestCollapse()
+        } else {
+            root.requestExpand(task.itemId)
+        }
+    }
+
+    activeFocusOnTab: !interactionsSuspended || activeFocus // Qt refuses false while focused
+    Accessible.role: Accessible.ListItem
+    Accessible.name: CardAccess.name(task, DateTime.isValidDate(task.dueDate) ? CardAccess.dueText(dateChip.text) : "")
+    Accessible.onPressAction: activate(1, Qt.NoModifier)
+    Keys.onReturnPressed: function(event) { CardAccess.enter(root, event) }
+    Keys.onEnterPressed: function(event) { CardAccess.enter(root, event) }
+    CardFocusFrame { id: focusFrame }
 
     // ListView sizes the delegate from implicitHeight. Do not also bind height
     // to that value (height ↔ implicitHeight loop).
@@ -114,8 +160,25 @@ Item {
         reveal = treeHidden ? 0 : 1
     }
     onTreeHiddenChanged: applyTreeHidden()
+    // Without a task, until the list uses the row again: Tab and closing popups pass it.
+    property bool waiting: false
+
+    // The next task must not get the focus of the last one. Every item, not only the active one: Qt
+    // gives a check box that was off while saving its focus back.
+    function dropFocus(item) {
+        for (const child of item.children) {
+            dropFocus(child)
+        }
+        item.focus = false
+    }
+    ListView.onPooled: {
+        dropFocus(root)
+        waiting = true
+    }
     // Instant reveal when the ListView recycles this delegate onto another row.
     ListView.onReused: {
+        dropFocus(root)
+        waiting = false
         collapseAnimMs = 0
         reveal = treeHidden ? 0 : 1
         Qt.callLater(root.syncEditorGuide)
@@ -139,7 +202,8 @@ Item {
     clip: reveal < 1
     // Keep enabled until fully collapsed — disabling mid-animation makes QQC2
     // Labels pick up highlight/disabled palette (brief blue/washed text).
-    enabled: reveal > 0.02
+    // A row that waits is off, but not before a drag of it ends.
+    enabled: reveal > 0.02 && (!waiting || rowDrag.active)
     opacity: {
         var base = isDragSource ? 0.45 : (task.pendingDelete ? 0.4 : (task.syncing ? 0.7 : 1.0))
         return base * reveal
@@ -214,49 +278,7 @@ Item {
         enabled: !root.listMoving && root.reveal >= 1 && !root.treeHidden && !root.interactionsSuspended
     }
 
-    DragHandler {
-        id: taskDrag
-        target: null
-        acceptedButtons: Qt.LeftButton
-        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad | PointerDevice.TouchScreen
-        enabled: !root.awaitingAkonadi
-        // Let a click still expand the row; only a real drag starts DND.
-        dragThreshold: Math.round(Kirigami.Units.gridUnit * 0.6)
-        grabPermissions: PointerHandler.CanTakeOverFromItems
-                | PointerHandler.CanTakeOverFromHandlersOfDifferentType
-                | PointerHandler.ApprovesTakeOverByAnything
-
-        onActiveChanged: {
-            if (!root.dragHost || root.awaitingAkonadi) {
-                return
-            }
-            if (active) {
-                root.dragHost.beginTaskDrag({
-                    "itemId": task.itemId,
-                    "uid": task.uid,
-                    "summary": task.summary || "",
-                    "parentUid": task.parentUid || "",
-                    "categories": task.categories || [],
-                    "collectionId": task.collectionId,
-                    "priority": task.priority
-                })
-                var c = centroid.position
-                var g = root.mapToGlobal(c.x, c.y)
-                root.dragHost.updateTaskDragPosition(g.x, g.y)
-            } else {
-                root.dragHost.endTaskDrag()
-            }
-        }
-
-        onCentroidChanged: {
-            if (!active || !root.dragHost) {
-                return
-            }
-            var c = centroid.position
-            var g = root.mapToGlobal(c.x, c.y)
-            root.dragHost.updateTaskDragPosition(g.x, g.y)
-        }
-    }
+    TaskRowDrag { id: rowDrag; row: root }
 
     DropArea {
         id: taskDrop
@@ -335,6 +357,7 @@ Item {
             QQC2.CheckBox {
                 id: completedCheck
                 checked: task.completed === true
+                Accessible.name: i18n("Mark as done")
                 enabled: !root.awaitingAkonadi
                 onToggled: {
                     if (!root.completeToggleAllowed()) {
@@ -380,43 +403,17 @@ Item {
                 TapHandler {
                     acceptedButtons: Qt.LeftButton
                     onTapped: {
-                        if (taskListRoot && taskListRoot.multiSelectEnabled
-                                && (pointingDevice.modifiers & Qt.ControlModifier)) {
-                            controller.toggleTaskSelection(task.itemId, true, false)
-                            return
-                        }
-                        var action = Plasmoid.configuration.clickAction || "inline"
-                        if (taskListRoot) {
-                            taskListRoot.selectedItemId = task.itemId
-                        }
-                        if (tapCount >= 2) {
-                            if (action === "full") {
-                                root.requestExpand(task.itemId)
-                            } else {
-                                root.requestOpenFullEditor(root.taskSnapshot())
-                            }
-                            return
-                        }
-                        // Inspector (wide layout): a single click shows the task beside the list.
-                        if (dragHost && dragHost.inspectorActive) {
-                            dragHost.inspectTask(task.itemId)
-                            return
-                        }
-                        if (action === "full") {
-                            root.requestOpenFullEditor(root.taskSnapshot())
-                        } else if (action === "select") {
-                            return
-                        } else if (root.expanded) {
-                            root.requestCollapse()
-                        } else {
-                            root.requestExpand(task.itemId)
-                        }
+                        focusFrame.click()
+                        root.activate(tapCount, point.modifiers)
                     }
                 }
 
                 TapHandler {
                     acceptedButtons: Qt.RightButton
-                    onTapped: root.openRescheduleMenu()
+                    onTapped: {
+                        focusFrame.click()
+                        root.openRescheduleMenu()
+                    }
                 }
 
                 QQC2.Label {
@@ -677,19 +674,7 @@ Item {
                         width: root.labelIconSize
                         height: root.labelIconSize
 
-                        QQC2.ToolTip.text: {
-                            var band = Colors.priorityLabel(task.priority)
-                            if (band === "high") {
-                                return i18n("High priority (%1)", task.priority)
-                            }
-                            if (band === "medium") {
-                                return i18n("Medium priority (%1)", task.priority)
-                            }
-                            if (band === "low") {
-                                return i18n("Low priority (%1)", task.priority)
-                            }
-                            return i18n("Priority %1", task.priority)
-                        }
+                        QQC2.ToolTip.text: CardAccess.priorityText(task.priority)
                         QQC2.ToolTip.visible: priorityHover.hovered && !root.listMoving
                         QQC2.ToolTip.delay: 400
 

@@ -14,6 +14,8 @@ public Q_SLOTS:
     void qmlEngineAvailable(QQmlEngine *engine)
     {
         KLocalizedString::setApplicationDomain(TRANSLATION_DOMAIN);
+        // Stand-ins for the plug-in types and the applet settings (tests/qml/stubs).
+        engine->addImportPath(QStringLiteral(QUICK_TEST_SOURCE_DIR "/stubs"));
         engine->rootContext()->setContextObject(new KLocalizedContext(engine));
         // CI sets it: a test that needs kirigami-addons fails instead of skipping without it.
         engine->rootContext()->setContextProperty(QStringLiteral("kurrentRequireAddons"),

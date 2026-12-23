@@ -10,6 +10,7 @@ ConfigPageBase {
 
 
     function syncControls() {
+        selectCombo(layoutCombo, cfg_layout || "classic")
         selectCombo(defaultViewCombo, cfg_defaultView || "inbox")
         selectCombo(defaultDueCombo, cfg_defaultDueMode || "none")
         selectCombo(reminderCombo, String(cfg_defaultReminderMinutes))
@@ -107,6 +108,20 @@ ConfigPageBase {
                 text: root.taskAppName.length > 0
                       ? i18n("Add CalDAV or Nextcloud calendars in %1 (DAV groupware resource).", root.taskAppName)
                       : i18n("Add CalDAV or Nextcloud calendars in KOrganizer or Merkuro (DAV groupware resource).")
+            }
+
+            QQC2.ComboBox {
+                id: layoutCombo
+                Kirigami.FormData.label: i18n("Layout")
+                Layout.fillWidth: true
+                Layout.maximumWidth: Kirigami.Units.gridUnit * 20
+                textRole: "text"
+                model: [
+                    { text: i18n("Classic"), value: "classic" },
+                    { text: i18n("Focus"), value: "focus" }
+                ]
+                onActivated: cfg_layout = model[currentIndex].value
+                Component.onCompleted: selectCombo(layoutCombo, plasmoid.configuration.layout || "classic")
             }
 
             QQC2.ComboBox {
@@ -246,11 +261,26 @@ ConfigPageBase {
                 onCheckedChanged: root.cfg_completeNeedsModifier = checked
             }
 
+            // Only builds that can check (KURRENT_UPDATE_CHECK) offer the switch.
+            QQC2.CheckBox {
+                visible: buildMarker.updateCheck
+                Kirigami.FormData.label: i18n("Updates")
+                text: i18n("Check for a newer release")
+                checked: root.cfg_updateCheck
+                onToggled: root.cfg_updateCheck = checked
+            }
+
+            ConfigHint {
+                visible: buildMarker.updateCheck
+                text: i18n("Fetches https://shrippen.github.io/versions.json once a day, without parameters or cookies.")
+            }
+
         }
 
         ConfigResetButton {
             page: root
             keys: [
+                "layout",
                 "defaultView",
                 "rememberLastView",
                 "showCompleted",
@@ -259,9 +289,14 @@ ConfigPageBase {
                 "defaultDueMode",
                 "defaultReminderMinutes",
                 "confirmDelete",
-                "completeNeedsModifier"
+                "completeNeedsModifier",
+                "updateCheck"
             ]
         }
+    }
+
+    BuildMarker {
+        id: buildMarker
     }
 
     QQC2.ButtonGroup {

@@ -53,6 +53,9 @@ msgstr "%1 px"
 msgid "%1 to %2: nothing planned"
 msgstr "De %1 a %2: nada planificado"
 
+msgid "%1, %2"
+msgstr "%1, %2"
+
 msgid "%1: nothing planned"
 msgstr "%1: nada planificado"
 
@@ -65,6 +68,9 @@ msgstr "%1–%2 %3 · %4 (fijo)"
 msgid "(Untitled)"
 msgstr "(Sin título)"
 
+msgid "(empty)"
+msgstr "(vacío)"
+
 msgid "+1 day"
 msgstr "+1 día"
 
@@ -73,6 +79,9 @@ msgstr "0 = mostrar todos los periodos"
 
 msgid "0–25%"
 msgstr "0–25 %"
+
+msgid "1 (Highest)"
+msgstr "1 (Máxima)"
 
 msgid "1 day before"
 msgstr "1 día antes"
@@ -98,11 +107,17 @@ msgstr "2 líneas"
 msgid "26–50%"
 msgstr "26–50 %"
 
+msgid "5 (Normal)"
+msgstr "5 (Normal)"
+
 msgid "51–75%"
 msgstr "51–75 %"
 
 msgid "76–100%"
 msgstr "76–100 %"
+
+msgid "9 (Lowest)"
+msgstr "9 (Mínima)"
 
 msgid "A task cannot be its own parent."
 msgstr "Una tarea no puede ser su propia tarea principal."
@@ -125,6 +140,9 @@ msgstr "Añade calendarios CalDAV o Nextcloud en KOrganizer o Merkuro (recurso D
 msgid "Add Kurrent task"
 msgstr "Añadir tarea de Kurrent"
 
+msgid "Add a calendar or account there."
+msgstr "Añade allí un calendario o una cuenta."
+
 msgid "Add a task…  tomorrow 18:00 !high #tag @project"
 msgstr "Añadir una tarea…  tomorrow 18:00 !high #tag @project"
 
@@ -137,8 +155,23 @@ msgstr "Añadir etiqueta “%1”"
 msgid "Add location"
 msgstr "Añadir ubicación"
 
+msgid "Add or find a task…"
+msgstr "Añadir o buscar una tarea…"
+
+msgid "Add or search tasks in Kurrent"
+msgstr "Añadir o buscar tareas en Kurrent"
+
+msgid "Add or search todos in Kurrent"
+msgstr "Añadir o buscar tareas en Kurrent"
+
 msgid "Add task for this day"
 msgstr "Añadir tarea para este día"
+
+msgid "Add task “%1”"
+msgstr "Añadir la tarea «%1»"
+
+msgid "Add: %1"
+msgstr "Añadir: %1"
 
 msgid "Advanced"
 msgstr "Avanzado"
@@ -158,6 +191,9 @@ msgstr "Akonadi no está disponible."
 msgid "Akonadi is not running"
 msgstr "Akonadi no está en ejecución"
 
+msgid "Akonadi not running"
+msgstr "Akonadi no está en ejecución"
+
 msgid "Akonadi offline"
 msgstr "Akonadi sin conexión"
 
@@ -172,6 +208,9 @@ msgstr "Todas a hoy"
 
 msgid "All views"
 msgstr "Todas las vistas"
+
+msgid "Already exists"
+msgstr "Ya existe"
 
 msgid "Already has no priority"
 msgstr "Ya no tiene prioridad"
@@ -314,6 +353,12 @@ msgstr "Distinguir mayúsculas y minúsculas"
 msgid "Category"
 msgstr "Categoría"
 
+msgid "Check again"
+msgstr "Comprobar de nuevo"
+
+msgid "Check for a newer release"
+msgstr "Buscar una versión nueva"
+
 msgid "Checkmark"
 msgstr "Marca de verificación"
 
@@ -334,6 +379,9 @@ msgstr "Elige cómo se ve esta vista inteligente y cómo ordena las tareas."
 
 msgid "Choose which Akonadi event calendars block reminders. Disabled entries are ignored when checking for ongoing events."
 msgstr "Elige qué calendarios de eventos de Akonadi bloquean recordatorios. Las entradas desactivadas se ignoran al comprobar eventos en curso."
+
+msgid "Classic"
+msgstr "Clásico"
 
 msgid "Classification"
 msgstr "Clasificación"
@@ -392,6 +440,9 @@ msgstr "Eje de columnas"
 msgid "Columns"
 msgstr "Columnas"
 
+msgid "Come back: the lists appear by themselves."
+msgstr "Vuelve: las listas aparecen solas."
+
 msgid "Comfortable"
 msgstr "Cómodo"
 
@@ -421,6 +472,9 @@ msgstr "Completadas"
 
 msgid "Confidential"
 msgstr "Confidencial"
+
+msgid "Conflict %1 of %2"
+msgstr "Conflicto %1 de %2"
 
 msgid "Connected"
 msgstr "Conectado"
@@ -452,6 +506,9 @@ msgstr "No se pudieron cargar las tareas"
 msgid "Counts"
 msgstr "Recuentos"
 
+msgid "Create a new task in Kurrent"
+msgstr "Crear una tarea nueva en Kurrent"
+
 msgid "Create label “%1”"
 msgstr "Crear etiqueta «%1»"
 
@@ -463,6 +520,9 @@ msgstr "Columna personalizada (KURRENT/COLUMN)"
 
 msgid "Custom column:"
 msgstr "Columna propia:"
+
+msgid "Custom rule"
+msgstr "Regla propia"
 
 msgid "Daily"
 msgstr "Diario"
@@ -560,6 +620,9 @@ msgstr "Hecho"
 msgid "Dot"
 msgstr "Punto"
 
+msgid "Down: results · Enter: apply · Esc: close"
+msgstr "↓: resultados · Intro: aplicar · Esc: cerrar"
+
 msgid "Drag to change the end"
 msgstr "Arrastra para cambiar el final"
 
@@ -632,9 +695,6 @@ msgstr "Atenuación del editor"
 msgid "Enable All"
 msgstr "Activar todo"
 
-msgid "Enable a calendar in Configure Kurrent → Projects, or add a CalDAV resource in Merkuro or KOrganizer."
-msgstr "Activa un calendario en Configurar Kurrent → Proyectos, o añade un recurso CalDAV en Merkuro o KOrganizer."
-
 msgid "Errands"
 msgstr "Recados"
 
@@ -643,6 +703,9 @@ msgstr "Noche"
 
 msgid "Everything else — surfaces, text, selection, buttons — comes from your Plasma colour scheme."
 msgstr "Todo lo demás —superficies, texto, selección, botones— viene de tu esquema de color de Plasma."
+
+msgid "Everything in view"
+msgstr "Todo a la vista"
 
 msgid "Exclude collapsed subtasks from counts"
 msgstr "Excluir subtareas contraídas de los recuentos"
@@ -653,9 +716,6 @@ msgstr "Salir del modo eliminar"
 msgid "Expand subtasks"
 msgstr "Expandir subtareas"
 
-msgid "Failed to create task: %1"
-msgstr "No se pudo crear la tarea: %1"
-
 msgid "Failed to fetch collections."
 msgstr "No se pudieron cargar las listas de tareas."
 
@@ -664,6 +724,9 @@ msgstr "No se pudieron cargar las tareas."
 
 msgid "Fetch, monitor and collection details"
 msgstr "Detalles de obtención, monitor y colecciones"
+
+msgid "Fetches https://shrippen.github.io/versions.json once a day, without parameters or cookies."
+msgstr "Descarga https://shrippen.github.io/versions.json una vez al día, sin parámetros ni cookies."
 
 msgid "Few"
 msgstr "Pocas"
@@ -704,6 +767,9 @@ msgstr "Cabe en %1–%2"
 msgid "Flag"
 msgstr "Bandera"
 
+msgid "Focus"
+msgstr "Enfoque"
+
 msgid "Fold"
 msgstr "Plegar"
 
@@ -724,6 +790,9 @@ msgstr "General"
 
 msgid "Give tasks a due or start date to see them planned by project and period."
 msgstr "Asigna una fecha de vencimiento o de inicio a las tareas para verlas planificadas por proyecto y período."
+
+msgid "Go through overdue"
+msgstr "Repasar vencidas"
 
 msgid "Go to today (H)"
 msgstr "Ir a hoy (H)"
@@ -781,6 +850,9 @@ msgstr "Casa"
 
 msgid "Hours a day holds in the week view: appointments plus estimated task time beyond it mark the day as full."
 msgstr "Horas que caben en un día en la vista semanal: si las citas y el tiempo estimado de las tareas lo superan, el día se marca como lleno."
+
+msgid "How do you work?"
+msgstr "¿Cómo trabajas?"
 
 msgid "How tasks are ordered in this view. Leave at Default to use Priority → Due → Title."
 msgstr "Orden de las tareas en esta vista. «Predeterminado» usa Prioridad → Vencimiento → Título."
@@ -854,6 +926,9 @@ msgstr "Kante usa su propia paleta en todo el widget; las prioridades usan su ro
 msgid "Kurrent"
 msgstr "Kurrent"
 
+msgid "Kurrent needs a calendar that can hold tasks; it has no login of its own."
+msgstr "Kurrent necesita un calendario que admita tareas; no tiene inicio de sesión propio."
+
 msgid "Label"
 msgstr "Etiqueta"
 
@@ -878,6 +953,9 @@ msgstr "Las etiquetas son categorías de tareas en Akonadi. Las ocultas siguen e
 msgid "Later"
 msgstr "Más adelante"
 
+msgid "Layout"
+msgstr "Diseño"
+
 msgid "Leaking tap in the kitchen, ask for Thursday morning."
 msgstr "Grifo que gotea en la cocina, pedir el jueves por la mañana."
 
@@ -886,6 +964,9 @@ msgstr "Claro"
 
 msgid "Lightbulb"
 msgstr "Bombilla"
+
+msgid "Link"
+msgstr "Enlace"
 
 msgid "List"
 msgstr "Lista"
@@ -953,6 +1034,12 @@ msgstr "Prioridad media (%1)"
 msgid "Meetings"
 msgstr "Reuniones"
 
+msgid "Merge conflict"
+msgstr "Conflicto de edición"
+
+msgid "Mine"
+msgstr "La mía"
+
 msgid "Mo"
 msgstr "lu"
 
@@ -973,6 +1060,9 @@ msgstr "Más…"
 
 msgid "Morning"
 msgstr "Mañana"
+
+msgid "Morning summary"
+msgstr "Resumen matutino"
 
 msgid "Most important first. Click a day on the right to pick it; drag onto a green gap to give a time."
 msgstr "Lo más importante primero. Haz clic en un día a la derecha para elegirlo; arrastra a un hueco verde para darle una hora."
@@ -1004,6 +1094,12 @@ msgstr "Nombre:"
 msgid "Needs action"
 msgstr "Requiere acción"
 
+msgid "Neither Merkuro nor KOrganizer was found; install one of them first."
+msgstr "No se ha encontrado Merkuro ni KOrganizer; instala primero uno de ellos."
+
+msgid "New"
+msgstr "Escribir de nuevo"
+
 msgid "New Smart View"
 msgstr "Nueva vista inteligente"
 
@@ -1018,6 +1114,9 @@ msgstr "Nueva tarea"
 
 msgid "New task, Enter saves"
 msgstr "Nueva tarea, Intro guarda"
+
+msgid "New task:"
+msgstr "Tarea nueva:"
 
 msgid "New tasks"
 msgstr "Tareas nuevas"
@@ -1072,6 +1171,9 @@ msgstr "No hay tareas coincidentes"
 
 msgid "No open tasks"
 msgstr "No hay tareas abiertas"
+
+msgid "No open tasks. Press a to add one."
+msgstr "No hay tareas abiertas. Pulsa a para añadir una."
 
 msgid "No overdue tasks"
 msgstr "No hay tareas vencidas"
@@ -1130,6 +1232,9 @@ msgstr "Nada vence hoy"
 msgid "Nothing on this day."
 msgstr "Nada este día."
 
+msgid "Nothing overdue."
+msgstr "Nada vencido."
+
 msgid "Nothing planned."
 msgstr "Nada planificado."
 
@@ -1139,8 +1244,14 @@ msgstr "Notificaciones"
 msgid "Notifications work."
 msgstr "Las notificaciones funcionan."
 
+msgid "Notify once a day about tasks due today and overdue"
+msgstr "Notificar una vez al día las tareas que vencen hoy y las atrasadas"
+
 msgid "Notify when a task reminder is due"
 msgstr "Notificar cuando venza un recordatorio de tarea"
+
+msgid "Now"
+msgstr "Ahora"
 
 msgid "Number"
 msgstr "Número"
@@ -1172,6 +1283,9 @@ msgstr "Solo se muestran las tareas que cumplen TODAS las reglas activas. Deja u
 msgid "Only the custom column"
 msgstr "Solo la columna propia"
 
+msgid "Only what is due now"
+msgstr "Solo lo que toca ahora"
+
 msgid "Only with Shift or Ctrl held"
 msgstr "Solo manteniendo Mayús o Ctrl"
 
@@ -1186,6 +1300,12 @@ msgstr "Abrir / Unirse"
 
 msgid "Open GitHub"
 msgstr "Abrir GitHub"
+
+msgid "Open Kurrent"
+msgstr "Abrir Kurrent"
+
+msgid "Open Kurrent with this search"
+msgstr "Abrir Kurrent con esta búsqueda"
 
 msgid "Open day"
 msgstr "Abrir día"
@@ -1211,11 +1331,17 @@ msgstr "Tareas principales abiertas"
 msgid "Open tasks"
 msgstr "Tareas abiertas"
 
+msgid "Open the calendar app."
+msgstr "Abre la aplicación de calendario."
+
 msgid "Open the full editor"
 msgstr "Abrir el editor completo"
 
 msgid "Open the inline editor"
 msgstr "Abrir el editor en línea"
+
+msgid "Open “%1”"
+msgstr "Abrir «%1»"
 
 msgid "Organize"
 msgstr "Organizar"
@@ -1400,6 +1526,9 @@ msgstr "Fechas relativas (Hoy, Mañana)"
 msgid "Release"
 msgstr "Versión"
 
+msgid "Release notes"
+msgstr "Notas de la versión"
+
 msgid "Reload"
 msgstr "Recargar"
 
@@ -1451,6 +1580,9 @@ msgstr "Reabrir"
 msgid "Repeat"
 msgstr "Repetir"
 
+msgid "Reschedule"
+msgstr "Reprogramar"
+
 msgid "Reset this page"
 msgstr "Restablecer esta página"
 
@@ -1493,6 +1625,9 @@ msgstr "Buscar o fijar ubicación…"
 msgid "Search parent task…"
 msgstr "Buscar tarea principal…"
 
+msgid "Search tasks for “%1”"
+msgstr "Buscar «%1» en las tareas"
+
 msgid "Search tasks…"
 msgstr "Buscar tareas…"
 
@@ -1501,6 +1636,12 @@ msgstr "Texto de búsqueda:"
 
 msgid "Search titles only"
 msgstr "Buscar solo títulos"
+
+msgid "Search:"
+msgstr "Buscar:"
+
+msgid "Search: %1 (Esc clears)"
+msgstr "Búsqueda: %1 (Esc la borra)"
 
 msgid "Second sort"
 msgstr "Segundo orden"
@@ -1559,6 +1700,9 @@ msgstr "Fijar confidencialidad «%1»"
 msgid "Set status “%1”"
 msgstr "Fijar estado «%1»"
 
+msgid "Settings"
+msgstr "Ajustes"
+
 msgid "Show All"
 msgstr "Mostrar todo"
 
@@ -1598,6 +1742,9 @@ msgstr "Mostrar sugerencias para este día"
 msgid "Show task counts"
 msgstr "Mostrar recuentos de tareas"
 
+msgid "Show the task widget"
+msgstr "Mostrar el widget de tareas"
+
 msgid "Show this label in the sidebar filter"
 msgstr "Mostrar esta etiqueta en el filtro de la barra lateral"
 
@@ -1630,6 +1777,12 @@ msgstr "Prueba de humo"
 
 msgid "Snoozing only moves the reminder, not the due date."
 msgstr "Posponer solo mueve el recordatorio, no el vencimiento."
+
+msgid "Someday"
+msgstr "Algún día"
+
+msgid "Soon"
+msgstr "Pronto"
 
 msgid "Sort by:"
 msgstr "Ordenar por:"
@@ -1696,6 +1849,9 @@ msgstr "Opciones de carriles"
 
 msgid "Swimlanes"
 msgstr "Carriles"
+
+msgid "Switch Kurrent to the “%1” view"
+msgstr "Cambiar Kurrent a la vista «%1»"
 
 msgid "Sync now"
 msgstr "Sincronizar ahora"
@@ -1826,6 +1982,9 @@ msgstr "Reintentar"
 msgid "Tu"
 msgstr "ma"
 
+msgid "Type to add a task or find one"
+msgstr "Escribe para añadir o buscar una tarea"
+
 msgid "Undo"
 msgstr "Deshacer"
 
@@ -1871,6 +2030,9 @@ msgstr "La vista «Sin etiqueta» no se aplica si el Kanban usa etiquetas como c
 msgid "Unscheduled"
 msgstr "Sin programar"
 
+msgid "Updates"
+msgstr "Actualizaciones"
+
 msgid "Use a specific project"
 msgstr "Usar un proyecto concreto"
 
@@ -1885,6 +2047,9 @@ msgstr "Registro detallado"
 
 msgid "Version"
 msgstr "Versión"
+
+msgid "Version %1 is available."
+msgstr "La versión %1 está disponible."
 
 msgid "View mode"
 msgstr "Modo de vista"
@@ -1921,6 +2086,9 @@ msgstr "Semanal"
 
 msgid "When checked, only recurring tasks are shown."
 msgstr "Si está marcado, solo se muestran las tareas periódicas."
+
+msgid "Which version do you want to keep?"
+msgstr "¿Qué versión quieres conservar?"
 
 msgid "Wide layout"
 msgstr "Diseño ancho"
@@ -1976,6 +2144,9 @@ msgstr "libre %1–%2 · %3"
 msgid "high priority"
 msgstr "prioridad alta"
 
+msgid "j/k: move · x: complete · t: tomorrow · e: edit · /: field"
+msgstr "j/k: mover · x: completar · t: mañana · e: editar · /: campo"
+
 msgid "overdue"
 msgstr "vencidas"
 
@@ -2011,6 +2182,12 @@ msgstr "ayer"
 
 msgid "“%1” becomes a task of its own at %2–%3. The series keeps its time and goes on with its next occurrence. Undo brings both back."
 msgstr "«%1» será una tarea propia de %2 a %3. La serie mantiene su hora y continúa con la siguiente repetición. Deshacer revierte ambas cosas."
+
+msgid "↑ done|← tomorrow          → today|↓ someday"
+msgstr "↑ hecha|← mañana          → hoy|↓ algún día"
+
+msgid "↑↓ move · x done · t today · m tomorrow · d someday · a add · / search · g go through overdue · q quit"
+msgstr "↑↓ mover · x hecha · t hoy · m mañana · d algún día · a añadir · / buscar · g repasar vencidas · q salir"
 
 msgid "%1 open task"
 msgid_plural "%1 open tasks"
@@ -2067,6 +2244,16 @@ msgid_plural "%1 minutes before"
 msgstr[0] "%1 minuto antes"
 msgstr[1] "%1 minutos antes"
 
+msgid "%1 due today"
+msgid_plural "%1 due today"
+msgstr[0] "%1 vence hoy"
+msgstr[1] "%1 vencen hoy"
+
+msgid "%1 task selected"
+msgid_plural "%1 tasks selected"
+msgstr[0] "%1 tarea seleccionada"
+msgstr[1] "%1 tareas seleccionadas"
+
 msgid "%1 calendar"
 msgid_plural "%1 calendars"
 msgstr[0] "%1 calendario"
@@ -2121,3 +2308,13 @@ msgid "Undo moving %1 task"
 msgid_plural "Undo moving %1 tasks"
 msgstr[0] "Deshacer mover %1 tarea"
 msgstr[1] "Deshacer mover %1 tareas"
+
+msgid "1 day overdue"
+msgid_plural "%1 days overdue"
+msgstr[0] "Vencida hace 1 día"
+msgstr[1] "Vencida hace %1 días"
+
+msgid "1 day late"
+msgid_plural "%1 days late"
+msgstr[0] "hace 1 día"
+msgstr[1] "hace %1 días"

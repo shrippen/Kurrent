@@ -17,9 +17,87 @@ const QString kFocus = QStringLiteral("\x1b[36m");
 const QString kDanger = QStringLiteral("\x1b[31m");
 const QString kInverse = QStringLiteral("\x1b[7m");
 
-constexpr int kDueWidth = 12;
+constexpr int kDueWidth = 14; // "seit 23 Tagen"
 constexpr int kProjectWidth = 16;
 constexpr int kChrome = 4; // header, rule, input or message, keys
+
+// Code points a terminal draws two columns wide (Unicode "East Asian Wide", in blocks).
+struct Range {
+    char32_t first;
+    char32_t last;
+};
+constexpr Range kWide[] = {
+    {0x1100, 0x115F}, // Hangul letters
+    // Signs drawn as emoji: ⌚ ⏰ ☔ ⚡ ⛔ ✅ ❌ ⭐ …
+    {0x231A, 0x231B},
+    {0x23E9, 0x23EC},
+    {0x23F0, 0x23F0},
+    {0x23F3, 0x23F3},
+    {0x25FD, 0x25FE},
+    {0x2614, 0x2615},
+    {0x2648, 0x2653},
+    {0x267F, 0x267F},
+    {0x2693, 0x2693},
+    {0x26A1, 0x26A1},
+    {0x26AA, 0x26AB},
+    {0x26BD, 0x26BE},
+    {0x26C4, 0x26C5},
+    {0x26CE, 0x26CE},
+    {0x26D4, 0x26D4},
+    {0x26EA, 0x26EA},
+    {0x26F2, 0x26F3},
+    {0x26F5, 0x26F5},
+    {0x26FA, 0x26FA},
+    {0x26FD, 0x26FD},
+    {0x2705, 0x2705},
+    {0x270A, 0x270B},
+    {0x2728, 0x2728},
+    {0x274C, 0x274C},
+    {0x274E, 0x274E},
+    {0x2753, 0x2755},
+    {0x2757, 0x2757},
+    {0x2795, 0x2797},
+    {0x27B0, 0x27B0},
+    {0x27BF, 0x27BF},
+    {0x2B1B, 0x2B1C},
+    {0x2B50, 0x2B50},
+    {0x2B55, 0x2B55},
+    {0x2E80, 0xA4CF}, // CJK signs, kana, ideographs
+    {0xAC00, 0xD7A3}, // Hangul syllables
+    {0xF900, 0xFAFF}, // CJK compatibility
+    {0xFE30, 0xFE6F},
+    {0xFF00, 0xFF60}, // fullwidth forms
+    {0xFFE0, 0xFFE6},
+    {0x1F300, 0x1FAFF}, // emoji
+    {0x20000, 0x3FFFD}, // rare ideographs
+};
+
+int cellsOf(char32_t code)
+{
+    for (const Range &range : kWide) {
+        if (code >= range.first && code <= range.last) {
+            return 2;
+        }
+    }
+    return 1;
+}
+
+// The longest start of `text` that fits `width` columns.
+QString startOf(const QString &text, int width)
+{
+    QString start;
+    int used = 0;
+    const QList<uint> codes = text.toUcs4();
+    for (const uint code : codes) {
+        const char32_t c = code;
+        used += cellsOf(c);
+        if (used > width) {
+            break;
+        }
+        start += QString::fromUcs4(&c, 1);
+    }
+    return start;
+}
 
 QString paint(const QString &style, const QString &text)
 {
@@ -28,9 +106,9 @@ QString paint(const QString &style, const QString &text)
 
 QString header(const QString &title, const QString &status, int width)
 {
-    const QString left = QStringLiteral("KURRENT · ") + title;
-    const int gap = qMax(1, width - int(left.size()) - int(status.size()));
-    return paint(kBold + kPrimary, left) + QString(gap, QLatin1Char(' ')) + paint(kDim, status);
+    // The state stays whole, a long date is cut.
+    const int left = qMax(0, width - cells(status) - 1);
+    return paint(kBold + kPrimary, fit(QStringLiteral("KURRENT · ") + title, left)) + QLatin1Char(' ') + paint(kDim, status);
 }
 
 QString rule(int width)
@@ -50,26 +128,31 @@ QString dueStyle(Row::Due due)
     }
 }
 
-// "[ ] Rohschnitt Folge 4          Harbour Lights    seit 23 T"
-QString rowLine(const Row &row, int width)
+// "[ ] Rohschnitt Folge 4          Harbour Lights   ", then the due label ("seit 23 Tagen").
+QString rowStart(const Row &row, int width)
 {
     const QString indent(row.indent * 2, QLatin1Char(' '));
     // "[ ] " + title + "  " + project + " " + due
     const int titleWidth = qMax(8, width - kDueWidth - kProjectWidth - 7 - int(indent.size()));
     return QStringLiteral("[ ] ") + indent + fit(row.title, titleWidth) + QStringLiteral("  ")
-        + fit(row.project, kProjectWidth) + QStringLiteral(" ") + fit(row.dueLabel, kDueWidth);
+        + fit(row.project, kProjectWidth) + QStringLiteral(" ");
 }
 
-// Words of `text` in lines of at most `width` characters.
+// Words of `text` in lines of at most `width` columns; a longer word (Japanese has no spaces) is split.
 QStringList wrap(const QString &text, int width)
 {
     QStringList lines;
     QString line;
     const QStringList words = text.split(QLatin1Char(' '), Qt::SkipEmptyParts);
-    for (const QString &word : words) {
-        if (!line.isEmpty() && line.size() + 1 + word.size() > width) {
+    for (QString word : words) {
+        if (!line.isEmpty() && cells(line) + 1 + cells(word) > width) {
             lines.append(line);
             line.clear();
+        }
+        while (cells(word) > width) {
+            const QString start = startOf(word, width);
+            lines.append(start);
+            word.remove(0, start.size());
         }
         line += (line.isEmpty() ? QString() : QStringLiteral(" ")) + word;
     }
@@ -81,21 +164,31 @@ QStringList wrap(const QString &text, int width)
 
 QString centered(const QString &text, int width)
 {
-    const int left = qMax(0, (width - int(text.size())) / 2);
+    const int left = qMax(0, (width - cells(text)) / 2);
     return QString(left, QLatin1Char(' ')) + text;
 }
 
 } // namespace
+
+int cells(const QString &text)
+{
+    int sum = 0;
+    const QList<uint> codes = text.toUcs4();
+    for (const uint code : codes) {
+        sum += cellsOf(code);
+    }
+    return sum;
+}
 
 QString fit(const QString &text, int width)
 {
     if (width <= 0) {
         return QString();
     }
-    if (text.size() > width) {
-        return width > 1 ? text.left(width - 1) + QChar(0x2026) : text.left(width);
-    }
-    return text + QString(width - text.size(), QLatin1Char(' '));
+    // A wide character that no longer fits leaves one column to pad: "予算… ".
+    const QString shown = cells(text) > width && width > 1 ? startOf(text, width - 1) + QChar(0x2026)
+                                                           : startOf(text, width);
+    return shown + QString(width - cells(shown), QLatin1Char(' '));
 }
 
 QString focusScreen(const FocusModel &model, const Size &size, const Words &words)
@@ -115,10 +208,9 @@ QString focusScreen(const FocusModel &model, const Size &size, const Words &word
                          + paint(kDim, QString::number(rows.size())), false});
         for (const Row &row : rows) {
             const bool selected = index == model.selected;
-            const QString plain = rowLine(row, w);
-            body.append({selected ? paint(kInverse, plain)
-                                  : plain.left(plain.size() - kDueWidth) + paint(dueStyle(row.due), plain.right(kDueWidth)),
-                         selected});
+            const QString start = rowStart(row, w);
+            const QString due = fit(row.dueLabel, kDueWidth);
+            body.append({selected ? paint(kInverse, start + due) : start + paint(dueStyle(row.due), due), selected});
             ++index;
         }
     };

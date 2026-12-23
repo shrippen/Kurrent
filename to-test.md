@@ -185,10 +185,10 @@ KCM Tasks: **Enable multi-select** aktivieren.
 Plugin installiert unter `~/.local/lib/qt6/plugins/kf6/krunner/` (nach `./install.sh`).
 
 - [ ] **KRunner** öffnen (Alt+Space o.g.).
-- [ ] `kurrent` → „Open Kurrent“ → Flyout öffnet.
+- [ ] `kurrent` → „Kurrent öffnen“ → Flyout öffnet.
 - [ ] `task today` / `kurrent today` → View Today + Flyout.
-- [ ] `task Rechnung` → „Search tasks for …“ → Flyout + Suchfeld mit Text.
-- [ ] `task Rechnung` → „Add task …“ → neue Aufgabe mit Summary (oder Quick-Add-Fokus).
+- [ ] `task Rechnung` → „Aufgaben nach „…“ durchsuchen“ → Flyout + Suchfeld mit Text.
+- [ ] `task Rechnung` → „Aufgabe „…“ anlegen“ → neue Aufgabe mit Summary (oder Quick-Add-Fokus).
 
 *(Falls Runner nicht erscheint: `kbuildsycoca6` oder Ab-/Anmeldung.)*
 

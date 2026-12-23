@@ -1,5 +1,6 @@
 #include "taskentry.h"
 
+#include "focusorder.h"
 #include "tasklogic.h"
 
 namespace TaskEntries
@@ -67,6 +68,8 @@ QVariantMap toMap(const TaskEntry &task)
     map.insert(QStringLiteral("location"), task.location);
     map.insert(QStringLiteral("recurring"), task.recurring);
     map.insert(QStringLiteral("joinUrl"), task.joinUrl);
+    map.insert(QStringLiteral("attendees"), task.attendees);
+    map.insert(QStringLiteral("geoUrl"), task.geoUrl);
     map.insert(QStringLiteral("syncing"), task.syncing);
     map.insert(QStringLiteral("allDay"), task.allDay);
     map.insert(QStringLiteral("recurrencePreset"), task.recurrencePreset);
@@ -75,6 +78,45 @@ QVariantMap toMap(const TaskEntry &task)
     map.insert(QStringLiteral("indentLevel"), task.indentLevel);
     map.insert(QStringLiteral("section"), task.section);
     return map;
+}
+
+QVariantMap toMap(const TaskLogic::QuickAdd &parsed)
+{
+    QVariantMap out;
+    out.insert(QStringLiteral("summary"), parsed.summary);
+    out.insert(QStringLiteral("hasDue"), parsed.hasDue);
+    out.insert(QStringLiteral("hasDate"), parsed.hasDate);
+    out.insert(QStringLiteral("allDay"), parsed.allDay);
+    out.insert(QStringLiteral("due"), parsed.due);
+    out.insert(QStringLiteral("recurrence"), parsed.recurrence);
+    out.insert(QStringLiteral("priority"), parsed.priority);
+    out.insert(QStringLiteral("labels"), parsed.labels);
+    out.insert(QStringLiteral("collectionId"), parsed.collectionId);
+    QVariantList spans;
+    for (const TaskLogic::QuickAddSpan &span : parsed.spans) {
+        QVariantMap m;
+        m.insert(QStringLiteral("start"), span.start);
+        m.insert(QStringLiteral("length"), span.length);
+        m.insert(QStringLiteral("kind"), span.kind);
+        m.insert(QStringLiteral("value"), span.value);
+        spans.append(m);
+    }
+    out.insert(QStringLiteral("spans"), spans);
+    return out;
+}
+
+QVariantList focusRows(const QList<TaskEntry> &tasks, const QString &search, qint64 collectionId)
+{
+    const QDate today = QDate::currentDate();
+    QVariantList out;
+    for (const TaskEntry &task : TaskLogic::focusTasks(tasks, search, collectionId, today)) {
+        const TaskLogic::Horizon horizon = TaskLogic::horizonOf(task, today);
+        QVariantMap row = toMap(task);
+        row.insert(QStringLiteral("horizon"), horizon == TaskLogic::Horizon::Now ? QStringLiteral("now")
+                   : horizon == TaskLogic::Horizon::Soon ? QStringLiteral("soon") : QStringLiteral("someday"));
+        out.append(row);
+    }
+    return out;
 }
 
 } // namespace TaskEntries

@@ -63,6 +63,8 @@ public:
 
     bool available() const;
     bool loading() const;
+    /// A fetch wave has ended and read at least one list: the tasks are there to count.
+    bool loaded() const;
     /// Why loading failed ("Akonadi is not available", no task lists, a fetch error); empty when fine.
     QString errorMessage() const;
     FetchStats fetchStats() const;
@@ -125,6 +127,7 @@ private:
 
     bool m_available = false;
     bool m_loading = false;
+    bool m_loaded = false;
     QString m_errorMessage;
 
     QSet<qint64> m_enabledIds;

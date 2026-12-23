@@ -66,6 +66,9 @@ struct Words {
     QString stackKeys;
 };
 
+/** Terminal columns `text` fills; Chinese, Japanese and Korean characters and emoji fill two. */
+int cells(const QString &text);
+/** `text` cut or padded to exactly `width` columns. */
 QString fit(const QString &text, int width);
 QString focusScreen(const FocusModel &model, const Size &size, const Words &words);
 QString stackScreen(const StackModel &model, const Size &size, const Words &words);

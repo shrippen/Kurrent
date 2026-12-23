@@ -53,6 +53,9 @@ msgstr "%1 像素"
 msgid "%1 to %2: nothing planned"
 msgstr "%1 至 %2：无计划"
 
+msgid "%1, %2"
+msgstr "%1，%2"
+
 msgid "%1: nothing planned"
 msgstr "%1：无计划"
 
@@ -65,6 +68,9 @@ msgstr "%1–%2 %3 · %4（固定）"
 msgid "(Untitled)"
 msgstr "（无标题）"
 
+msgid "(empty)"
+msgstr "（空）"
+
 msgid "+1 day"
 msgstr "+1 天"
 
@@ -73,6 +79,9 @@ msgstr "0 = 显示所有时间段"
 
 msgid "0–25%"
 msgstr "0–25%"
+
+msgid "1 (Highest)"
+msgstr "1（最高）"
 
 msgid "1 day before"
 msgstr "提前 1 天"
@@ -98,11 +107,17 @@ msgstr "2 行"
 msgid "26–50%"
 msgstr "26–50%"
 
+msgid "5 (Normal)"
+msgstr "5（普通）"
+
 msgid "51–75%"
 msgstr "51–75%"
 
 msgid "76–100%"
 msgstr "76–100%"
+
+msgid "9 (Lowest)"
+msgstr "9（最低）"
 
 msgid "A task cannot be its own parent."
 msgstr "任务不能成为自己的父任务。"
@@ -125,6 +140,9 @@ msgstr "在 KOrganizer 或 Merkuro 中添加 CalDAV 或 Nextcloud 日历（DAV �
 msgid "Add Kurrent task"
 msgstr "添加 Kurrent 任务"
 
+msgid "Add a calendar or account there."
+msgstr "在其中添加日历或账户。"
+
 msgid "Add a task…  tomorrow 18:00 !high #tag @project"
 msgstr "添加任务…  tomorrow 18:00 !high #tag @project"
 
@@ -137,8 +155,23 @@ msgstr "添加标签“%1”"
 msgid "Add location"
 msgstr "添加地点"
 
+msgid "Add or find a task…"
+msgstr "添加或查找任务…"
+
+msgid "Add or search tasks in Kurrent"
+msgstr "在 Kurrent 中添加或搜索任务"
+
+msgid "Add or search todos in Kurrent"
+msgstr "在 Kurrent 中添加或搜索任务"
+
 msgid "Add task for this day"
 msgstr "为这一天添加任务"
+
+msgid "Add task “%1”"
+msgstr "添加任务“%1”"
+
+msgid "Add: %1"
+msgstr "添加：%1"
 
 msgid "Advanced"
 msgstr "高级"
@@ -158,6 +191,9 @@ msgstr "Akonadi 不可用。"
 msgid "Akonadi is not running"
 msgstr "Akonadi 未运行"
 
+msgid "Akonadi not running"
+msgstr "Akonadi 未运行"
+
 msgid "Akonadi offline"
 msgstr "Akonadi 离线"
 
@@ -172,6 +208,9 @@ msgstr "全部移到今天"
 
 msgid "All views"
 msgstr "所有视图"
+
+msgid "Already exists"
+msgstr "已存在"
 
 msgid "Already has no priority"
 msgstr "已无优先级"
@@ -314,6 +353,12 @@ msgstr "区分大小写"
 msgid "Category"
 msgstr "类别"
 
+msgid "Check again"
+msgstr "重新检查"
+
+msgid "Check for a newer release"
+msgstr "检查新版本"
+
 msgid "Checkmark"
 msgstr "勾号"
 
@@ -334,6 +379,9 @@ msgstr "选择此智能视图的外观和任务排序方式。"
 
 msgid "Choose which Akonadi event calendars block reminders. Disabled entries are ignored when checking for ongoing events."
 msgstr "选择哪些 Akonadi 事件日历会阻止提醒。检查进行中的事件时会忽略已禁用的条目。"
+
+msgid "Classic"
+msgstr "经典"
 
 msgid "Classification"
 msgstr "分类"
@@ -392,6 +440,9 @@ msgstr "列轴"
 msgid "Columns"
 msgstr "列"
 
+msgid "Come back: the lists appear by themselves."
+msgstr "返回此处：列表会自动出现。"
+
 msgid "Comfortable"
 msgstr "舒适"
 
@@ -421,6 +472,9 @@ msgstr "完成数"
 
 msgid "Confidential"
 msgstr "机密"
+
+msgid "Conflict %1 of %2"
+msgstr "冲突 %1/%2"
 
 msgid "Connected"
 msgstr "已连接"
@@ -452,6 +506,9 @@ msgstr "无法加载任务"
 msgid "Counts"
 msgstr "计数"
 
+msgid "Create a new task in Kurrent"
+msgstr "在 Kurrent 中创建新任务"
+
 msgid "Create label “%1”"
 msgstr "创建标签“%1”"
 
@@ -463,6 +520,9 @@ msgstr "自定义列 (KURRENT/COLUMN)"
 
 msgid "Custom column:"
 msgstr "自定义列："
+
+msgid "Custom rule"
+msgstr "自定义规则"
 
 msgid "Daily"
 msgstr "每天"
@@ -560,6 +620,9 @@ msgstr "完成"
 msgid "Dot"
 msgstr "圆点"
 
+msgid "Down: results · Enter: apply · Esc: close"
+msgstr "↓：结果 · Enter：应用 · Esc：关闭"
+
 msgid "Drag to change the end"
 msgstr "拖动以更改结束时间"
 
@@ -632,9 +695,6 @@ msgstr "编辑器遮罩"
 msgid "Enable All"
 msgstr "全部启用"
 
-msgid "Enable a calendar in Configure Kurrent → Projects, or add a CalDAV resource in Merkuro or KOrganizer."
-msgstr "在配置 Kurrent → 项目中启用日历，或在 Merkuro 或 KOrganizer 中添加 CalDAV 资源。"
-
 msgid "Errands"
 msgstr "跑腿"
 
@@ -643,6 +703,9 @@ msgstr "晚上"
 
 msgid "Everything else — surfaces, text, selection, buttons — comes from your Plasma colour scheme."
 msgstr "其余一切（界面、文字、选中、按钮）都来自你的 Plasma 配色方案。"
+
+msgid "Everything in view"
+msgstr "一览全部"
 
 msgid "Exclude collapsed subtasks from counts"
 msgstr "计数时排除已折叠的子任务"
@@ -653,9 +716,6 @@ msgstr "退出删除模式"
 msgid "Expand subtasks"
 msgstr "展开子任务"
 
-msgid "Failed to create task: %1"
-msgstr "无法创建任务：%1"
-
 msgid "Failed to fetch collections."
 msgstr "无法加载任务列表。"
 
@@ -664,6 +724,9 @@ msgstr "无法加载任务。"
 
 msgid "Fetch, monitor and collection details"
 msgstr "获取、监视与集合详情"
+
+msgid "Fetches https://shrippen.github.io/versions.json once a day, without parameters or cookies."
+msgstr "每天获取一次 https://shrippen.github.io/versions.json，不带参数或 Cookie。"
 
 msgid "Few"
 msgstr "少"
@@ -704,6 +767,9 @@ msgstr "可放入 %1–%2"
 msgid "Flag"
 msgstr "旗帜"
 
+msgid "Focus"
+msgstr "专注"
+
 msgid "Fold"
 msgstr "折叠"
 
@@ -724,6 +790,9 @@ msgstr "常规"
 
 msgid "Give tasks a due or start date to see them planned by project and period."
 msgstr "为任务设置截止或开始日期，即可按项目和时间段查看计划。"
+
+msgid "Go through overdue"
+msgstr "逐个处理逾期任务"
 
 msgid "Go to today (H)"
 msgstr "转到今天 (H)"
@@ -781,6 +850,9 @@ msgstr "家"
 
 msgid "Hours a day holds in the week view: appointments plus estimated task time beyond it mark the day as full."
 msgstr "周视图中一天可容纳的时长：日程与任务预计用时超过它时，该天标记为已满。"
+
+msgid "How do you work?"
+msgstr "你习惯怎样工作？"
 
 msgid "How tasks are ordered in this view. Leave at Default to use Priority → Due → Title."
 msgstr "此视图中任务的排序方式。“默认”按 优先级 → 截止 → 标题 排序。"
@@ -854,6 +926,9 @@ msgstr "Kante 在整个小部件中使用自己的调色板；优先级使用其
 msgid "Kurrent"
 msgstr "Kurrent"
 
+msgid "Kurrent needs a calendar that can hold tasks; it has no login of its own."
+msgstr "Kurrent 需要一个可存放任务的日历；它本身没有登录功能。"
+
 msgid "Label"
 msgstr "标签"
 
@@ -878,6 +953,9 @@ msgstr "标签是 Akonadi 中的任务类别。隐藏的标签仍保留在任务
 msgid "Later"
 msgstr "更晚"
 
+msgid "Layout"
+msgstr "布局"
+
 msgid "Leaking tap in the kitchen, ask for Thursday morning."
 msgstr "厨房水龙头漏水，约周四上午。"
 
@@ -886,6 +964,9 @@ msgstr "浅色"
 
 msgid "Lightbulb"
 msgstr "灯泡"
+
+msgid "Link"
+msgstr "链接"
 
 msgid "List"
 msgstr "列表"
@@ -953,6 +1034,12 @@ msgstr "中优先级 (%1)"
 msgid "Meetings"
 msgstr "会议"
 
+msgid "Merge conflict"
+msgstr "编辑冲突"
+
+msgid "Mine"
+msgstr "我的"
+
 msgid "Mo"
 msgstr "一"
 
@@ -973,6 +1060,9 @@ msgstr "更多…"
 
 msgid "Morning"
 msgstr "上午"
+
+msgid "Morning summary"
+msgstr "早间摘要"
 
 msgid "Most important first. Click a day on the right to pick it; drag onto a green gap to give a time."
 msgstr "最重要的排在前面。点击右侧的某一天来选择它；拖到绿色空档即可设定时间。"
@@ -1004,6 +1094,12 @@ msgstr "名称："
 msgid "Needs action"
 msgstr "需要处理"
 
+msgid "Neither Merkuro nor KOrganizer was found; install one of them first."
+msgstr "未找到 Merkuro 或 KOrganizer；请先安装其中一个。"
+
+msgid "New"
+msgstr "重新输入"
+
 msgid "New Smart View"
 msgstr "新建智能视图"
 
@@ -1018,6 +1114,9 @@ msgstr "新任务"
 
 msgid "New task, Enter saves"
 msgstr "新任务，回车保存"
+
+msgid "New task:"
+msgstr "新任务："
 
 msgid "New tasks"
 msgstr "新任务"
@@ -1072,6 +1171,9 @@ msgstr "没有匹配的任务"
 
 msgid "No open tasks"
 msgstr "没有未完成任务"
+
+msgid "No open tasks. Press a to add one."
+msgstr "没有未完成的任务。按 a 添加。"
 
 msgid "No overdue tasks"
 msgstr "没有逾期任务"
@@ -1130,6 +1232,9 @@ msgstr "今天无到期任务"
 msgid "Nothing on this day."
 msgstr "这一天没有内容。"
 
+msgid "Nothing overdue."
+msgstr "没有逾期任务。"
+
 msgid "Nothing planned."
 msgstr "没有计划。"
 
@@ -1139,8 +1244,14 @@ msgstr "通知"
 msgid "Notifications work."
 msgstr "通知正常。"
 
+msgid "Notify once a day about tasks due today and overdue"
+msgstr "每天通知一次今天到期和已逾期的任务"
+
 msgid "Notify when a task reminder is due"
 msgstr "任务提醒到期时通知"
+
+msgid "Now"
+msgstr "现在"
 
 msgid "Number"
 msgstr "数字"
@@ -1172,6 +1283,9 @@ msgstr "仅显示符合所有已启用规则的任务。筛选保持“任意”
 msgid "Only the custom column"
 msgstr "仅自定义列"
 
+msgid "Only what is due now"
+msgstr "只看当前要做的"
+
 msgid "Only with Shift or Ctrl held"
 msgstr "仅在按住 Shift 或 Ctrl 时"
 
@@ -1186,6 +1300,12 @@ msgstr "打开 / 加入"
 
 msgid "Open GitHub"
 msgstr "打开 GitHub"
+
+msgid "Open Kurrent"
+msgstr "打开 Kurrent"
+
+msgid "Open Kurrent with this search"
+msgstr "用此搜索打开 Kurrent"
 
 msgid "Open day"
 msgstr "打开这一天"
@@ -1211,11 +1331,17 @@ msgstr "未完成的根任务"
 msgid "Open tasks"
 msgstr "未完成任务"
 
+msgid "Open the calendar app."
+msgstr "打开日历应用。"
+
 msgid "Open the full editor"
 msgstr "打开完整编辑器"
 
 msgid "Open the inline editor"
 msgstr "打开内联编辑器"
+
+msgid "Open “%1”"
+msgstr "打开“%1”"
 
 msgid "Organize"
 msgstr "整理"
@@ -1400,6 +1526,9 @@ msgstr "相对日期（今天、明天）"
 msgid "Release"
 msgstr "发布"
 
+msgid "Release notes"
+msgstr "发行说明"
+
 msgid "Reload"
 msgstr "重新加载"
 
@@ -1451,6 +1580,9 @@ msgstr "重新打开"
 msgid "Repeat"
 msgstr "重复"
 
+msgid "Reschedule"
+msgstr "改期"
+
 msgid "Reset this page"
 msgstr "重置此页"
 
@@ -1493,6 +1625,9 @@ msgstr "搜索或设置地点…"
 msgid "Search parent task…"
 msgstr "搜索父任务…"
 
+msgid "Search tasks for “%1”"
+msgstr "在任务中搜索“%1”"
+
 msgid "Search tasks…"
 msgstr "搜索任务…"
 
@@ -1501,6 +1636,12 @@ msgstr "搜索文本："
 
 msgid "Search titles only"
 msgstr "仅搜索标题"
+
+msgid "Search:"
+msgstr "搜索："
+
+msgid "Search: %1 (Esc clears)"
+msgstr "搜索：%1（Esc 清除）"
 
 msgid "Second sort"
 msgstr "第二排序"
@@ -1559,6 +1700,9 @@ msgstr "设置保密性“%1”"
 msgid "Set status “%1”"
 msgstr "设置状态“%1”"
 
+msgid "Settings"
+msgstr "设置"
+
 msgid "Show All"
 msgstr "全部显示"
 
@@ -1598,6 +1742,9 @@ msgstr "显示这一天的建议"
 msgid "Show task counts"
 msgstr "显示任务计数"
 
+msgid "Show the task widget"
+msgstr "显示任务小部件"
+
 msgid "Show this label in the sidebar filter"
 msgstr "在侧栏筛选中显示此标签"
 
@@ -1630,6 +1777,12 @@ msgstr "冒烟测试"
 
 msgid "Snoozing only moves the reminder, not the due date."
 msgstr "稍后提醒只推迟提醒，不改截止日期。"
+
+msgid "Someday"
+msgstr "将来"
+
+msgid "Soon"
+msgstr "近期"
 
 msgid "Sort by:"
 msgstr "排序方式："
@@ -1696,6 +1849,9 @@ msgstr "泳道选项"
 
 msgid "Swimlanes"
 msgstr "泳道"
+
+msgid "Switch Kurrent to the “%1” view"
+msgstr "将 Kurrent 切换到“%1”视图"
 
 msgid "Sync now"
 msgstr "立即同步"
@@ -1826,6 +1982,9 @@ msgstr "重试"
 msgid "Tu"
 msgstr "二"
 
+msgid "Type to add a task or find one"
+msgstr "输入以添加或查找任务"
+
 msgid "Undo"
 msgstr "撤销"
 
@@ -1871,6 +2030,9 @@ msgstr "看板以标签为列时，“无标签”视图不适用。"
 msgid "Unscheduled"
 msgstr "未安排"
 
+msgid "Updates"
+msgstr "更新"
+
 msgid "Use a specific project"
 msgstr "使用指定项目"
 
@@ -1885,6 +2047,9 @@ msgstr "详细日志"
 
 msgid "Version"
 msgstr "版本"
+
+msgid "Version %1 is available."
+msgstr "版本 %1 已可用。"
 
 msgid "View mode"
 msgstr "视图模式"
@@ -1921,6 +2086,9 @@ msgstr "每周"
 
 msgid "When checked, only recurring tasks are shown."
 msgstr "勾选后仅显示重复任务。"
+
+msgid "Which version do you want to keep?"
+msgstr "要保留哪个版本？"
 
 msgid "Wide layout"
 msgstr "宽布局"
@@ -1976,6 +2144,9 @@ msgstr "空闲 %1–%2 · %3"
 msgid "high priority"
 msgstr "高优先级"
 
+msgid "j/k: move · x: complete · t: tomorrow · e: edit · /: field"
+msgstr "j/k：移动 · x：完成 · t：明天 · e：编辑 · /：输入框"
+
 msgid "overdue"
 msgstr "已逾期"
 
@@ -2011,6 +2182,12 @@ msgstr "昨天"
 
 msgid "“%1” becomes a task of its own at %2–%3. The series keeps its time and goes on with its next occurrence. Undo brings both back."
 msgstr "“%1”将成为 %2–%3 的独立任务。系列保持其时间，并继续下一次重复。撤销会同时恢复两者。"
+
+msgid "↑ done|← tomorrow          → today|↓ someday"
+msgstr "↑ 完成|← 明天          → 今天|↓ 将来"
+
+msgid "↑↓ move · x done · t today · m tomorrow · d someday · a add · / search · g go through overdue · q quit"
+msgstr "↑↓ 移动 · x 完成 · t 今天 · m 明天 · d 将来 · a 添加 · / 搜索 · g 逐个处理逾期 · q 退出"
 
 msgid "%1 open task"
 msgid_plural "%1 open tasks"
@@ -2056,6 +2233,14 @@ msgid "%1 minute before"
 msgid_plural "%1 minutes before"
 msgstr[0] "提前 %1 分钟"
 
+msgid "%1 due today"
+msgid_plural "%1 due today"
+msgstr[0] "%1 个今天到期"
+
+msgid "%1 task selected"
+msgid_plural "%1 tasks selected"
+msgstr[0] "已选择 %1 个任务"
+
 msgid "%1 calendar"
 msgid_plural "%1 calendars"
 msgstr[0] "%1 个日历"
@@ -2099,3 +2284,11 @@ msgstr[0] "另有 %1 个"
 msgid "Undo moving %1 task"
 msgid_plural "Undo moving %1 tasks"
 msgstr[0] "撤销移动 %1 个任务"
+
+msgid "1 day overdue"
+msgid_plural "%1 days overdue"
+msgstr[0] "逾期 %1 天"
+
+msgid "1 day late"
+msgid_plural "%1 days late"
+msgstr[0] "逾期 %1 天"

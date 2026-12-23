@@ -19,7 +19,14 @@ add_library(kurrentcore STATIC
     agendalogic.h
     focusorder.cpp
     focusorder.h
+    taskpalette.cpp
+    taskpalette.h
     quickadd.cpp
+    quickdates.cpp
+    quickmatch.cpp
+    quickrepeat.cpp
+    quicksuggest.cpp
+    quickdates.h
     taskcalendar.cpp
     taskcalendar.h
     tasklistmodel.cpp
@@ -45,6 +52,8 @@ add_library(kurrentcore STATIC
     akonaditaskstore.h
     boardlogic.cpp
     boardlogic.h
+    digest.cpp
+    digest.h
     sessionhooks.cpp
     sessionhooks.h
     taskagenda.cpp

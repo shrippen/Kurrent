@@ -16,7 +16,9 @@ Item {
 
     required property Item plasmoidRoot
     readonly property var controller: plasmoidRoot.controller
-    readonly property alias taskListItem: mainPaneHost.taskList
+    // The `layout` setting: "focus", anything else is the classic frame.
+    readonly property bool focusActive: Plasmoid.configuration.layout === "focus"
+    readonly property Item taskListItem: focusActive && focusLoader.item ? focusLoader.item : mainPaneHost.taskList
     readonly property alias taskList: mainPaneHost.taskList
     readonly property alias calendarView: mainPaneHost.calendarView
 
@@ -54,7 +56,7 @@ Item {
     // as the pane is wide enough for list + inspector. Double click still opens the full editor.
     property var inspectedItemId: -1
     readonly property int inspectorWidth: Kirigami.Units.gridUnit * 17
-    readonly property bool inspectorActive: KurrentUi.Design.showInspector && !compactLayout
+    readonly property bool inspectorActive: KurrentUi.Design.showInspector && !compactLayout && !focusActive
             && mainPane.width >= inspectorWidth + Kirigami.Units.gridUnit * 24
     onInspectorActiveChanged: {
         if (!inspectorActive) {
@@ -102,7 +104,7 @@ Item {
     Connections {
         target: controller
         function onMergeConflictAvailable(fields, itemId) {
-            mergeDialog.openDialog(fields)
+            mergeDialog.openDialog(fields, itemId)
         }
     }
 
@@ -120,15 +122,10 @@ Item {
                 controller.dismissConflict()
             }
         }
-        onEditRequested: {
-            // Open FullEditor with the conflict task so user can edit manually.
-            if (controller && controller.conflictItemId >= 0) {
-                // Build a minimal task object from the controller for the editor
-                var taskObj = { itemId: controller.conflictItemId }
-                fullRoot.openFullEditor(taskObj)
-            } else {
-                // Fallback: just advance
-                mergeDialog.editorClosed()
+        onEditRequested: itemId => {
+            const task = controller.taskSnapshotById(itemId)
+            if (task.itemId > 0) {
+                fullRoot.openFullEditor(task)
             }
         }
     }
@@ -149,7 +146,7 @@ Item {
     readonly property int editorMinOverallWidth: sidebar.sidebarWidth
             + Kirigami.Units.gridUnit * 48
             + KurrentUi.Design.panelGap
-    readonly property bool editorCoversSidebar: fullRoot.width < editorMinOverallWidth
+    readonly property bool editorCoversSidebar: focusActive || width < editorMinOverallWidth
 
     // Panel flyout opens narrow: views as tabs, sidebar on demand (FullView.compactLayout).
     implicitWidth: Kirigami.Units.gridUnit * (plasmoidRoot.inPanel ? 30 : 52)
@@ -181,46 +178,34 @@ Item {
     }
     Shortcut {
         sequences: [StandardKey.Find, "/"]
-        onActivated: taskList.focusSearch()
+        onActivated: taskListItem.focusSearch()
     }
     Shortcut {
         sequence: "Ctrl+N"
-        onActivated: taskList.focusNewTask()
+        onActivated: taskListItem.focusNewTask()
     }
-    Shortcut {
-        sequence: "1"; onActivated: controller.currentView = "inbox"
+    Shortcut { sequence: "Ctrl+K"; enabled: !taskFullEditor.visible; onActivated: taskPalette.open() }
+    // 1-5 pick the everyday views; the Focus layout has none.
+    Instantiator {
+        model: ["inbox", "today", "overdue", "tomorrow", "scheduled"]
+        delegate: Shortcut {
+            required property string modelData
+            required property int index
+            sequence: String(index + 1)
+            enabled: !fullRoot.focusActive
+            onActivated: controller.currentView = modelData
+        }
     }
-    Shortcut {
-        sequence: "2"; onActivated: controller.currentView = "today"
-    }
-    Shortcut {
-        sequence: "3"; onActivated: controller.currentView = "overdue"
-    }
-    Shortcut {
-        sequence: "4"; onActivated: controller.currentView = "tomorrow"
-    }
-    Shortcut {
-        sequence: "5"; onActivated: controller.currentView = "scheduled"
-    }
-    Shortcut {
-        sequence: "E"
-        enabled: taskList.selectedItemId >= 0
-        onActivated: taskList.openSelectedFullEditor()
-    }
-    Shortcut {
-        sequence: "X"
-        enabled: taskList.selectedItemId >= 0
-        onActivated: controller.setTaskCompleted(taskList.selectedItemId, true)
-    }
-    Shortcut {
-        sequence: "T"
-        enabled: taskList.selectedItemId >= 0
-        onActivated: controller.rescheduleTask(taskList.selectedItemId, "tomorrow")
-    }
-    Shortcut {
-        sequence: StandardKey.Delete
-        enabled: taskList.selectedItemId >= 0
-        onActivated: taskList.requestDelete(taskList.selectedItemId)
+    TaskShortcuts {
+        controller: fullRoot.controller
+        host: fullRoot
+        taskList: fullRoot.taskListItem
+        suspended: taskFullEditor.visible || taskPalette.visible
+        onLeaving: itemId => {
+            if (focusLoader.item) {
+                focusLoader.item.leaving = itemId
+            }
+        }
     }
 
     function computeDragProxyGap(cursorSize, shape) {
@@ -375,9 +360,8 @@ Item {
             if (parsedQuickAdd.due) {
                 taskObj.dueDate = parsedQuickAdd.due
             }
-            if (parsedQuickAdd.allDay !== undefined) {
-                taskObj.allDay = parsedQuickAdd.allDay
-            }
+            taskObj.allDay = parsedQuickAdd.allDay === true
+            taskObj.recurrencePreset = parsedQuickAdd.recurrence
         }
 
         taskFullEditor.task = taskObj
@@ -963,6 +947,7 @@ Item {
     RowLayout {
         id: shellRow
         anchors.fill: parent
+        visible: !fullRoot.focusActive
         implicitWidth: 0
         implicitHeight: 0
         spacing: KurrentUi.Design.panelGap
@@ -1692,23 +1677,14 @@ Item {
                 onShowOverdue: fullRoot.pickView("overdue")
             }
 
-            Kirigami.InlineMessage {
-                id: conflictMessage
+            ConflictBanner {
                 Layout.fillWidth: true
-                visible: controller.conflictItemId >= 0
-                type: Kirigami.MessageType.Warning
-                text: i18n("This task was changed on the server. Reload to discard your edit.")
-                KanteMessageSkin { message: conflictMessage }
-                actions: [
-                    Kirigami.Action {
-                        text: i18n("Reload")
-                        onTriggered: controller.reloadTask(controller.conflictItemId)
-                    },
-                    Kirigami.Action {
-                        text: i18n("Dismiss")
-                        onTriggered: controller.dismissConflict()
-                    }
-                ]
+                controller: fullRoot.controller
+            }
+
+            UpdateHintLoader {
+                Layout.fillWidth: true
+                controller: fullRoot.controller
             }
 
             BulkActionBar {
@@ -1757,6 +1733,19 @@ Item {
                 active: mainPaneHost.widgetOverlayActive
                 dimBehind: mainPaneHost.widgetOverlayDim
             }
+        }
+    }
+
+    Loader {
+        id: focusLoader
+        anchors.fill: parent
+        active: fullRoot.focusActive
+        sourceComponent: FocusView {
+            controller: fullRoot.controller
+            dragHost: fullRoot
+            plasmoidRoot: fullRoot.plasmoidRoot
+            interactionsSuspended: taskFullEditor.visible
+            hiddenProjects: Plasmoid.configuration.hiddenProjects || ""
         }
     }
 
@@ -2038,6 +2027,21 @@ Item {
         }
     }
 
+    // Modal: the single-letter shortcuts above stay quiet while it is open.
+    TaskPalette {
+        id: taskPalette
+        host: fullRoot
+        controller: fullRoot.controller
+        hiddenProjects: Plasmoid.configuration.hiddenProjects || ""
+        collectionId: focusLoader.item ? focusLoader.item.collectionId : -1
+        followsSidebar: !fullRoot.focusActive
+        onCreated: (text, target) => {
+            if (focusLoader.item) {
+                focusLoader.item.showNew(text, target)
+            }
+        }
+    }
+
     TaskEditorSheet {
         id: taskFullEditor
         parent: fullRoot.overlayHost
@@ -2054,11 +2058,6 @@ Item {
         hostPadBottom: (fullRoot.overlayHost && fullRoot.overlayHost !== fullRoot)
                        ? (fullRoot.overlayHost.bottomPadding || 0) : 0
         anchors.fill: parent
-        onVisibleChanged: {
-            if (!visible && mergeDialog.waitingForEditor) {
-                mergeDialog.editorClosed()
-            }
-        }
     }
 
     // BEGIN internal screenshots (removed by scripts/package-plasmoid.sh)

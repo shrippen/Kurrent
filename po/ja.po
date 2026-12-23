@@ -53,6 +53,9 @@ msgstr "%1 px"
 msgid "%1 to %2: nothing planned"
 msgstr "%1〜%2：予定なし"
 
+msgid "%1, %2"
+msgstr "%1、%2"
+
 msgid "%1: nothing planned"
 msgstr "%1：予定なし"
 
@@ -65,6 +68,9 @@ msgstr "%1–%2 %3 · %4（固定）"
 msgid "(Untitled)"
 msgstr "(無題)"
 
+msgid "(empty)"
+msgstr "(空)"
+
 msgid "+1 day"
 msgstr "+1 日"
 
@@ -73,6 +79,9 @@ msgstr "0 = すべての期間を表示"
 
 msgid "0–25%"
 msgstr "0–25%"
+
+msgid "1 (Highest)"
+msgstr "1 (最高)"
 
 msgid "1 day before"
 msgstr "1日前"
@@ -98,11 +107,17 @@ msgstr "2行"
 msgid "26–50%"
 msgstr "26–50%"
 
+msgid "5 (Normal)"
+msgstr "5 (標準)"
+
 msgid "51–75%"
 msgstr "51–75%"
 
 msgid "76–100%"
 msgstr "76–100%"
+
+msgid "9 (Lowest)"
+msgstr "9 (最低)"
 
 msgid "A task cannot be its own parent."
 msgstr "タスクを自分自身の親にすることはできません。"
@@ -125,6 +140,9 @@ msgstr "CalDAV や Nextcloud のカレンダーは KOrganizer か Merkuro で追
 msgid "Add Kurrent task"
 msgstr "Kurrent タスクを追加"
 
+msgid "Add a calendar or account there."
+msgstr "そこでカレンダーまたはアカウントを追加します。"
+
 msgid "Add a task…  tomorrow 18:00 !high #tag @project"
 msgstr "タスクを追加…  tomorrow 18:00 !high #tag @project"
 
@@ -137,8 +155,23 @@ msgstr "ラベル「%1」を追加"
 msgid "Add location"
 msgstr "場所を追加"
 
+msgid "Add or find a task…"
+msgstr "タスクを追加または検索…"
+
+msgid "Add or search tasks in Kurrent"
+msgstr "Kurrent でタスクを追加・検索"
+
+msgid "Add or search todos in Kurrent"
+msgstr "Kurrent でタスクを追加・検索"
+
 msgid "Add task for this day"
 msgstr "この日にタスクを追加"
+
+msgid "Add task “%1”"
+msgstr "タスク「%1」を追加"
+
+msgid "Add: %1"
+msgstr "追加: %1"
 
 msgid "Advanced"
 msgstr "詳細"
@@ -158,6 +191,9 @@ msgstr "Akonadi を利用できません。"
 msgid "Akonadi is not running"
 msgstr "Akonadi が実行されていません"
 
+msgid "Akonadi not running"
+msgstr "Akonadi が実行されていません"
+
 msgid "Akonadi offline"
 msgstr "Akonadi オフライン"
 
@@ -172,6 +208,9 @@ msgstr "すべて今日へ"
 
 msgid "All views"
 msgstr "すべてのビュー"
+
+msgid "Already exists"
+msgstr "すでにあります"
 
 msgid "Already has no priority"
 msgstr "すでに優先度なし"
@@ -314,6 +353,12 @@ msgstr "大文字と小文字を区別"
 msgid "Category"
 msgstr "カテゴリ"
 
+msgid "Check again"
+msgstr "再確認"
+
+msgid "Check for a newer release"
+msgstr "新しいバージョンを確認する"
+
 msgid "Checkmark"
 msgstr "チェックマーク"
 
@@ -334,6 +379,9 @@ msgstr "このスマートビューの表示と並べ替えを選択します。
 
 msgid "Choose which Akonadi event calendars block reminders. Disabled entries are ignored when checking for ongoing events."
 msgstr "どの Akonadi イベントカレンダーがリマインダーをブロックするか選びます。無効な項目は進行中イベントの確認時に無視されます。"
+
+msgid "Classic"
+msgstr "クラシック"
 
 msgid "Classification"
 msgstr "分類"
@@ -392,6 +440,9 @@ msgstr "列の軸"
 msgid "Columns"
 msgstr "列"
 
+msgid "Come back: the lists appear by themselves."
+msgstr "ここに戻ると、リストが自動的に表示されます。"
+
 msgid "Comfortable"
 msgstr "ゆったり"
 
@@ -421,6 +472,9 @@ msgstr "完了数"
 
 msgid "Confidential"
 msgstr "機密"
+
+msgid "Conflict %1 of %2"
+msgstr "競合 %1/%2"
 
 msgid "Connected"
 msgstr "接続済み"
@@ -452,6 +506,9 @@ msgstr "タスクを読み込めませんでした"
 msgid "Counts"
 msgstr "件数"
 
+msgid "Create a new task in Kurrent"
+msgstr "Kurrent に新しいタスクを作成"
+
 msgid "Create label “%1”"
 msgstr "ラベル「%1」を作成"
 
@@ -463,6 +520,9 @@ msgstr "カスタム列 (KURRENT/COLUMN)"
 
 msgid "Custom column:"
 msgstr "カスタム列:"
+
+msgid "Custom rule"
+msgstr "カスタムルール"
 
 msgid "Daily"
 msgstr "毎日"
@@ -560,6 +620,9 @@ msgstr "完了"
 msgid "Dot"
 msgstr "ドット"
 
+msgid "Down: results · Enter: apply · Esc: close"
+msgstr "↓: 結果 · Enter: 適用 · Esc: 閉じる"
+
 msgid "Drag to change the end"
 msgstr "ドラッグで終了時刻を変更"
 
@@ -632,9 +695,6 @@ msgstr "エディターの暗転"
 msgid "Enable All"
 msgstr "すべて有効"
 
-msgid "Enable a calendar in Configure Kurrent → Projects, or add a CalDAV resource in Merkuro or KOrganizer."
-msgstr "Kurrent の設定 → プロジェクトでカレンダーを有効にするか、Merkuro または KOrganizer で CalDAV リソースを追加してください。"
-
 msgid "Errands"
 msgstr "用事"
 
@@ -643,6 +703,9 @@ msgstr "夕方"
 
 msgid "Everything else — surfaces, text, selection, buttons — comes from your Plasma colour scheme."
 msgstr "面、文字、選択、ボタンなどそれ以外はすべて Plasma のカラースキームに従います。"
+
+msgid "Everything in view"
+msgstr "すべてを表示"
 
 msgid "Exclude collapsed subtasks from counts"
 msgstr "折りたたんだサブタスクを件数から除外"
@@ -653,9 +716,6 @@ msgstr "削除モードを終了"
 msgid "Expand subtasks"
 msgstr "サブタスクを展開"
 
-msgid "Failed to create task: %1"
-msgstr "タスクを作成できませんでした: %1"
-
 msgid "Failed to fetch collections."
 msgstr "タスクリストを読み込めませんでした。"
 
@@ -664,6 +724,9 @@ msgstr "タスクを読み込めませんでした。"
 
 msgid "Fetch, monitor and collection details"
 msgstr "取得・監視・コレクションの詳細"
+
+msgid "Fetches https://shrippen.github.io/versions.json once a day, without parameters or cookies."
+msgstr "1日1回 https://shrippen.github.io/versions.json を取得します。パラメータや Cookie は送りません。"
 
 msgid "Few"
 msgstr "少"
@@ -704,6 +767,9 @@ msgstr "%1–%2 に収まる"
 msgid "Flag"
 msgstr "旗"
 
+msgid "Focus"
+msgstr "フォーカス"
+
 msgid "Fold"
 msgstr "折りたたむ"
 
@@ -724,6 +790,9 @@ msgstr "一般"
 
 msgid "Give tasks a due or start date to see them planned by project and period."
 msgstr "期限日または開始日を設定すると、プロジェクトと期間ごとの計画に表示されます。"
+
+msgid "Go through overdue"
+msgstr "期限切れを順に確認"
 
 msgid "Go to today (H)"
 msgstr "今日へ移動 (H)"
@@ -781,6 +850,9 @@ msgstr "家"
 
 msgid "Hours a day holds in the week view: appointments plus estimated task time beyond it mark the day as full."
 msgstr "週表示で 1 日に収まる時間です。予定とタスクの見積もり時間がこれを超えると、その日は満杯として表示されます。"
+
+msgid "How do you work?"
+msgstr "どのように作業しますか？"
 
 msgid "How tasks are ordered in this view. Leave at Default to use Priority → Due → Title."
 msgstr "このビューでの並び順です。「既定」では優先度 → 期限 → タイトルの順です。"
@@ -854,6 +926,9 @@ msgstr "Kante はウィジェット全体に独自のパレットを使い、優
 msgid "Kurrent"
 msgstr "Kurrent"
 
+msgid "Kurrent needs a calendar that can hold tasks; it has no login of its own."
+msgstr "Kurrentにはタスクを保存できるカレンダーが必要です。Kurrent自体にログイン機能はありません。"
+
 msgid "Label"
 msgstr "ラベル"
 
@@ -878,6 +953,9 @@ msgstr "ラベルは Akonadi のタスクカテゴリです。非表示のラベ
 msgid "Later"
 msgstr "それ以降"
 
+msgid "Layout"
+msgstr "レイアウト"
+
 msgid "Leaking tap in the kitchen, ask for Thursday morning."
 msgstr "台所の蛇口の水漏れ、木曜の午前を頼む。"
 
@@ -886,6 +964,9 @@ msgstr "ライト"
 
 msgid "Lightbulb"
 msgstr "電球"
+
+msgid "Link"
+msgstr "リンク"
 
 msgid "List"
 msgstr "リスト"
@@ -953,6 +1034,12 @@ msgstr "優先度中 (%1)"
 msgid "Meetings"
 msgstr "会議"
 
+msgid "Merge conflict"
+msgstr "編集の競合"
+
+msgid "Mine"
+msgstr "自分の変更"
+
 msgid "Mo"
 msgstr "月"
 
@@ -973,6 +1060,9 @@ msgstr "詳細…"
 
 msgid "Morning"
 msgstr "朝"
+
+msgid "Morning summary"
+msgstr "朝のまとめ"
 
 msgid "Most important first. Click a day on the right to pick it; drag onto a green gap to give a time."
 msgstr "重要なものから順に表示します。右の日付をクリックすると選択、緑の空き時間にドラッグすると時刻が決まります。"
@@ -1004,6 +1094,12 @@ msgstr "名前:"
 msgid "Needs action"
 msgstr "要対応"
 
+msgid "Neither Merkuro nor KOrganizer was found; install one of them first."
+msgstr "MerkuroもKOrganizerも見つかりません。まずどちらかをインストールしてください。"
+
+msgid "New"
+msgstr "新しく入力"
+
 msgid "New Smart View"
 msgstr "新しいスマートビュー"
 
@@ -1018,6 +1114,9 @@ msgstr "新しいタスク"
 
 msgid "New task, Enter saves"
 msgstr "新しいタスク、Enter で保存"
+
+msgid "New task:"
+msgstr "新しいタスク:"
 
 msgid "New tasks"
 msgstr "新しいタスク"
@@ -1072,6 +1171,9 @@ msgstr "一致するタスクはありません"
 
 msgid "No open tasks"
 msgstr "未完了のタスクはありません"
+
+msgid "No open tasks. Press a to add one."
+msgstr "未完了のタスクはありません。a で追加します。"
 
 msgid "No overdue tasks"
 msgstr "期限超過のタスクはありません"
@@ -1130,6 +1232,9 @@ msgstr "今日は期限なし"
 msgid "Nothing on this day."
 msgstr "この日は何もありません。"
 
+msgid "Nothing overdue."
+msgstr "期限切れはありません。"
+
 msgid "Nothing planned."
 msgstr "予定はありません。"
 
@@ -1139,8 +1244,14 @@ msgstr "通知"
 msgid "Notifications work."
 msgstr "通知は正常に動作しています。"
 
+msgid "Notify once a day about tasks due today and overdue"
+msgstr "今日が期限のタスクと期限切れのタスクを1日1回通知する"
+
 msgid "Notify when a task reminder is due"
 msgstr "タスクリマインダーの期限時に通知"
+
+msgid "Now"
+msgstr "今"
 
 msgid "Number"
 msgstr "数字"
@@ -1172,6 +1283,9 @@ msgstr "有効なすべてのルールに一致するタスクのみ表示しま
 msgid "Only the custom column"
 msgstr "カスタム列のみ"
 
+msgid "Only what is due now"
+msgstr "今やることだけ"
+
 msgid "Only with Shift or Ctrl held"
 msgstr "Shift か Ctrl を押しているときのみ"
 
@@ -1186,6 +1300,12 @@ msgstr "開く / 参加"
 
 msgid "Open GitHub"
 msgstr "GitHub を開く"
+
+msgid "Open Kurrent"
+msgstr "Kurrent を開く"
+
+msgid "Open Kurrent with this search"
+msgstr "この検索で Kurrent を開く"
 
 msgid "Open day"
 msgstr "日を開く"
@@ -1211,11 +1331,17 @@ msgstr "未完了のルートタスク"
 msgid "Open tasks"
 msgstr "未完了タスク"
 
+msgid "Open the calendar app."
+msgstr "カレンダーアプリを開きます。"
+
 msgid "Open the full editor"
 msgstr "フルエディターを開く"
 
 msgid "Open the inline editor"
 msgstr "インラインエディターを開く"
+
+msgid "Open “%1”"
+msgstr "「%1」を開く"
 
 msgid "Organize"
 msgstr "整理"
@@ -1400,6 +1526,9 @@ msgstr "相対日付（今日、明日）"
 msgid "Release"
 msgstr "リリース"
 
+msgid "Release notes"
+msgstr "リリースノート"
+
 msgid "Reload"
 msgstr "再読み込み"
 
@@ -1451,6 +1580,9 @@ msgstr "再開"
 msgid "Repeat"
 msgstr "繰り返し"
 
+msgid "Reschedule"
+msgstr "日付を変更"
+
 msgid "Reset this page"
 msgstr "このページをリセット"
 
@@ -1493,6 +1625,9 @@ msgstr "場所を検索または設定…"
 msgid "Search parent task…"
 msgstr "親タスクを検索…"
 
+msgid "Search tasks for “%1”"
+msgstr "タスクから「%1」を検索"
+
 msgid "Search tasks…"
 msgstr "タスクを検索…"
 
@@ -1501,6 +1636,12 @@ msgstr "検索文字列:"
 
 msgid "Search titles only"
 msgstr "タイトルのみ検索"
+
+msgid "Search:"
+msgstr "検索:"
+
+msgid "Search: %1 (Esc clears)"
+msgstr "検索: %1 (Esc で解除)"
 
 msgid "Second sort"
 msgstr "第2ソート"
@@ -1559,6 +1700,9 @@ msgstr "機密性「%1」を設定"
 msgid "Set status “%1”"
 msgstr "状態「%1」を設定"
 
+msgid "Settings"
+msgstr "設定"
+
 msgid "Show All"
 msgstr "すべて表示"
 
@@ -1598,6 +1742,9 @@ msgstr "この日の提案を表示"
 msgid "Show task counts"
 msgstr "タスク件数を表示"
 
+msgid "Show the task widget"
+msgstr "タスクウィジェットを表示"
+
 msgid "Show this label in the sidebar filter"
 msgstr "このラベルをサイドバーのフィルターに表示"
 
@@ -1630,6 +1777,12 @@ msgstr "スモークテスト"
 
 msgid "Snoozing only moves the reminder, not the due date."
 msgstr "スヌーズで動くのはリマインダーだけで、期限は変わりません。"
+
+msgid "Someday"
+msgstr "いつか"
+
+msgid "Soon"
+msgstr "近いうち"
 
 msgid "Sort by:"
 msgstr "並べ替え:"
@@ -1696,6 +1849,9 @@ msgstr "スイムレーンのオプション"
 
 msgid "Swimlanes"
 msgstr "スイムレーン"
+
+msgid "Switch Kurrent to the “%1” view"
+msgstr "Kurrent を「%1」ビューに切り替え"
 
 msgid "Sync now"
 msgstr "今すぐ同期"
@@ -1826,6 +1982,9 @@ msgstr "再試行"
 msgid "Tu"
 msgstr "火"
 
+msgid "Type to add a task or find one"
+msgstr "入力してタスクを追加または検索"
+
 msgid "Undo"
 msgstr "元に戻す"
 
@@ -1871,6 +2030,9 @@ msgstr "カンバンがラベルを列にしている場合、「ラベルなし
 msgid "Unscheduled"
 msgstr "未スケジュール"
 
+msgid "Updates"
+msgstr "アップデート"
+
 msgid "Use a specific project"
 msgstr "特定のプロジェクト"
 
@@ -1885,6 +2047,9 @@ msgstr "詳細ジャーナル"
 
 msgid "Version"
 msgstr "バージョン"
+
+msgid "Version %1 is available."
+msgstr "バージョン %1 が利用できます。"
 
 msgid "View mode"
 msgstr "表示モード"
@@ -1921,6 +2086,9 @@ msgstr "毎週"
 
 msgid "When checked, only recurring tasks are shown."
 msgstr "オンにすると繰り返しタスクのみ表示します。"
+
+msgid "Which version do you want to keep?"
+msgstr "どちらの内容を残しますか?"
 
 msgid "Wide layout"
 msgstr "ワイドレイアウト"
@@ -1976,6 +2144,9 @@ msgstr "空き %1–%2 · %3"
 msgid "high priority"
 msgstr "優先度高"
 
+msgid "j/k: move · x: complete · t: tomorrow · e: edit · /: field"
+msgstr "j/k: 移動 · x: 完了 · t: 明日 · e: 編集 · /: 入力欄"
+
 msgid "overdue"
 msgstr "期限超過"
 
@@ -2011,6 +2182,12 @@ msgstr "昨日"
 
 msgid "“%1” becomes a task of its own at %2–%3. The series keeps its time and goes on with its next occurrence. Undo brings both back."
 msgstr "「%1」は %2–%3 の独立したタスクになります。シリーズは時刻を保ったまま次の回に進みます。元に戻すと両方が戻ります。"
+
+msgid "↑ done|← tomorrow          → today|↓ someday"
+msgstr "↑ 完了|← 明日          → 今日|↓ いつか"
+
+msgid "↑↓ move · x done · t today · m tomorrow · d someday · a add · / search · g go through overdue · q quit"
+msgstr "↑↓ 移動 · x 完了 · t 今日 · m 明日 · d いつか · a 追加 · / 検索 · g 期限切れを順に確認 · q 終了"
 
 msgid "%1 open task"
 msgid_plural "%1 open tasks"
@@ -2056,6 +2233,14 @@ msgid "%1 minute before"
 msgid_plural "%1 minutes before"
 msgstr[0] "%1 分前"
 
+msgid "%1 due today"
+msgid_plural "%1 due today"
+msgstr[0] "今日が期限: %1 件"
+
+msgid "%1 task selected"
+msgid_plural "%1 tasks selected"
+msgstr[0] "%1 件のタスクを選択中"
+
 msgid "%1 calendar"
 msgid_plural "%1 calendars"
 msgstr[0] "%1 個のカレンダー"
@@ -2099,3 +2284,11 @@ msgstr[0] "他 %1 件"
 msgid "Undo moving %1 task"
 msgid_plural "Undo moving %1 tasks"
 msgstr[0] "%1 件のタスクの移動を元に戻す"
+
+msgid "1 day overdue"
+msgid_plural "%1 days overdue"
+msgstr[0] "%1 日超過"
+
+msgid "1 day late"
+msgid_plural "%1 days late"
+msgstr[0] "%1 日超過"

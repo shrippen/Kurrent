@@ -3,6 +3,8 @@ import QtQuick.Controls 2.15 as QQC2
 import QtQuick.Layouts 1.15
 import org.kde.kirigami 2.20 as Kirigami
 import "../colors.js" as Colors
+import "../datetime.js" as DateTime
+import "../recurrence.js" as Recurrence
 import ".."
 import "../Kante"
 
@@ -23,6 +25,9 @@ Item {
     /** Keep Escape for `escaped` (an Agenda field that closes); otherwise it goes on to the
      *  window, so it still closes the panel popup from the list's field. */
     property bool takesEscape: false
+    /** Down or Tab while no suggestion is open, for a list below the field (`takesDown`). */
+    signal downPressed()
+    property bool takesDown: false
     readonly property alias fieldFocus: field.activeFocus
 
     implicitHeight: field.implicitHeight
@@ -34,6 +39,20 @@ Item {
     property int tokenStart: 0
     property int tokenEnd: 0
     property int selectedIndex: 0
+
+    /** What Enter saves beside the title: the day spelled out ("12/11" may be November or
+     *  December) and how the task repeats. */
+    readonly property string whenHint: {
+        const parts = []
+        if (parsed && parsed.hasDate) {
+            const day = Qt.locale().toString(parsed.due, "ddd")
+            parts.push(i18n("Due %1", day + " " + DateTime.formatDueRowLabel(parsed.due, { allDay: parsed.allDay })))
+        }
+        if (parsed && parsed.recurrence) {
+            parts.push(i18n("Repeat") + ": " + Recurrence.labels()[Recurrence.indexFor(parsed.recurrence)])
+        }
+        return parts.join(" · ")
+    }
 
     function forceActiveFocus() {
         field.forceActiveFocus()
@@ -211,6 +230,14 @@ Item {
         }
     }
 
+    function leaveDown(event) {
+        if (!takesDown || (suggestPopup.visible && suggestions.length)) {
+            event.accepted = false
+            return
+        }
+        downPressed()
+    }
+
     function refresh() {
         if (!controller || typeof controller.parseQuickAdd !== "function") {
             parsed = ({})
@@ -262,6 +289,14 @@ Item {
             Behavior on y { NumberAnimation { duration: 100 } }
         }
         Keys.priority: Keys.BeforeItem
+
+        QQC2.ToolTip.text: root.whenHint
+        // A list below the field (takesDown) spells the day out itself.
+        QQC2.ToolTip.visible: activeFocus && root.whenHint.length > 0 && !suggestPopup.visible && !root.takesDown
+
+        // Before onPressed; unaccepted keys go on to it (suggestions, cursor).
+        Keys.onDownPressed: function (event) { root.leaveDown(event) }
+        Keys.onTabPressed: function (event) { root.leaveDown(event) }
 
         onTextChanged: root.refresh()
         onCursorPositionChanged: {

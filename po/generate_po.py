@@ -14,14 +14,15 @@ from strings_review import PLURAL_REVIEW
 from strings_agenda import PLURAL_AGENDA
 from strings_undo import PLURAL_UNDO, UNDO
 from strings_controller import CONTROLLER
+from strings_programs import PLURAL_PROGRAMS, PROGRAMS
 
 DOMAIN = "plasma_applet_io.github.shrippen.Kurrent"
 VERSION = "1.0.0"
 YEAR = datetime.date.today().year
 QML_ROOT = Path(__file__).resolve().parent.parent / "plasmoid"
-# The plugin's C++ i18n() (undo labels, list group heads, messages, reminders, shortcuts);
-# the terminal client stays English for now.
-CPP_ROOT = Path(__file__).resolve().parent.parent / "plugin"
+# C++ i18n(): the plugin (undo labels, list group heads, messages, reminders, shortcuts), the
+# terminal client and the KRunner plugin. All use the widget's catalog.
+CPP_ROOTS = [Path(__file__).resolve().parent.parent / part for part in ("plugin", "tui", "krunner")]
 
 QML_I18N = re.compile(r'i18n(?:c\s*\(\s*"[^"]*"\s*,\s*)?\(\s*"((?:[^"\\]|\\.)*)"')
 
@@ -88,7 +89,8 @@ PLURALS.update(PLURAL_OVERDUE)
 PLURALS.update(PLURAL_REVIEW)
 PLURALS.update(PLURAL_AGENDA)
 PLURALS.update(PLURAL_UNDO)
-for _lang, _strings in list(UNDO.items()) + list(CONTROLLER.items()):
+PLURALS.update(PLURAL_PROGRAMS)
+for _lang, _strings in list(UNDO.items()) + list(CONTROLLER.items()) + list(PROGRAMS.items()):
     for _msgid, _msgstr in _strings.items():
         EXTRA[_lang].setdefault(_msgid, _msgstr)  # existing translations win
 
@@ -111,7 +113,9 @@ LANG_NAMES = {
 
 def extract_qml_strings() -> list[str]:
     found: set[str] = set()
-    sources = sorted(QML_ROOT.rglob("*.qml")) + sorted(CPP_ROOT.glob("*.cpp"))
+    sources = sorted(QML_ROOT.rglob("*.qml")) + sorted(QML_ROOT.rglob("*.js"))
+    for root in CPP_ROOTS:
+        sources += sorted(root.glob("*.cpp"))
     for source in sources:
         for match in QML_I18N.finditer(source.read_text(encoding="utf-8")):
             found.add(match.group(1))

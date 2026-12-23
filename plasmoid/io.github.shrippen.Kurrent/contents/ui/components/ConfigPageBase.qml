@@ -92,6 +92,8 @@ KCM.SimpleKCM {
     property string cfg_defaultDueModeDefault
     property bool cfg_confirmDelete
     property bool cfg_confirmDeleteDefault
+    property string cfg_layout
+    property string cfg_layoutDefault
     property string cfg_clickAction
     property string cfg_clickActionDefault
     property string cfg_sortMode
@@ -154,6 +156,10 @@ KCM.SimpleKCM {
     property bool cfg_suppressRemindersDuringEventsDefault
     property string cfg_busyCalendarIds
     property string cfg_busyCalendarIdsDefault
+    property bool cfg_digestEnabled
+    property bool cfg_digestEnabledDefault
+    property int cfg_digestTime
+    property int cfg_digestTimeDefault
     property string cfg_mainPaneMode
     property string cfg_mainPaneModeDefault
     property string cfg_smartViews
@@ -194,4 +200,6 @@ KCM.SimpleKCM {
     property bool cfg_verboseJournalLoggingDefault
     property bool cfg_infoJournalLogging
     property bool cfg_infoJournalLoggingDefault
+    property bool cfg_updateCheck
+    property bool cfg_updateCheckDefault
 }
