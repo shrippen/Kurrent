@@ -70,6 +70,16 @@ remove() {
     fi
 }
 
+# Unregisters the plasmoid $1; fails if it was not registered.
+unregister() {
+    if [[ "$DRY_RUN" == true ]]; then
+        echo "  [DRY-RUN] would unregister: $1"
+        return 0
+    fi
+    kpackagetool6 -t Plasma/Applet -r "$1" 2>/dev/null || return 1
+    info "Unregistered plasmoid: $1"
+}
+
 remove_dir_if_empty() {
     local dir="$1"
     if [[ "$DRY_RUN" == true ]]; then
@@ -110,9 +120,7 @@ main() {
     # 1. Unregister plasmoid via kpackagetool6
     PLASMOID_ID="io.github.shrippen.Kurrent"
     if command -v kpackagetool6 >/dev/null 2>&1; then
-        if kpackagetool6 -t Plasma/Applet -r "$PLASMOID_ID" 2>/dev/null; then
-            info "Unregistered plasmoid: $PLASMOID_ID"
-        else
+        if ! unregister "$PLASMOID_ID"; then
             info "Plasmoid $PLASMOID_ID was not registered (or kpackagetool6 failed)."
         fi
     else
@@ -122,7 +130,7 @@ main() {
 # Clean up old / alternative plasmoid IDs (exact paths from install.sh)
     for _old_id in org.planify.plasmoid org.kde.kurrent com.github.shrippen.kurrent; do
         if command -v kpackagetool6 >/dev/null 2>&1; then
-            kpackagetool6 -t Plasma/Applet -r "$_old_id" 2>/dev/null || true
+            unregister "$_old_id" || true
         fi
         remove "${PREFIX}/share/plasma/plasmoids/${_old_id}"
     done
