@@ -166,7 +166,7 @@ Settings are stored in `~/.config/io.github.shrippen.Kurrent/kurrentrc` and appl
 From a git checkout (clone it first if you installed with the one-liner):
 
 ```bash
-./uninstall.sh
+./uninstall.sh             # --dry-run only lists what it would remove
 ```
 
 ## Development

@@ -29,6 +29,7 @@
 - After a conflict in which only "New" was chosen, a task no longer stays marked as saving, where it ignored later changes from outside.
 - List: "Tick off only with Shift or Ctrl" did not work; the box ticked but the task stayed open.
 - Building from source on Fedora with the installer: it installed the wrong Akonadi package and left out KRunner.
+- `uninstall.sh --dry-run` removed the widget from Plasma; now it only lists what it would remove.
 
 ### Deutsch
 
@@ -57,6 +58,7 @@
 - Nach einem Konflikt, in dem nur „Neu“ gewählt wurde, bleibt eine Aufgabe nicht mehr auf „wird gespeichert“ stehen; sie überging dann spätere Änderungen von außen.
 - Liste: „Abhaken nur mit Umschalt oder Strg“ ging nicht; der Haken erschien, die Aufgabe blieb offen.
 - Bauen aus dem Quelltext unter Fedora mit dem Installer: Er installierte das falsche Akonadi-Paket und ließ KRunner aus.
+- `uninstall.sh --dry-run` meldete das Widget in Plasma wirklich ab; jetzt listet es nur auf, was es entfernen würde.
 
 ## [0.9.0] — 2026-11-19
 
