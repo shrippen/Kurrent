@@ -156,9 +156,18 @@ Right-click the widget → **Configure Kurrent**:
 - Layout (Classic or Focus), default view, default project for new tasks, completed tasks
 - Appearance: style, blur; sidebar: sections, row size
 - Notifications: reminders, quiet hours, morning summary
+- Task rows, click action, sort order, Smart Views and the other views
 - Which calendars, projects and labels are shown
 
 Settings are stored in `~/.config/io.github.shrippen.Kurrent/kurrentrc` and apply to every Kurrent instance.
+
+## Uninstall
+
+From a git checkout:
+
+```bash
+./uninstall.sh             # --dry-run only lists what it would remove
+```
 
 ## Development
 
@@ -169,6 +178,8 @@ cmake --build build
 cmake --install build
 kpackagetool6 -t Plasma/Applet -i plasmoid/io.github.shrippen.Kurrent
 ```
+
+`./install.sh` builds, runs the unit and smoke tests, installs and restarts plasmashell. `tests/screenshot.sh [OUT_DIR]` renders the widget offscreen to PNGs. Code layout: [ARCHITECTURE.md](ARCHITECTURE.md), UI: [Design.md](Design.md).
 
 `./install.sh` keeps the developer build label (`Build N`) on. Release builds default `KURRENT_DEV_BUILD` to off.
 
